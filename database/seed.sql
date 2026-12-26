@@ -9,16 +9,20 @@ INSERT INTO sections (slug, title_ar, title_en, sort_order) VALUES
 ('birthday', 'يوم ميلادك', 'Your birthday', 5),
 ('newyear', 'أهلًا 2027', 'Hello 2027', 6);
 
--- Placeholders. Visitors never see them. The administrator must replace them.
+-- Placeholders. Visitors never see them. content.sql fills them.
 INSERT INTO game_questions (id, question, is_placeholder, is_active, sort_order) VALUES
 (1, '[مسودة] اكتب هنا سؤالك الأول', 1, 0, 1),
 (2, '[مسودة] اكتب هنا سؤالك الثاني', 1, 0, 2),
-(3, '[مسودة] اكتب هنا سؤالك الثالث', 1, 0, 3);
+(3, '[مسودة] اكتب هنا سؤالك الثالث', 1, 0, 3),
+(4, '[مسودة] اكتب هنا سؤالك الرابع', 1, 0, 4),
+(5, '[مسودة] اكتب هنا سؤالك الخامس', 1, 0, 5);
 
 INSERT INTO game_answers (question_id, answer, is_correct, sort_order) VALUES
 (1, '[الإجابة الصحيحة]', 1, 1), (1, '[خيار 2]', 0, 2), (1, '[خيار 3]', 0, 3), (1, '[خيار 4]', 0, 4),
 (2, '[الإجابة الصحيحة]', 1, 1), (2, '[خيار 2]', 0, 2), (2, '[خيار 3]', 0, 3), (2, '[خيار 4]', 0, 4),
-(3, '[الإجابة الصحيحة]', 1, 1), (3, '[خيار 2]', 0, 2), (3, '[خيار 3]', 0, 3), (3, '[خيار 4]', 0, 4);
+(3, '[الإجابة الصحيحة]', 1, 1), (3, '[خيار 2]', 0, 2), (3, '[خيار 3]', 0, 3), (3, '[خيار 4]', 0, 4),
+(4, '[الإجابة الصحيحة]', 1, 1), (4, '[خيار 2]', 0, 2), (4, '[خيار 3]', 0, 3), (4, '[خيار 4]', 0, 4),
+(5, '[الإجابة الصحيحة]', 1, 1), (5, '[خيار 2]', 0, 2), (5, '[خيار 3]', 0, 3), (5, '[خيار 4]', 0, 4);
 
 INSERT INTO letters (id, title, body, signature) VALUES (1, 'رسالة لك يا فطوم.', '', '');
 

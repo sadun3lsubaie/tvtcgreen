@@ -51,6 +51,9 @@ async function admin(browser) {
   await row.locator('[name=caption]').fill('تعليق تجريبي للصورة'); await row.locator('[name=note]').fill('كلمة تجريبية تظهر بعد التعليق.');
   await row.locator('[name=is_favorite]').check(); await row.locator('.btn').click(); await a.waitForSelector('.flash-ok');
   await shot(a, 'admin-gallery');
+  await a.goto(`${base}/admin/game`);
+  a.on('dialog', (d) => d.accept());
+  while (await a.locator('form[action$="/delete"]').count()) { await a.locator('form[action$="/delete"] button').first().click(); await a.waitForSelector('.flash-ok'); await a.goto(`${base}/admin/game`); }
   for (let n = 1; n <= 3; n++) {
     await a.goto(`${base}/admin/game/new`); await a.fill('[name=question]', `سؤال تجريبي رقم ${n}؟`);
     for (let i = 0; i < 3; i++) await a.fill(`[name="answers[${i}]"]`, i ? `خيار آخر ${i}` : 'الخيار الصحيح');
@@ -73,8 +76,8 @@ async function admin(browser) {
   await a.click('main form .btn'); await a.waitForSelector('.flash-ok');
   check('the recording is attached', await a.locator('main audio').count() === 1);
   await shot(a, 'admin-letter');
-  await a.goto(`${base}/admin/birthday`); await a.fill('[name=birthday_message]', 'رسالة ميلاد **تجريبية**.'); await a.click('main form .btn'); await a.waitForSelector('.flash-ok');
-  await a.goto(`${base}/admin/new-year`); await a.fill('[name=newyear_wishes]', 'أمنية تجريبية أولى\nأمنية تجريبية ثانية\nأمنية تجريبية ثالثة'); await a.fill('[name=newyear_final]', 'خاتمة تجريبية.'); await a.click('main form .btn'); await a.waitForSelector('.flash-ok');
+  await a.goto(`${base}/admin/birthday`); await a.fill('[name=birthday_message]', 'رسالة ميلاد **تجريبية**.'); await a.setInputFiles('[name=birthday_audio_id_file]', `${media}/voice.mp3`); await a.click('main form .btn'); await a.waitForSelector('.flash-ok');
+  await a.goto(`${base}/admin/new-year`); await a.fill('[name=newyear_wishes]', 'أمنية تجريبية أولى\nأمنية تجريبية ثانية\nأمنية تجريبية ثالثة'); await a.fill('[name=newyear_final]', 'خاتمة تجريبية.'); await a.setInputFiles('[name=newyear_audio_id_file]', `${media}/voice.mp3`); await a.click('main form .btn'); await a.waitForSelector('.flash-ok');
   await a.goto(`${base}/admin/surprise`); await a.fill('[name=title]', 'سر تجريبي'); await a.fill('[name=message]', 'رسالة سرية تجريبية.');
   await a.setInputFiles('[name=photo_media_id_file]', `${media}/t3.jpg`); await a.click('main form .btn'); await a.waitForSelector('.flash-ok');
   await shot(a, 'admin-surprise', true);
@@ -135,7 +138,7 @@ async function phone(browser) {
   await p.click('#game-reward-btn'); await wait(p, 900); check('the reward opens', (await p.textContent('#game-reward')) === 'مكافأة تجريبية'); await back();
 
   await go('reasons'); await shot(p, 'reasons'); await p.click('#card'); await wait(p, 1300);
-  check('the card turns', (await p.textContent('#card-text')).startsWith('نص تجريبي') && (await p.textContent('#reasons-progress')).includes('1')); await shot(p, 'reasons-open');
+  check('the card turns', (await p.textContent('#card-text')).startsWith('لأن') && (await p.textContent('#reasons-progress')).includes('1')); await shot(p, 'reasons-open');
   await p.click('#reason-random'); await wait(p, 900); await p.click('#card'); await wait(p, 1000);
   await p.click('#reason-next'); await wait(p, 900);
   check('progress counts 2 cards', (await p.textContent('#reasons-progress')).includes('2')); await shot(p, 'reasons-full', true); await back();
@@ -149,9 +152,12 @@ async function phone(browser) {
   await go('birthday'); await wait(p, 2500);
   check('the 3D cake draws', await p.isVisible('#cake-canvas')); await shot(p, 'birthday');
   await p.click('#blow'); await p.waitForSelector('#birthday-message:visible'); await wait(p, 700); await shot(p, 'birthday-out');
-  await wait(p, 1500); await p.click('#blow'); check('the candles light again', !(await p.isVisible('#birthday-message'))); await back();
+  await p.click('#birthday-message .player-play'); await wait(p, 1600);
+  check('the birthday voice plays and shows its shape', await p.locator('#birthday-message .player.is-playing.has-wave').count() === 1 && await p.locator('#birthday-message .player-wave i.on').count() > 0);
+  await p.click('#blow'); check('the candles light again', !(await p.isVisible('#birthday-message'))); await back();
 
   await go('newyear'); await wait(p, 500); const s1 = await p.textContent('#c-seconds'); await wait(p, 1300);
+  check('the new year voice is ready', await p.locator('#ny-final .player.has-wave').count() === 1);
   check('the countdown runs', s1 !== await p.textContent('#c-seconds') || !(await p.isVisible('#count'))); await shot(p, 'newyear', true);
   await back(); await shot(p, 'world-lit');
   check('all stars are lit', await p.locator('.star.is-lit').count() === 6 && await p.locator('.star-last.is-open').count() === 1);

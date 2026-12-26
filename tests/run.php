@@ -108,6 +108,7 @@ mkdir($tmp);
 group('Unit: text and dates');
 $h = RichText::render("مرحبا **فطوم** *هنا*\nسطر\n\n> اقتباس\n\n---\n\n<script>alert(1)</script> <img src=x onerror=alert(1)>");
 check('formatting works', str_contains($h, '<strong>فطوم</strong>') && str_contains($h, '<em>هنا</em>') && str_contains($h, '<blockquote') && str_contains($h, '<hr>') && str_contains($h, '<br>'), $h);
+check('a verse has one element for each line, and a bold paragraph is the main sentence', RichText::render("> أ\n> ب <b>\n\n**ج**") === '<blockquote dir="auto"><span>أ</span><span>ب &lt;b&gt;</span></blockquote><p dir="auto" class="loud"><strong>ج</strong></p>');
 check('HTML stays text', !str_contains($h, '<script') && !str_contains($h, '<img'), $h);
 $at = static fn (string $d) => new DateTimeImmutable($d);
 check('birthday today in Riyadh, but yesterday in UTC', Clock::daysToBirthday('2000-03-10', $at('2026-03-09T21:30:00Z')) === 0);
@@ -141,7 +142,22 @@ check('the installer closes after use', $out->get('/install')->status === 404);
 $pdo = new PDO("mysql:host=127.0.0.1;port={$form['db_port']};dbname={$form['db_name']};charset=utf8mb4", $dbUser, $dbPass);
 $sql = static fn (string $q) => $pdo->query($q)->fetchColumn();
 check('passwords are stored as hashes', str_starts_with((string) $sql("SELECT password_hash FROM users WHERE role='admin'"), '$2y$'));
-check('seed: 100 empty reasons and 6 sections', $sql("SELECT COUNT(*) FROM love_reasons WHERE body=''") == 100 && $sql('SELECT COUNT(*) FROM sections') == 6);
+check('content: 100 different reasons and 6 sections', $sql("SELECT COUNT(DISTINCT body) FROM love_reasons WHERE body<>''") == 100 && $sql('SELECT COUNT(*) FROM sections') == 6);
+check('content: 5 complete questions', $sql("SELECT COUNT(*) FROM game_questions q WHERE is_placeholder=0 AND is_active=1 AND 4=(SELECT COUNT(*) FROM game_answers a WHERE a.question_id=q.id AND a.answer NOT LIKE '[%') AND 1=(SELECT SUM(is_correct) FROM game_answers a WHERE a.question_id=q.id)") == 5);
+check('content: letter, surprise and settings are written', $sql("SELECT COUNT(*) FROM letters WHERE body<>'' AND signature<>''") == 1 && $sql("SELECT COUNT(*) FROM surprise_settings WHERE message<>''") == 1 && $sql("SELECT COUNT(*) FROM site_settings WHERE setting_value<>'' AND setting_key IN ('birthday_message','newyear_wishes','newyear_final','game_reward','reasons_final')") == 5);
+$content = array_filter(array_map('trim', preg_split('/;\s*\n/', preg_replace('/^\s*--.*$/m', '', file_get_contents("$appDir/database/content.sql")))));
+$pdo->exec("UPDATE letters SET body='my text'");
+$pdo->exec("UPDATE love_reasons SET body='' WHERE sort_order=7");
+foreach ($content as $c) {
+    $pdo->exec($c);
+}
+check('content: a second import keeps written texts and fills empty ones', $sql('SELECT body FROM letters') === 'my text' && $sql("SELECT COUNT(*) FROM love_reasons WHERE body=''") == 0 && $sql('SELECT COUNT(*) FROM game_questions') == 5);
+// The next groups start from empty texts.
+$pdo->exec("UPDATE love_reasons SET body=''");
+$pdo->exec("UPDATE letters SET title='', body='', signature=''");
+$pdo->exec("UPDATE surprise_settings SET message=''");
+$pdo->exec('UPDATE game_questions SET is_placeholder=1, is_active=0');
+$pdo->exec("DELETE FROM site_settings WHERE setting_key IN ('birthday_message','newyear_wishes','newyear_final','game_reward','reasons_final')");
 check('seed: no media', $sql('SELECT COUNT(*) FROM media') == 0);
 
 group('Private files');
@@ -325,6 +341,17 @@ check('the default target is 2027-01-01 00:00 in Riyadh', str_contains($her->bod
 $admin->post('/admin/new-year', '/admin/new-year', ['countdown_target' => 'garbage', 'newyear_wishes' => "أمنية 1\nأمنية 2", 'newyear_final' => 'النهاية']);
 $her->get('/');
 check('wishes appear, and a wrong date does not change the target', str_contains($her->body, 'أمنية 2') && str_contains($her->body, 'النهاية') && str_contains($her->body, '"target":1798750800000'));
+foreach (['birthday' => '/admin/birthday', 'newyear' => '/admin/new-year'] as $slug => $path) {
+    $admin->post($path, $path, ["{$slug}_audio_id_file" => new CURLFile("$tmp/voice.wav")], true);
+    [$mid, $mkey] = $pdo->query("SELECT id, public_id FROM media WHERE kind='audio' ORDER BY id DESC LIMIT 1")->fetch(PDO::FETCH_NUM);
+    check("$slug: the voice message appears", str_contains($her->get('/')->body, "/media/$mkey") && $her->get("/media/$mkey")->status === 200);
+    check("$slug: a visitor without a login cannot open the voice", $anon->get("/media/$mkey", [], false)->status !== 200);
+    $pdo->exec("UPDATE sections SET is_enabled=0 WHERE slug='$slug'");
+    check("$slug: a hidden section also closes the voice", $her->get("/media/$mkey")->status === 404, $her->status);
+    $pdo->exec("UPDATE sections SET is_enabled=1 WHERE slug='$slug'");
+    $admin->post('/admin/media', "/admin/media/$mid/delete");
+    check("$slug: deletion of the file clears the voice field", $sql("SELECT setting_value FROM site_settings WHERE setting_key='{$slug}_audio_id'") === '' && !str_contains($her->get('/')->body, $mkey));
+}
 $t = $her->api('time')['now'] ?? 0;
 check('server time', abs($t - microtime(true) * 1000) < 3000);
 $her->get('/?newyear=after');

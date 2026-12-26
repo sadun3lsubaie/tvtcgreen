@@ -20,7 +20,7 @@ Apache يرسل ملفات `public/assets/` فقط. كل طلب آخر يذهب 
 | `app/Views` | القوالب |
 | `app/Lang` | نصوص الواجهة بالعربية والإنجليزية |
 | `config` | الإعدادات. القيم السرية تأتي من `.env` |
-| `database` | `schema.sql` و`seed.sql` |
+| `database` | `schema.sql` و`seed.sql` و`content.sql` |
 | `public/assets` | CSS وJavaScript والخطوط |
 | `storage` | الملفات المرفوعة، والسجل، وقفل التثبيت. خارج Git |
 | `tests` | الاختبارات |

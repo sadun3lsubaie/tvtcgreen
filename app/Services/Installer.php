@@ -108,6 +108,7 @@ final class Installer
         try {
             self::runFile($pdo, BASE_PATH . '/database/schema.sql');
             self::runFile($pdo, BASE_PATH . '/database/seed.sql');
+            self::runFile($pdo, BASE_PATH . '/database/content.sql');
             DB::insert('users', ['role' => 'admin', 'username' => $admin, 'password_hash' => password_hash($adminPass, PASSWORD_DEFAULT)]);
             DB::insert('users', ['role' => 'visitor', 'username' => '@visitor', 'password_hash' => password_hash($accessPass, PASSWORD_DEFAULT)]);
             self::writeEnv($db);

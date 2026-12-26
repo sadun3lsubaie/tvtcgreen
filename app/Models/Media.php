@@ -44,6 +44,11 @@ final class Media
         if (Settings::get('music_media_id') === (string) $id) {
             $u[] = 'الموسيقى';
         }
+        foreach (['birthday_audio_id' => 'يوم الميلاد', 'newyear_audio_id' => 'السنة الجديدة'] as $setting => $place) {
+            if (Settings::get($setting) === (string) $id) {
+                $u[] = $place;
+            }
+        }
         return $u;
     }
 
@@ -56,6 +61,11 @@ final class Media
         }
         if (Section::isEnabled('letter') && DB::value('SELECT 1 FROM letters WHERE photo_media_id=? OR audio_media_id=?', [$id, $id])) {
             return true;
+        }
+        foreach (['birthday' => 'birthday_audio_id', 'newyear' => 'newyear_audio_id'] as $slug => $setting) {
+            if (Settings::get($setting) === (string) $id && Section::isEnabled($slug)) {
+                return true;
+            }
         }
         if (Settings::get('music_mode') === 'upload' && Settings::get('music_media_id') === (string) $id) {
             return true;

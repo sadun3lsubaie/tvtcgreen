@@ -188,6 +188,11 @@ final class MediaStore
         if (Settings::get('music_media_id') === (string) $id) {
             Settings::save(['music_media_id' => '', 'music_mode' => 'synth']);
         }
+        foreach (['birthday_audio_id', 'newyear_audio_id'] as $setting) {
+            if (Settings::get($setting) === (string) $id) {
+                Settings::save([$setting => '']);
+            }
+        }
         Gallery::pruneCategories();
         foreach ([$m['storage_name'], $m['thumb_name']] as $name) {
             if ($name) {

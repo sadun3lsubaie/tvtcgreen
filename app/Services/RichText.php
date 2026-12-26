@@ -28,8 +28,13 @@ final class RichText
             $html = e($block);
             $html = preg_replace('/\*\*(?=\S)(.+?)(?<=\S)\*\*/us', '<strong>$1</strong>', $html);
             $html = preg_replace('/(?<!\*)\*(?=\S)([^*]+?)(?<=\S)\*(?!\*)/us', '<em>$1</em>', $html);
-            $html = str_replace("\n", '<br>', $html);
-            $out .= $quote ? "<blockquote dir=\"auto\">$html</blockquote>" : "<p dir=\"auto\">$html</p>";
+            if ($quote) { // each line has its own element, so a verse can look like a verse
+                $out .= '<blockquote dir="auto"><span>' . str_replace("\n", '</span><span>', $html) . '</span></blockquote>';
+                continue;
+            }
+            // A paragraph that is completely bold is the main sentence of the message.
+            $class = preg_match('/^<strong>(?:(?!<\/strong>).)+<\/strong>$/us', $html) ? ' class="loud"' : '';
+            $out .= "<p dir=\"auto\"$class>" . str_replace("\n", '<br>', $html) . '</p>';
         }
         return $out;
     }
