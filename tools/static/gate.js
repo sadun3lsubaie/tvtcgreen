@@ -61,6 +61,12 @@ async function start(gift, first) {
   await import('./app.js');
 }
 
+// Some page frames refuse history changes. The scenes must still open.
+for (const name of ['pushState', 'replaceState']) {
+  const real = history[name].bind(history);
+  history[name] = (...args) => { try { real(...args); } catch { /* the frame refused it */ } };
+}
+
 const input = $('password'), form = document.querySelector('.gate-form'), error = $('gate-error'), button = form.querySelector('.btn');
 $('reveal').addEventListener('click', (e) => {
   const show = input.type === 'password';
