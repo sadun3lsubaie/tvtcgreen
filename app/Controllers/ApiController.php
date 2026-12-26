@@ -81,7 +81,7 @@ final class ApiController
         $link = static fn ($id) => ($k = Media::key($id)) ? url("/media/$k") : null;
         Response::json([
             'ok' => true, 'title' => $s['title'], 'html' => RichText::render($s['message']),
-            'photo' => $link($s['photo_media_id']), 'audio' => $link($s['audio_media_id']),
+            'photo' => $link($s['photo_media_id']),
         ]);
     }
 }

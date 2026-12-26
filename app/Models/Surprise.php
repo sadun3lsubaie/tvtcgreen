@@ -15,7 +15,7 @@ final class Surprise
 
     public static function hasContent(array $s): bool
     {
-        return trim($s['message']) !== '' || $s['photo_media_id'] || $s['audio_media_id'];
+        return trim($s['message']) !== '' || $s['photo_media_id'];
     }
 
     /** @return array{enabled: bool, unlocked: bool, mode: string, visited: int, required: int, at: ?string} */

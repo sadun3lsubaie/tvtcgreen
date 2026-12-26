@@ -1,6 +1,5 @@
 // The envelope opens, then the letter writes itself word by word.
 import { $, gsap, motion } from '../lib/env.js';
-import { mountPlayer } from '../lib/player.js';
 
 let opened = false, tl = null;
 
@@ -22,7 +21,6 @@ function open() {
   if (opened) return;
   opened = true;
   const paper = $('paper'), env = $('envelope'), show = () => { env.hidden = true; paper.hidden = false; paper.focus({ preventScroll: true }); scrollTo(0, 0); };
-  paper.querySelectorAll('[data-player]').forEach(mountPlayer);
   if (!gsap() || motion() === 'off') { show(); return; }
   const list = words($('paper-body'));
   const each = Math.min(0.09, 24 / Math.max(list.length, 1)); // a long letter does not make her wait
@@ -35,9 +33,9 @@ function open() {
     .from('#paper h3, .paper-photo', { autoAlpha: 0, duration: 0.8 }, '-=0.4')
     .addLabel('write', '-=0.3')
     .from(list, { autoAlpha: 0.0, duration: 0.6, stagger: each }, 'write')
-    .from('.paper-sign, .paper-voice', { autoAlpha: 0, duration: 0.8 }, `write+=${Math.min(list.length * each, 5)}`);
+    .from('.paper-sign', { autoAlpha: 0, duration: 0.8 }, `write+=${Math.min(list.length * each, 5)}`);
   // One touch on the paper shows all the text.
-  paper.addEventListener('click', (e) => { if (!e.target.closest('.player')) tl.progress(1); }, { once: true });
+  paper.addEventListener('click', () => tl.progress(1), { once: true });
 }
 export function enter() { const b = $('envelope'); if (b) b.onclick = open; }
 export function leave() { if (opened) tl?.progress(1); }

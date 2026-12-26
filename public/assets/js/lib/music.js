@@ -1,7 +1,7 @@
 // Optional background music. It starts only after she presses a button.
 import { cfg, $, store } from './env.js';
 
-let ctx, gain, file, timer = 0, on = false, ducked = false, step = 0;
+let ctx, gain, file, timer = 0, on = false, step = 0;
 const LEVEL = 0.5;
 // A slow progression. Each row is a chord in hertz.
 const CHORDS = [[174.61, 220, 261.63, 329.63], [146.83, 220, 261.63, 349.23], [116.54, 174.61, 233.08, 293.66], [130.81, 196, 261.63, 329.63]];
@@ -29,7 +29,7 @@ function phrase() {
   timer = setTimeout(phrase, 7000);
 }
 function level(value, time = 0.8) {
-  if (file) { file.volume = value; return; } // iOS ignores this. setDuck pauses the file there.
+  if (file) { file.volume = value; return; } // iOS ignores this
   gain.gain.cancelScheduledValues(ctx.currentTime);
   gain.gain.setTargetAtTime(value, ctx.currentTime, time / 3);
 }
@@ -65,14 +65,8 @@ export async function setMusic(want) {
 export const musicOn = () => on;
 export const musicWanted = () => store.get('fatoom_music', true);
 
-/** Lowers the music while a voice recording plays. */
-export function setDuck(value) {
-  if (!on || ducked === value) return;
-  ducked = value;
-  if (file) { if (value) file.pause(); else file.play().catch(() => {}); } else level(value ? 0.03 : LEVEL);
-}
 document.addEventListener('visibilitychange', () => {
-  if (!on || ducked) return;
+  if (!on) return;
   if (document.hidden) { if (file) file.pause(); else { clearTimeout(timer); ctx.suspend(); } }
   else if (file) file.play().catch(() => {}); else { ctx.resume(); phrase(); }
 });

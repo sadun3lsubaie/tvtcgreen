@@ -29,7 +29,6 @@ final class OccasionController extends Controller
         ];
         $valid = $date === '' || Clock::daysToBirthday($date) !== null;
         Settings::save($values + ($valid ? ['birthday_date' => $date] : []));
-        Settings::save(['birthday_audio_id' => (string) $this->mediaField('birthday_audio_id', 'audio')]);
         $valid ? $this->done('/admin/birthday', 'حُفظت إعدادات يوم الميلاد.')
             : $this->fail('/admin/birthday', 'حُفظ النص، لكن التاريخ غير صالح.');
     }
@@ -48,7 +47,6 @@ final class OccasionController extends Controller
             'newyear_wishes' => Request::str('newyear_wishes', 3000),
             'newyear_final' => Request::str('newyear_final', 2000),
         ] + ($target ? ['countdown_target' => $target->format('Y-m-d H:i')] : []));
-        Settings::save(['newyear_audio_id' => (string) $this->mediaField('newyear_audio_id', 'audio')]);
         $target ? $this->done('/admin/new-year', 'حُفظت إعدادات السنة الجديدة.')
             : $this->fail('/admin/new-year', 'حُفظ النص، لكن موعد العد التنازلي غير صالح.');
     }

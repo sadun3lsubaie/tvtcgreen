@@ -35,7 +35,6 @@ final class DashboardController extends Controller
                 ['اكتب مفاجأة اللعبة', Settings::get('game_reward') !== '', 'game', 'game'],
                 ['اكتب الأسباب (' . $reasons['live'] . ' ظاهر)', $reasons['live'] >= 100, 'reasons', 'reasons'],
                 ['اكتب الرسالة', trim($letter['body']) !== '', 'letter', 'letter'],
-                ['ارفع تسجيلك الصوتي', (bool) $letter['audio_media_id'], 'letter', 'letter'],
                 ['حدد تاريخ الميلاد', Settings::get('birthday_date') !== '', 'birthday', 'birthday'],
                 ['اكتب رسالة الميلاد', Settings::get('birthday_message') !== '', 'birthday', 'birthday'],
                 ['اكتب أمنيات السنة الجديدة', Settings::get('newyear_wishes') !== '', 'new-year', 'newyear'],

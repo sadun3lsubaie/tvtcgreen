@@ -162,7 +162,7 @@ final class MediaStore
             $mime = 'audio/mpeg';
         }
         if (!isset(self::AUDIO[$ext]) || !in_array($mime, self::AUDIO[$ext][0], true)) {
-            throw new HttpException(422, 'الملف الصوتي غير مدعوم. ارفع M4A (تسجيل الآيفون) أو MP3 أو AAC أو WAV.');
+            throw new HttpException(422, 'الملف الصوتي غير مدعوم. ارفع M4A أو MP3 أو AAC أو WAV.');
         }
         $name = bin2hex(random_bytes(16)) . ".$ext";
         if (!move_uploaded_file($file['tmp_name'], self::dir('audio') . "/$name")) {
@@ -187,11 +187,6 @@ final class MediaStore
         DB::run('DELETE FROM media WHERE id=?', [$id]);
         if (Settings::get('music_media_id') === (string) $id) {
             Settings::save(['music_media_id' => '', 'music_mode' => 'synth']);
-        }
-        foreach (['birthday_audio_id', 'newyear_audio_id'] as $setting) {
-            if (Settings::get($setting) === (string) $id) {
-                Settings::save([$setting => '']);
-            }
         }
         Gallery::pruneCategories();
         foreach ([$m['storage_name'], $m['thumb_name']] as $name) {

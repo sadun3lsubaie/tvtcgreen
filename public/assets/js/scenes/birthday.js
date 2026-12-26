@@ -1,6 +1,5 @@
 // A 3D cake with candles. She blows them out.
 import { $, cfg, gsap, motion, secs } from '../lib/env.js';
-import { mountPlayer, pausePlayers } from '../lib/player.js';
 import { confetti, fireworks } from '../lib/sparks.js';
 
 let stage = null, lit = true, token = 0;
@@ -127,7 +126,7 @@ export async function enter(el) {
     lit = !lit;
     button.textContent = labels[lit ? 0 : 1];
     setFlames(lit);
-    if (lit) { message.hidden = true; pausePlayers(); return; }
+    if (lit) { message.hidden = true; return; }
     const wait = secs(cfg.birthday.candles * 0.12 + 0.5) * 1000;
     button.disabled = true;
     setTimeout(() => {
@@ -136,7 +135,6 @@ export async function enter(el) {
       if (cfg.birthday.confetti) confetti(170);
       if (cfg.birthday.fireworks) fireworks(7);
       message.hidden = false;
-      message.querySelectorAll('[data-player]').forEach(mountPlayer);
       if (gsap() && motion() !== 'off') gsap().fromTo(message, { autoAlpha: 0, scale: 0.92 }, { autoAlpha: 1, scale: 1, duration: 1.1, ease: 'power3.out' });
       message.focus({ preventScroll: true });
       message.scrollIntoView({ block: 'nearest', behavior: motion() === 'off' ? 'auto' : 'smooth' });

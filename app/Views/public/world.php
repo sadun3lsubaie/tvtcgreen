@@ -1,5 +1,4 @@
 <?php
-use App\Models\Media;
 use App\Models\Section;
 use App\Models\Settings;
 use App\Services\RichText;
@@ -161,7 +160,7 @@ $name = Settings::get('display_name');
 </section>
 <?php endif ?>
 
-<?php if ($has('letter')): $written = trim($letter['body']) !== '' || $letterAudio; ?>
+<?php if ($has('letter')): $written = trim($letter['body']) !== ''; ?>
 <section class="scene" id="scene-letter" data-scene="letter" hidden>
     <h2 class="scene-title" tabindex="-1" dir="auto"><?= e($title('letter')) ?></h2>
     <?php if (!$written): ?>
@@ -174,9 +173,6 @@ $name = Settings::get('display_name');
         <?php if ($letter['title'] !== ''): ?><h3 dir="auto"><?= e($letter['title']) ?></h3><?php endif ?>
         <div class="paper-body" id="paper-body"><?= RichText::render($letter['body']) ?></div>
         <?php if ($letter['signature'] !== ''): ?><p class="paper-sign" dir="auto"><?= e($letter['signature']) ?></p><?php endif ?>
-        <?php if ($letterAudio): ?>
-        <div class="paper-voice"><?php $src = url("/media/$letterAudio"); require BASE_PATH . '/app/Views/partials/voice.php' ?></div>
-        <?php endif ?>
     </article>
     <?php endif ?>
 </section>
@@ -199,7 +195,6 @@ $name = Settings::get('display_name');
     <button type="button" class="btn btn-gold" id="blow" data-relight="<?= e(t('relight')) ?>"><?= e(t('blow')) ?></button>
     <div class="birthday-message" id="birthday-message" tabindex="-1" hidden>
         <?= RichText::render(Settings::get('birthday_message') ?: Settings::get('birthday_title')) ?>
-        <?php if ($key = Media::key(Settings::get('birthday_audio_id'))) { $src = url("/media/$key"); require BASE_PATH . '/app/Views/partials/voice.php'; } ?>
     </div>
 </section>
 <?php endif ?>
@@ -228,12 +223,7 @@ $name = Settings::get('display_name');
         <?php $wishes = array_filter(array_map('trim', explode("\n", Settings::get('newyear_wishes')))); if ($wishes): ?>
         <div class="wishes"><h3><?= e(t('wishes')) ?></h3><ul><?php foreach ($wishes as $w): ?><li dir="auto"><?= e($w) ?></li><?php endforeach ?></ul></div>
         <?php endif ?>
-        <?php $key = Media::key(Settings::get('newyear_audio_id')); if ($key || Settings::get('newyear_final') !== ''): ?>
-        <div class="ny-final" id="ny-final">
-            <?= RichText::render(Settings::get('newyear_final')) ?>
-            <?php if ($key) { $src = url("/media/$key"); require BASE_PATH . '/app/Views/partials/voice.php'; } ?>
-        </div>
-        <?php endif ?>
+        <?php if (Settings::get('newyear_final') !== ''): ?><div class="ny-final" id="ny-final"><?= RichText::render(Settings::get('newyear_final')) ?></div><?php endif ?>
     </div>
 </section>
 <?php endif ?>
@@ -247,8 +237,6 @@ $name = Settings::get('display_name');
         <h3 id="surprise-title" dir="auto"></h3>
         <img id="surprise-photo" alt="" hidden>
         <div id="surprise-text"></div>
-        <template id="surprise-player"><?php $src = ''; require BASE_PATH . '/app/Views/partials/player.php' ?></template>
-        <div id="surprise-audio"></div>
         <p class="surprise-end"><?php require BASE_PATH . '/app/Views/partials/wordmark.php' ?></p>
     </article>
 </section>

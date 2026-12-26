@@ -168,14 +168,11 @@ CREATE TABLE letters (
     body TEXT NOT NULL,
     signature VARCHAR(160) NOT NULL DEFAULT '',
     photo_media_id INT UNSIGNED NULL,
-    audio_media_id INT UNSIGNED NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     KEY ix_letters_photo (photo_media_id),
-    KEY ix_letters_audio (audio_media_id),
-    CONSTRAINT fk_letters_photo FOREIGN KEY (photo_media_id) REFERENCES media (id) ON DELETE SET NULL,
-    CONSTRAINT fk_letters_audio FOREIGN KEY (audio_media_id) REFERENCES media (id) ON DELETE SET NULL
+    CONSTRAINT fk_letters_photo FOREIGN KEY (photo_media_id) REFERENCES media (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE surprise_settings (
@@ -187,13 +184,10 @@ CREATE TABLE surprise_settings (
     title VARCHAR(160) NOT NULL DEFAULT '',
     message TEXT NOT NULL,
     photo_media_id INT UNSIGNED NULL,
-    audio_media_id INT UNSIGNED NULL,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     KEY ix_surprise_photo (photo_media_id),
-    KEY ix_surprise_audio (audio_media_id),
-    CONSTRAINT fk_surprise_photo FOREIGN KEY (photo_media_id) REFERENCES media (id) ON DELETE SET NULL,
-    CONSTRAINT fk_surprise_audio FOREIGN KEY (audio_media_id) REFERENCES media (id) ON DELETE SET NULL
+    CONSTRAINT fk_surprise_photo FOREIGN KEY (photo_media_id) REFERENCES media (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE login_logs (

@@ -30,7 +30,6 @@ final class SurpriseController extends Controller
         ]);
         DB::update('surprise_settings', 1, [
             'photo_media_id' => $this->mediaField('photo_media_id', 'image'),
-            'audio_media_id' => $this->mediaField('audio_media_id', 'audio'),
         ]);
         if ($mode === 'date' && !$at) {
             $this->fail('/admin/surprise', 'حُفظت المفاجأة، لكن ما فيه تاريخ. بدون تاريخ تكون المفاجأة مفتوحة.');

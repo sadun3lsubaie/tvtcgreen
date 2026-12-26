@@ -23,7 +23,6 @@ final class LetterController extends Controller
         ]);
         DB::update('letters', 1, [
             'photo_media_id' => $this->mediaField('photo_media_id', 'image'),
-            'audio_media_id' => $this->mediaField('audio_media_id', 'audio'),
         ]);
         $this->done('/admin/letter', 'حُفظت الرسالة.');
     }

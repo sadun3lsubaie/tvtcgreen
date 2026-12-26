@@ -2,7 +2,7 @@
 // BASE=http://127.0.0.1/fatoom ADMIN_USER=... ADMIN_PASS=... ACCESS_PASS=... MEDIA=folder SHOTS=folder node tests/browser.js
 // PART=admin fills the site. Then PART=phone, PART=extra and PART=screens can run at the same time on copies of it.
 // The phone part needs a copy that nobody visited. Without PART, all parts run in order.
-// MEDIA must contain t1.jpg to t7.jpg, voice.mp3 and music.mp3. Use neutral test files, not personal files.
+// MEDIA must contain t1.jpg to t7.jpg and music.mp3. Use neutral test files, not personal files.
 const { chromium, devices } = require('playwright');
 const env = process.env, base = (env.BASE || 'http://127.0.0.1/fatoom').replace(/\/$/, ''), media = env.MEDIA, shots = env.SHOTS;
 let passed = 0; const failed = [], problems = [];
@@ -72,12 +72,11 @@ async function admin(browser) {
   await a.evaluate(() => document.querySelector('[name=body]').select()); await a.click('[data-editor] [data-wrap="**"]');
   check('the bold button works', await a.inputValue('[name=body]') === '**كلمة**');
   await a.fill('[name=body]', 'هذا نص **تجريبي** للرسالة. ' + 'نكتب هنا جملة طويلة حتى نفحص شكل الأسطر على الجوال. '.repeat(6) + '\n\nفقرة ثانية.\n\n> اقتباس تجريبي\n\nالخاتمة.');
-  await a.fill('[name=signature]', 'توقيع تجريبي'); await a.setInputFiles('[name=audio_media_id_file]', `${media}/voice.mp3`);
+  await a.fill('[name=signature]', 'توقيع تجريبي');
   await a.click('main form .btn'); await a.waitForSelector('.flash-ok');
-  check('the recording is attached', await a.locator('main audio').count() === 1);
   await shot(a, 'admin-letter');
-  await a.goto(`${base}/admin/birthday`); await a.fill('[name=birthday_message]', 'رسالة ميلاد **تجريبية**.'); await a.setInputFiles('[name=birthday_audio_id_file]', `${media}/voice.mp3`); await a.click('main form .btn'); await a.waitForSelector('.flash-ok');
-  await a.goto(`${base}/admin/new-year`); await a.fill('[name=newyear_wishes]', 'أمنية تجريبية أولى\nأمنية تجريبية ثانية\nأمنية تجريبية ثالثة'); await a.fill('[name=newyear_final]', 'خاتمة تجريبية.'); await a.setInputFiles('[name=newyear_audio_id_file]', `${media}/voice.mp3`); await a.click('main form .btn'); await a.waitForSelector('.flash-ok');
+  await a.goto(`${base}/admin/birthday`); await a.fill('[name=birthday_message]', 'رسالة ميلاد **تجريبية**.'); await a.click('main form .btn'); await a.waitForSelector('.flash-ok');
+  await a.goto(`${base}/admin/new-year`); await a.fill('[name=newyear_wishes]', 'أمنية تجريبية أولى\nأمنية تجريبية ثانية\nأمنية تجريبية ثالثة'); await a.fill('[name=newyear_final]', 'خاتمة تجريبية.'); await a.click('main form .btn'); await a.waitForSelector('.flash-ok');
   await a.goto(`${base}/admin/surprise`); await a.fill('[name=title]', 'سر تجريبي'); await a.fill('[name=message]', 'رسالة سرية تجريبية.');
   await a.setInputFiles('[name=photo_media_id_file]', `${media}/t3.jpg`); await a.click('main form .btn'); await a.waitForSelector('.flash-ok');
   await shot(a, 'admin-surprise', true);
@@ -144,20 +143,16 @@ async function phone(browser) {
   check('progress counts 2 cards', (await p.textContent('#reasons-progress')).includes('2')); await shot(p, 'reasons-full', true); await back();
 
   await go('letter'); await shot(p, 'letter'); await p.click('#envelope'); await p.waitForSelector('#paper:visible'); await wait(p, 1200); await p.click('#paper-body'); await wait(p, 600); await shot(p, 'letter-open', true);
-  await p.click('.paper-voice .player-play'); await wait(p, 1800);
-  const time = await p.textContent('.paper-voice .player-time');
-  check('the recording plays', /^0:0[1-9]/.test(time) && await p.locator('.paper-voice .is-playing').count() === 1, time);
-  await p.click('.paper-voice .player-play'); await wait(p, 300); check('the recording pauses', await p.locator('.paper-voice .is-playing').count() === 0); await back();
+  await back();
+
+  check('there is no voice slot in any message', await p.locator('.scene audio, .player, [data-player]').count() === 0);
 
   await go('birthday'); await wait(p, 2500);
   check('the 3D cake draws', await p.isVisible('#cake-canvas')); await shot(p, 'birthday');
   await p.click('#blow'); await p.waitForSelector('#birthday-message:visible'); await wait(p, 700); await shot(p, 'birthday-out');
-  await p.click('#birthday-message .player-play'); await wait(p, 1600);
-  check('the birthday voice plays and shows its shape', await p.locator('#birthday-message .player.is-playing.has-wave').count() === 1 && await p.locator('#birthday-message .player-wave i.on').count() > 0);
   await p.click('#blow'); check('the candles light again', !(await p.isVisible('#birthday-message'))); await back();
 
   await go('newyear'); await wait(p, 500); const s1 = await p.textContent('#c-seconds'); await wait(p, 1300);
-  check('the new year voice is ready', await p.locator('#ny-final .player.has-wave').count() === 1);
   check('the countdown runs', s1 !== await p.textContent('#c-seconds') || !(await p.isVisible('#count'))); await shot(p, 'newyear', true);
   await back(); await shot(p, 'world-lit');
   check('all stars are lit', await p.locator('.star.is-lit').count() === 6 && await p.locator('.star-last.is-open').count() === 1);

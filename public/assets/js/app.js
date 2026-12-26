@@ -3,7 +3,6 @@ import { cfg, $, api, gsap, lockText, motion, secs, text, toast } from './lib/en
 import { startStars } from './lib/stars.js';
 import { stopSparks } from './lib/sparks.js';
 import { musicOn, musicWanted, setMusic } from './lib/music.js';
-import { pausePlayers } from './lib/player.js';
 
 const scenes = Object.fromEntries([...document.querySelectorAll('[data-scene]')].map((el) => [el.dataset.scene, el]));
 const order = [...cfg.sections, ...(scenes.surprise ? ['surprise'] : [])];
@@ -50,7 +49,7 @@ async function go(slug, { origin = null, push = true, instant = false } = {}) {
       if (leaving === 'world') scrollMap = scrollY;
       scenes[leaving].hidden = true;
     }
-    stopSparks(); pausePlayers();
+    stopSparks();
     current = slug;
     scenes[slug].hidden = false;
     scrollTo(0, slug === 'world' ? scrollMap : 0);

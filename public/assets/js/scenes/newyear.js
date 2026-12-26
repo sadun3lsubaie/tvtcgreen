@@ -1,6 +1,5 @@
 // Countdown to the new year. The server clock is the reference, not the phone clock.
 import { $, api, cfg, gsap, motion } from '../lib/env.js';
-import { mountPlayer } from '../lib/player.js';
 import { fireworks } from '../lib/sparks.js';
 
 let base = cfg.now, mark = performance.now(), timer = 0, arrived = false, scene = null;
@@ -37,7 +36,6 @@ const wake = () => { if (!document.hidden && !arrived) sync().then(() => { if (s
 
 export function enter(el) {
   scene = el;
-  el.querySelectorAll('[data-player]').forEach(mountPlayer);
   $('celebrate').onclick = () => fireworks(8);
   if (arrived || now() >= cfg.target) { celebrate(true); return; }
   tick();

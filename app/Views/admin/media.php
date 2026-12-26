@@ -7,12 +7,12 @@
         </form>
         <form method="post" action="<?= e(url('/admin/media/upload')) ?>" enctype="multipart/form-data" class="stack" data-upload>
             <?= csrf_field() ?><input type="hidden" name="kind" value="audio">
-            <label>ملفات صوتية<input type="file" name="files[]" multiple required accept=".m4a,.mp3,.aac,.wav,audio/mp4,audio/mpeg"></label><button class="btn">ارفع الصوت</button>
+            <label>ملفات موسيقى<input type="file" name="files[]" multiple required accept=".m4a,.mp3,.aac,.wav,audio/mp4,audio/mpeg"></label><button class="btn">ارفع الموسيقى</button>
         </form>
     </div>
     <p class="muted">الملفات خاصة. ما يفتحها إلا شخص مسجل الدخول، وفطوم تشوف المستخدم منها فقط.</p>
 </section>
-<?php foreach (['الصور' => $images, 'الصوت' => $audio] as $heading => $items): ?>
+<?php foreach (['الصور' => $images, 'الموسيقى' => $audio] as $heading => $items): ?>
 <h2><?= $heading ?></h2>
 <?php if (!$items): ?><p class="blank">ما فيه ملفات هنا.</p><?php endif ?>
 <div class="media-grid">

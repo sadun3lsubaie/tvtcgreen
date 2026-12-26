@@ -17,6 +17,6 @@ $key = Media::key($current);
     </label>
     <label>أو ارفع ملفًا جديدًا
         <input type="file" name="<?= e($field) ?>_file" accept="<?= $kind === 'image' ? 'image/jpeg,image/png,image/webp' : '.m4a,.mp3,.aac,.wav,audio/mp4,audio/mpeg' ?>">
-        <small><?= $kind === 'image' ? 'JPG أو PNG أو WebP.' : 'M4A أو MP3 أو AAC أو WAV. تسجيل «المذكرات الصوتية» في الآيفون يشتغل مباشرة.' ?></small>
+        <small><?= $kind === 'image' ? 'JPG أو PNG أو WebP.' : 'M4A أو MP3 أو AAC أو WAV.' ?></small>
     </label>
 </fieldset>

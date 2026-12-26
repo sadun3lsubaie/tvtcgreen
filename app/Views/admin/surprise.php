@@ -13,7 +13,6 @@
     <?php $field = 'message'; $value = $s['message']; $label = 'الرسالة السرية'; $rows = 8; $max = 8000; require __DIR__ . '/editor.php' ?>
     <div class="cols">
         <?php $field = 'photo_media_id'; $kind = 'image'; $current = $s['photo_media_id']; $label = 'صورة خاصة (اختياري)'; require __DIR__ . '/media_field.php' ?>
-        <?php $field = 'audio_media_id'; $kind = 'audio'; $current = $s['audio_media_id']; $label = 'رسالة صوتية (اختياري)'; require __DIR__ . '/media_field.php' ?>
     </div>
     <div class="row"><button class="btn">احفظ المفاجأة</button><a href="<?= e(url('/#surprise')) ?>" target="_blank" rel="noopener">معاينة</a></div>
 </form>

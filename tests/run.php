@@ -314,22 +314,29 @@ $admin->post('/admin/reasons', "/admin/reasons/$id/delete");
 $admin->post('/admin/reasons', '/admin/reasons/add');
 check('delete and add', $sql("SELECT COUNT(*) FROM love_reasons WHERE id=$id") == 0 && $sql('SELECT COUNT(*) FROM love_reasons') == 102);
 
-group('Letter and audio');
-$n = 16000;
-file_put_contents("$tmp/voice.wav", 'RIFF' . pack('V', 36 + $n) . 'WAVEfmt ' . pack('VvvVVvv', 16, 1, 1, 8000, 8000, 1, 8) . 'data' . pack('V', $n) . str_repeat("\x80\x90", $n / 2));
-file_put_contents("$tmp/fake.mp3", '<?php echo 1;');
-$admin->post('/admin/letter', '/admin/letter', ['title' => 'عنوان', 'body' => "نص **مهم** <script>x</script>", 'signature' => 'توقيع', 'audio_media_id_file' => new CURLFile("$tmp/fake.mp3")], true);
-check('a bad audio file is refused and the text is safe', $sql('SELECT title FROM letters') === 'عنوان' && $sql("SELECT COUNT(*) FROM media WHERE kind='audio'") == 0 && str_contains($admin->body, 'غير مدعوم'));
-$admin->post('/admin/letter', '/admin/letter', ['title' => 'عنوان', 'body' => "نص **مهم** <script>x</script>", 'audio_media_id_file' => new CURLFile("$tmp/voice.wav")], true);
-$voice = $sql("SELECT public_id FROM media WHERE kind='audio'");
+group('Letter');
+$admin->post('/admin/letter', '/admin/letter', ['title' => 'عنوان', 'body' => "نص **مهم** <script>x</script>", 'signature' => 'توقيع']);
 $her->get('/');
-check('the letter appears and HTML stays text', str_contains($her->body, '<strong>مهم</strong>') && str_contains($her->body, '&lt;script&gt;x') && str_contains($her->body, (string) $voice));
-$her->get("/media/$voice", ['Range: bytes=0-1']);
+check('the letter appears and HTML stays text', str_contains($her->body, '<strong>مهم</strong>') && str_contains($her->body, '&lt;script&gt;x'));
+check('there is no voice field in the control panel or the messages', array_filter(['letter', 'birthday', 'new-year', 'surprise'], static fn ($x) => str_contains($admin->get("/admin/$x")->body, 'accept=".m4a')) === [] && !str_contains($her->body, '<audio') && !str_contains($her->body, 'data-player'));
+
+group('Background music');
+$n = 16000;
+file_put_contents("$tmp/music.wav", 'RIFF' . pack('V', 36 + $n) . 'WAVEfmt ' . pack('VvvVVvv', 16, 1, 1, 8000, 8000, 1, 8) . 'data' . pack('V', $n) . str_repeat("\x80\x90", $n / 2));
+file_put_contents("$tmp/fake.mp3", '<?php echo 1;');
+$admin->post('/admin/settings', '/admin/settings', ['music_mode' => 'synth', 'music_media_id_file' => new CURLFile("$tmp/fake.mp3")], true);
+check('a bad audio file is refused', $sql("SELECT COUNT(*) FROM media WHERE kind='audio'") == 0 && str_contains($admin->body, 'غير مدعوم'));
+$admin->post('/admin/settings', '/admin/settings', ['music_mode' => 'upload', 'music_media_id_file' => new CURLFile("$tmp/music.wav")], true);
+[$musicId, $music] = $pdo->query("SELECT id, public_id FROM media WHERE kind='audio'")->fetch(PDO::FETCH_NUM);
+$her->get("/media/$music", ['Range: bytes=0-1']);
 check('Safari byte range: 206', $her->status === 206 && $her->body === 'RI' && str_contains($her->headers, 'bytes 0-1/' . ($n + 44)), $her->headers);
-$her->get("/media/$voice", ['Range: bytes=-4']);
+$her->get("/media/$music", ['Range: bytes=-4']);
 check('last bytes', $her->status === 206 && strlen($her->body) === 4);
-check('a range outside the file: 416', $her->get("/media/$voice", ['Range: bytes=999999-'])->status === 416);
-check('the complete file', strlen($her->get("/media/$voice")->body) === $n + 44 && str_contains($her->headers, 'audio/wav'));
+check('a range outside the file: 416', $her->get("/media/$music", ['Range: bytes=999999-'])->status === 416);
+check('the complete file', strlen($her->get("/media/$music")->body) === $n + 44 && str_contains($her->headers, 'audio/wav'));
+check('a visitor without a login cannot open the music', $anon->get("/media/$music", [], false)->status !== 200);
+$admin->post('/admin/settings', '/admin/settings', ['music_mode' => 'synth', 'music_media_id' => $musicId]);
+check('an unused file is closed to the visitor', $her->get("/media/$music")->status === 404, $her->status);
 
 group('Birthday and new year');
 check('no birthday date: no guess', !str_contains($her->get('/')->body, 'birthday-when'));
@@ -341,17 +348,6 @@ check('the default target is 2027-01-01 00:00 in Riyadh', str_contains($her->bod
 $admin->post('/admin/new-year', '/admin/new-year', ['countdown_target' => 'garbage', 'newyear_wishes' => "أمنية 1\nأمنية 2", 'newyear_final' => 'النهاية']);
 $her->get('/');
 check('wishes appear, and a wrong date does not change the target', str_contains($her->body, 'أمنية 2') && str_contains($her->body, 'النهاية') && str_contains($her->body, '"target":1798750800000'));
-foreach (['birthday' => '/admin/birthday', 'newyear' => '/admin/new-year'] as $slug => $path) {
-    $admin->post($path, $path, ["{$slug}_audio_id_file" => new CURLFile("$tmp/voice.wav")], true);
-    [$mid, $mkey] = $pdo->query("SELECT id, public_id FROM media WHERE kind='audio' ORDER BY id DESC LIMIT 1")->fetch(PDO::FETCH_NUM);
-    check("$slug: the voice message appears", str_contains($her->get('/')->body, "/media/$mkey") && $her->get("/media/$mkey")->status === 200);
-    check("$slug: a visitor without a login cannot open the voice", $anon->get("/media/$mkey", [], false)->status !== 200);
-    $pdo->exec("UPDATE sections SET is_enabled=0 WHERE slug='$slug'");
-    check("$slug: a hidden section also closes the voice", $her->get("/media/$mkey")->status === 404, $her->status);
-    $pdo->exec("UPDATE sections SET is_enabled=1 WHERE slug='$slug'");
-    $admin->post('/admin/media', "/admin/media/$mid/delete");
-    check("$slug: deletion of the file clears the voice field", $sql("SELECT setting_value FROM site_settings WHERE setting_key='{$slug}_audio_id'") === '' && !str_contains($her->get('/')->body, $mkey));
-}
 $t = $her->api('time')['now'] ?? 0;
 check('server time', abs($t - microtime(true) * 1000) < 3000);
 $her->get('/?newyear=after');

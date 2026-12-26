@@ -78,7 +78,6 @@ final class PublicController
             'gallery' => in_array('gallery', $slugs, true) ? Gallery::all(true) : [],
             'letter' => $letter,
             'letterPhoto' => Media::key($letter['photo_media_id']),
-            'letterAudio' => Media::key($letter['audio_media_id']),
             'birthdayDays' => Clock::daysToBirthday(Settings::get('birthday_date')),
             'surprise' => Surprise::state(),
             'config' => [

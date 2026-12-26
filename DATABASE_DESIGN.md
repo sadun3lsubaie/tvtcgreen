@@ -21,7 +21,7 @@
 | `game_sessions` | جولات اللعبة والنتيجة | `users` |
 | `game_session_answers` | إجابة كل سؤال في الجولة | `game_sessions`، `game_questions`، `game_answers` |
 | `love_reasons` | بطاقات الأسباب. `is_milestone` يعني بطاقة ذهبية | |
-| `letters` | الرسالة والتوقيع والصورة والتسجيل | `media` |
+| `letters` | الرسالة والتوقيع والصورة | `media` |
 | `surprise_settings` | المفاجأة وطريقة فتحها | `media` |
 | `login_logs` | محاولات الدخول. تُستخدم لحد المحاولات | |
 | `activity_logs` | تعديلات المشرف | `users` |

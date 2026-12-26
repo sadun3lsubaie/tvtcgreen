@@ -228,27 +228,6 @@ body:has(.preview-bar){--lift:2.4rem}
 .paper-body hr,.birthday-message hr,.ny-final hr,.surprise-body hr{width:4rem;margin:1.75rem auto;border:0;border-top:1px solid var(--gold)}
 .paper-photo{float:inline-end;width:min(42%,13rem);margin:0 0 1rem;margin-inline-start:1.25rem;padding:.5rem .5rem 1.75rem;background:#fff;box-shadow:0 8px 22px #0003;transform:rotate(-3deg)}
 .paper-sign{clear:both;margin-top:2rem;text-align:end;font:700 1.6rem/1.6 var(--ruqaa);color:color-mix(in srgb,var(--rose) 45%,var(--plum))}
-.paper-voice{clear:both;margin-top:2rem;padding-top:1.5rem;border-top:1px solid color-mix(in srgb,var(--gold) 60%,transparent)}
-.player{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:.6rem;margin-top:.5rem;direction:ltr}
-.player button{width:3rem;height:3rem;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:none}
-.player .player-play{background:var(--plum);color:var(--ivory)}
-.player svg{width:1.5rem}
-.player-play path{fill:currentColor}
-.player:not(.is-playing) .i-pause,.player.is-playing .i-play{display:none}
-.player-seek{width:100%;min-width:0;height:2.75rem;margin:0;background:none;-webkit-appearance:none;appearance:none;--p:0%}
-.player-seek::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--gold) var(--p),color-mix(in srgb,currentColor 25%,transparent) var(--p))}
-.player-seek::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--gold) var(--p),color-mix(in srgb,currentColor 25%,transparent) var(--p))}
-.player-seek::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:var(--gold);border:3px solid var(--plum)}
-.player-seek::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--gold);border:3px solid var(--plum)}
-.player-track{display:grid;align-items:center;min-width:0}
-.player-track>*{grid-area:1/1}
-.player-wave{display:flex;align-items:center;justify-content:space-between;height:2.5rem;padding-inline:9px;pointer-events:none}
-.player-wave i{width:3px;max-width:55%;flex:0 1 3px;border-radius:3px;background:color-mix(in srgb,currentColor 30%,transparent);transition:background .2s}
-.player-wave i.on{background:var(--gold)}
-.has-wave .player-seek::-webkit-slider-runnable-track{background:none}
-.has-wave .player-seek::-moz-range-track{background:none}
-.player-time{font:500 1.125rem/1 "Cormorant Garamond",serif;min-width:2.4rem}
-.player-error{grid-column:1/-1;direction:inherit;font-size:.9375rem}
 
 /* Birthday */
 #scene-birthday{position:relative;display:flex;flex-direction:column;align-items:center;overflow:hidden;background:radial-gradient(60% 38% at 50% 42%,color-mix(in srgb,var(--gold) 26%,transparent),transparent),linear-gradient(transparent 62%,color-mix(in srgb,var(--rose) 26%,var(--plum)))}
@@ -326,10 +305,6 @@ blockquote>span:nth-child(even):not(:last-child){margin-bottom:.7rem}
 blockquote>span:only-child{text-align:center}
 .paper{--verse:color-mix(in srgb,var(--rose) 45%,var(--plum))}
 
-/* A voice message */
-.voice{margin-top:1.75rem;font:400 1rem/1.6 var(--body)}
-.ny-final .player-play,.surprise-body .player-play{background:var(--gold);color:var(--midnight)}
-.voice>p{text-align:center;font:700 1.25rem/1.6 var(--ruqaa)}
 .surprise-end{margin-top:3rem}
 .surprise-end .wordmark{font-size:3rem}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
