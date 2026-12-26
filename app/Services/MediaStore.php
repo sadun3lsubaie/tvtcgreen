@@ -63,6 +63,13 @@ final class MediaStore
         return DB::insert('media', $row + ['public_id' => bin2hex(random_bytes(16)), 'kind' => $kind, 'title' => $title]);
     }
 
+    /** Adds a picture that is part of the project. The same checks and conversion apply as for an upload. */
+    public static function import(string $path, string $title): int
+    {
+        $row = self::image(['tmp_name' => $path], 'jpg', (string) (new \finfo(FILEINFO_MIME_TYPE))->file($path));
+        return DB::insert('media', $row + ['public_id' => bin2hex(random_bytes(16)), 'kind' => 'image', 'title' => mb_substr($title, 0, 160)]);
+    }
+
     private static function image(array $file, string $ext, string $mime): array
     {
         if (in_array($mime, ['image/heic', 'image/heif'], true) || in_array($ext, ['heic', 'heif'], true)) {

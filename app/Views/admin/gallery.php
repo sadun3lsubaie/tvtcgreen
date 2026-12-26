@@ -10,6 +10,13 @@
     </form>
     <datalist id="cats"><?php foreach ($categories as $c): ?><option value="<?= e($c['name']) ?>"><?php endforeach ?></datalist>
 </section>
+<?php if ($starter): ?>
+<section class="panel">
+    <h2>صور جاهزة لعالمها</h2>
+    <p>صور طبيعة حقيقية ومجانية، مع تعليقاتها. ما فيها أشخاص. تقدر تعدّلها أو تحذفها مثل أي صورة.</p>
+    <form method="post" action="<?= e(url('/admin/gallery/starter')) ?>"><?= csrf_field() ?><button class="btn">أضف الصور الجاهزة (<?= $starter ?>)</button></form>
+</section>
+<?php endif ?>
 <?php if (!$photos): ?><p class="blank">ما فيه صور في المعرض. ارفع أول صورة من الأعلى.</p><?php endif ?>
 <div class="photo-list">
 <?php foreach ($photos as $p): $id = (int) $p['id']; ?>

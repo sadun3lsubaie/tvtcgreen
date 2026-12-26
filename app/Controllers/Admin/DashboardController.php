@@ -10,6 +10,7 @@ use App\Models\Reason;
 use App\Models\Section;
 use App\Models\Settings;
 use App\Models\Surprise;
+use App\Services\StarterGallery;
 
 final class DashboardController extends Controller
 {
@@ -30,7 +31,7 @@ final class DashboardController extends Controller
                 ['ملفات الوسائط', (int) DB::value('SELECT COUNT(*) FROM media'), 'media'],
             ],
             'todo' => [
-                ['ارفع صور فطوم', $photos > 0, 'gallery', 'gallery'],
+                ['ارفع صور فطوم', StarterGallery::ownPhotos() > 0, 'gallery', 'gallery'],
                 ['اكتب أسئلة اللعبة', $questions > 0, 'game', 'game'],
                 ['اكتب مفاجأة اللعبة', Settings::get('game_reward') !== '', 'game', 'game'],
                 ['اكتب الأسباب (' . $reasons['live'] . ' ظاهر)', $reasons['live'] >= 100, 'reasons', 'reasons'],

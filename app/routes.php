@@ -39,6 +39,7 @@ return static function (Router $r): void {
 
     $r->get('/admin/gallery', [Admin\GalleryController::class, 'index'], 'admin');
     $r->post('/admin/gallery/upload', [Admin\GalleryController::class, 'upload'], 'admin');
+    $r->post('/admin/gallery/starter', [Admin\GalleryController::class, 'starter'], 'admin');
     $r->post('/admin/gallery/{id}/save', [Admin\GalleryController::class, 'save'], 'admin');
     $r->post('/admin/gallery/{id}/move', [Admin\GalleryController::class, 'move'], 'admin');
     $r->post('/admin/gallery/{id}/remove', [Admin\GalleryController::class, 'remove'], 'admin');

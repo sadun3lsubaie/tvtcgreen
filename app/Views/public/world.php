@@ -91,6 +91,7 @@ $name = Settings::get('display_name');
         <li class="frame<?= $g['is_favorite'] ? ' is-fav' : '' ?>" data-w="<?= (int) $g['width'] ?>" data-h="<?= (int) $g['height'] ?>" data-cat="<?= e($g['category']) ?>">
             <button type="button" data-full="<?= e(url('/media/' . $g['public_id'])) ?>" data-caption="<?= e($g['caption']) ?>" data-note="<?= e($g['note']) ?>" data-date="<?= e($g['happened_on'] ? date('Y/m/d', strtotime($g['happened_on'])) : '') ?>">
                 <img src="<?= e(url('/media/' . $g['public_id'] . '?thumb=1')) ?>" width="<?= (int) $g['width'] ?>" height="<?= (int) $g['height'] ?>" <?= $i > 3 ? 'loading="lazy"' : '' ?> decoding="async" alt="<?= e($g['caption'] ?: t('photo') . ' ' . ($i + 1)) ?>">
+                <?php if ($g['is_favorite'] && $g['caption'] !== ''): ?><span class="frame-caption" dir="auto" aria-hidden="true"><?= e($g['caption']) ?></span><?php endif ?>
             </button>
         </li>
         <?php endforeach ?>

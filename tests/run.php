@@ -260,6 +260,30 @@ $admin->post('/admin/media', "/admin/media/{$g[1]['mid']}/to-gallery");
 $admin->post('/admin/media', "/admin/media/{$g[1]['mid']}/rename", ['title' => 'اسم جديد']);
 check('library: add to the gallery and rename', $sql("SELECT COUNT(*) FROM gallery WHERE media_id={$g[1]['mid']}") == 1 && $sql("SELECT title FROM media WHERE id={$g[1]['mid']}") === 'اسم جديد');
 
+group('Starter photographs');
+$list = json_decode(file_get_contents("$appDir/database/gallery/gallery.json"), true);
+$own = (int) $sql('SELECT COUNT(*) FROM gallery');
+check('every photograph has a file, a caption, a category and a credit', $list !== [] && array_filter($list, static fn ($p) => !is_file("$appDir/database/gallery/{$p['file']}") || $p['caption'] === '' || $p['category'] === '' || !str_contains(file_get_contents("$appDir/database/gallery/CREDITS.md"), $p['file'])) === []);
+if ($list !== []) {
+    $her->request('POST', '/admin/gallery/starter', http_build_query(['_csrf' => $her->csrf('/')]), [], false);
+    check('the visitor cannot add them', $her->status === 303 && $sql('SELECT COUNT(*) FROM gallery') == $own);
+    $admin->post('/admin/gallery', '/admin/gallery/starter');
+    check('one button adds all of them', $sql('SELECT COUNT(*) FROM gallery') == $own + count($list), strip_tags($admin->body));
+    $admin->post('/admin/gallery', '/admin/gallery/upload');
+    $admin->request('POST', '/admin/gallery/starter', http_build_query(['_csrf' => $admin->csrf('/admin/gallery')]));
+    check('a second import adds nothing', $sql('SELECT COUNT(*) FROM gallery') == $own + count($list) && !str_contains($admin->get('/admin/gallery')->body, 'gallery/starter'));
+    $her->get('/');
+    check('she sees them with their captions', str_contains($her->body, e($list[0]['caption'])));
+    $key = $sql("SELECT public_id FROM media WHERE title=" . $pdo->quote($list[0]['title']));
+    check('they are private too', $her->get("/media/$key")->status === 200 && $anon->get("/media/$key", [], false)->status !== 200);
+    foreach ($pdo->query('SELECT id, title FROM media')->fetchAll() as $m) {
+        if (in_array($m['title'], array_column($list, 'title'), true)) {
+            $admin->post('/admin/media', "/admin/media/{$m['id']}/delete");
+        }
+    }
+    check('they can be deleted', $sql('SELECT COUNT(*) FROM gallery') == $own);
+}
+
 group('Game');
 check('placeholders are not playable', $her->api('game/start', ['go' => 1])['questions'] === []);
 $admin->post('/admin/game/new', '/admin/game/new', ['question' => 'س', 'answers' => ['أ', ''], 'correct' => 0]);

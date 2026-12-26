@@ -12,12 +12,13 @@ use App\Models\Gallery;
 use App\Services\Activity;
 use App\Services\MediaStore;
 use App\Services\Order;
+use App\Services\StarterGallery;
 
 final class GalleryController extends Controller
 {
     public function index(): void
     {
-        $this->page('gallery', 'المعرض', ['photos' => Gallery::all(), 'categories' => Gallery::categories()]);
+        $this->page('gallery', 'المعرض', ['photos' => Gallery::all(), 'categories' => Gallery::categories(), 'starter' => count(StarterGallery::missing())]);
     }
 
     public function upload(): void
@@ -43,6 +44,12 @@ final class GalleryController extends Controller
             Session::flash('ok', "رُفعت الصور: $ok.");
         }
         Response::redirect('/admin/gallery');
+    }
+
+    public function starter(): void
+    {
+        $n = StarterGallery::import();
+        $this->done('/admin/gallery', "أُضيفت الصور الجاهزة: $n.");
     }
 
     public function save(int $id): void

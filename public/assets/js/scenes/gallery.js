@@ -9,12 +9,17 @@ function layout() {
   wall.classList.add('is-grid');
   const width = frames[0].el.parentElement.clientWidth, cols = getComputedStyle(wall).gridTemplateColumns.split(' ').length;
   const col = (width - 12 * (cols - 1)) / cols;
-  for (const f of frames) f.el.style.gridRowEnd = `span ${Math.max(1, Math.round((col * f.ratio + 12) / 4))}`;
+  for (const f of frames) {
+    // A favourite is a wide frame. A tall one is cut to a calm shape. The full photograph opens on a touch.
+    const h = f.wide ? (col * 2 + 12) * Math.min(f.ratio, 0.8) : col * Math.min(f.ratio, 1.6);
+    f.el.style.gridRowEnd = `span ${Math.max(1, Math.round((h + 12) / 4))}`;
+  }
 }
 const shown = () => frames.filter((f) => !f.el.hidden);
 
 function paint(direction = 0) {
   const list = shown(), f = list[index], b = f.button, img = $('lb-img');
+  $('lightbox').style.setProperty('--glow', `url("${new URL(b.querySelector('img').src, document.baseURI).href}")`);
   img.src = b.dataset.full; img.alt = b.querySelector('img').alt;
   $('lb-caption').textContent = b.dataset.caption; $('lb-note').textContent = b.dataset.note; $('lb-date').textContent = b.dataset.date;
   $('lb-prev').style.visibility = $('lb-next').style.visibility = list.length > 1 ? '' : 'hidden';
@@ -29,8 +34,10 @@ function move(step) {
 }
 
 function setup() {
-  frames = [...document.querySelectorAll('.frame')].map((el) => ({ el, button: el.querySelector('button'), ratio: el.dataset.h / el.dataset.w || 1 }));
+  frames = [...document.querySelectorAll('.frame')].map((el) => ({ el, button: el.querySelector('button'), wide: el.classList.contains('is-fav'), ratio: el.dataset.h / el.dataset.w || 1 }));
   if (!frames.length) return;
+  // Every second tall photograph becomes a window with an arch.
+  frames.filter((f) => !f.wide && f.ratio > 1.15).forEach((f, i) => f.el.classList.toggle('is-arch', i % 2 === 0));
   const box = $('lightbox');
   for (const f of frames) f.button.addEventListener('click', () => { index = shown().indexOf(f); box.showModal(); paint(); });
   $('lb-next').onclick = () => move(1);
