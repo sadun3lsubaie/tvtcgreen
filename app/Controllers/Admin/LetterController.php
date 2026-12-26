@@ -21,6 +21,7 @@ final class LetterController extends Controller
             'body' => Request::str('body', 15000),
             'signature' => Request::str('signature', 160),
         ]);
+        \App\Models\Settings::save(['letter_seal' => Request::str('letter_seal', 200)]);
         DB::update('letters', 1, [
             'photo_media_id' => $this->mediaField('photo_media_id', 'image'),
         ]);

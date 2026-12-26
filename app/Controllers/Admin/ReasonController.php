@@ -21,7 +21,7 @@ final class ReasonController extends Controller
         $page = min($pages, max(1, (int) Request::query('page', '1')));
         $this->page('reasons', 'الأسباب', [
             'counts' => $counts, 'pages' => $pages, 'pageNo' => $page, 'offset' => ($page - 1) * self::SIZE,
-            'reasons' => Reason::page($page, self::SIZE), 'final' => Settings::get('reasons_final'),
+            'reasons' => Reason::page($page, self::SIZE), 'final' => Settings::get('reasons_final'), 'notes' => Settings::get('reasons_notes'),
         ]);
     }
 
@@ -61,8 +61,8 @@ final class ReasonController extends Controller
 
     public function final(): void
     {
-        Settings::save(['reasons_final' => Request::str('reasons_final', 1000)]);
-        $this->done('/admin/reasons', 'حُفظت الرسالة الختامية.');
+        Settings::save(['reasons_final' => Request::str('reasons_final', 1000), 'reasons_notes' => Request::str('reasons_notes', 1500)]);
+        $this->done('/admin/reasons', 'حُفظت رسائل البطاقات.');
     }
 
     public function move(int $id): void

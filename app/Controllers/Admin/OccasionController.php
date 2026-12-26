@@ -21,6 +21,7 @@ final class OccasionController extends Controller
             'birthday_name' => Request::str('birthday_name', 60),
             'birthday_title' => Request::str('birthday_title', 160) ?: Settings::DEFAULTS['birthday_title'],
             'birthday_message' => Request::str('birthday_message', 3000),
+            'birthday_balloon_lines' => Request::str('birthday_balloon_lines', 1500),
             'birthday_cake_text' => Request::str('birthday_cake_text', 24),
             'birthday_candles' => max(1, min(12, Request::int('birthday_candles'))),
             'birthday_confetti' => (int) Request::bool('birthday_confetti'),
@@ -45,6 +46,7 @@ final class OccasionController extends Controller
             'newyear_label' => Request::str('newyear_label', 12) ?: '2027',
             'newyear_title' => Request::str('newyear_title', 160) ?: Settings::DEFAULTS['newyear_title'],
             'newyear_wishes' => Request::str('newyear_wishes', 3000),
+            'newyear_stages' => Request::str('newyear_stages', 1000),
             'newyear_final' => Request::str('newyear_final', 2000),
         ] + ($target ? ['countdown_target' => $target->format('Y-m-d H:i')] : []));
         $target ? $this->done('/admin/new-year', 'حُفظت إعدادات السنة الجديدة.')

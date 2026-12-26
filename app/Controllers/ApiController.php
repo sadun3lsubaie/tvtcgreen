@@ -48,6 +48,7 @@ final class ApiController
             'ok' => true,
             'reasons' => array_map(static fn ($r) => ['id' => (int) $r['id'], 'text' => $r['body'], 'gold' => (bool) $r['is_milestone']], Reason::published()),
             'final' => Settings::get('reasons_final'),
+            'notes' => Settings::lines('reasons_notes'),
         ]);
     }
 

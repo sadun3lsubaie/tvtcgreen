@@ -1,45 +1,94 @@
-// Countdown to the new year. The server clock is the reference, not the phone clock.
-import { $, api, cfg, gsap, motion } from '../lib/env.js';
-import { fireworks } from '../lib/sparks.js';
+// The countdown to the new year. The time comes from lib/clock.js.
+import { $, cfg, gsap, motion, store, text } from '../lib/env.js';
+import { RIYADH, everySecond, left, now, parts, stopSecond } from '../lib/clock.js';
+import { fireworks, sparkle } from '../lib/sparks.js';
 
-let base = cfg.now, mark = performance.now(), timer = 0, arrived = false, scene = null;
-const now = () => base + (performance.now() - mark);
-const RIYADH = 3 * 3600 * 1000; // Riyadh is UTC+3 all year
+const KEY = 'fatoom_amen';
+let scene = null, arrived = null, last = null;
+const pad = (n) => String(n).padStart(2, '0');
+const time = new Intl.DateTimeFormat(document.documentElement.lang === 'en' ? 'en-GB' : 'ar-SA-u-ca-gregory-nu-latn', { timeZone: 'Asia/Riyadh', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true });
 
-async function sync() {
-  try {
-    const sent = performance.now(), { now: server } = await api('time'), back = performance.now();
-    base = server + (back - sent) / 2; mark = back;
-  } catch { /* keep the previous time */ }
+/** Changes only the digits that are different. Each new digit falls into its place. */
+function digits(el, value) {
+  if (el.textContent === value) return;
+  if (el.children.length !== value.length) el.replaceChildren(...[...value].map(() => document.createElement('i')));
+  [...value].forEach((c, i) => {
+    const d = el.children[i];
+    if (d.textContent === c) return;
+    d.textContent = c;
+    if (motion() !== 'off') d.animate([{ transform: 'translateY(-.32em)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  });
 }
+const dayWord = (n) => text(n === 1 ? 'day1' : n === 2 ? 'day2' : n >= 3 && n % 100 >= 3 && n % 100 <= 10 ? 'dayFew' : 'dayMany');
+
 function tick() {
-  clearTimeout(timer);
-  const t = now(), left = cfg.target - t;
-  if (left <= 0) { celebrate(true); return; }
-  const s = Math.ceil(left / 1000);
-  const parts = { days: Math.floor(s / 86400), hours: Math.floor(s / 3600) % 24, minutes: Math.floor(s / 60) % 60, seconds: s % 60 };
-  for (const [k, v] of Object.entries(parts)) { const el = $(`c-${k}`), x = String(v).padStart(2, '0'); if (el.textContent !== x) el.textContent = x; }
-  const d = new Date(t + RIYADH), sec = d.getUTCSeconds(), min = d.getUTCMinutes() + sec / 60, hour = (d.getUTCHours() % 12) + min / 60;
-  for (const [id, a] of [['s-hand', sec * 6], ['m-hand', min * 6], ['h-hand', hour * 30]]) $(id).setAttribute('transform', `rotate(${a} 100 100)`);
-  timer = setTimeout(tick, (left % 1000) + 15 || 1000);
+  if (!scene || scene.hidden) return;
+  const ms = left();
+  if (ms <= 0) { if (arrived !== true) celebrate(last !== null); last = 0; return; }
+  if (arrived !== false) before();
+  const p = parts(ms);
+  digits($('c-days'), pad(p.days)); $('u-days').textContent = dayWord(p.days);
+  for (const k of ['hours', 'minutes', 'seconds']) digits($(`c-${k}`), pad(p[k]));
+  const stage = p.total > 86400 ? 0 : p.total > 3600 ? 1 : p.total > 60 ? 2 : 3, line = cfg.stages[stage] ?? '';
+  if ($('ny-stage').textContent !== line) $('ny-stage').textContent = line;
+  const t = now(), year = new Date(t + RIYADH).getUTCFullYear();
+  const from = Date.UTC(year, 0, 1) - RIYADH, to = Date.UTC(year + 1, 0, 1) - RIYADH, passed = ((t - from) / (to - from)) * 100;
+  $('ny-clock').textContent = time.format(t);
+  $('ny-passed').textContent = `${(Math.floor(passed * 1e5) / 1e5).toFixed(5)}%`;
+  $('ny-bar').style.width = `${passed}%`;
+  $('ny-beats').textContent = Math.round(p.total * 1.2).toLocaleString('en-US'); // 72 beats in one minute
+  if (motion() !== 'off') $('ny-heart').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)', offset: 0.2 }, { transform: 'scale(1)' }], 520);
+  // The last 10 seconds fill the screen.
+  const ten = $('ny-ten'), end = p.total <= 10;
+  ten.hidden = !end; scene.classList.toggle('is-ten', end);
+  if (end && last !== p.total) {
+    ten.textContent = p.total;
+    if (motion() !== 'off') ten.animate([{ transform: 'scale(1.7)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: 0.25 }, { transform: 'scale(.94)', opacity: 0.85 }], { duration: 980, easing: 'ease-out' });
+  }
+  last = p.total;
+}
+function before() {
+  arrived = false;
+  scene.classList.remove('is-new');
+  $('ny-before').hidden = false; $('ny-after').hidden = true;
 }
 function celebrate(live) {
   arrived = true;
+  scene.classList.remove('is-ten'); $('ny-ten').hidden = true;
   scene.classList.add('is-new');
   $('ny-before').hidden = true; $('ny-after').hidden = false;
+  if (live) scrollTo(0, 0);
   if (gsap() && motion() !== 'off' && live) {
-    gsap().timeline().fromTo('.ny-year', { scale: 0.7 }, { scale: 1, duration: 1.6, ease: 'elastic.out(1,.6)' }).from('#ny-after, .wishes li, #ny-final', { autoAlpha: 0, y: 16, duration: 0.8, stagger: 0.22 }, 0.5);
+    gsap().timeline().fromTo('.ny-year', { scale: 0.7 }, { scale: 1, duration: 1.6, ease: 'elastic.out(1,.6)' }).from('#ny-after', { autoAlpha: 0, y: 16, duration: 0.8 }, 0.5);
   }
-  fireworks(10);
+  fireworks(live ? 16 : 9);
 }
-const wake = () => { if (!document.hidden && !arrived) sync().then(() => { if (scene && !scene.hidden) tick(); }); };
 
-export function enter(el) {
-  scene = el;
-  $('celebrate').onclick = () => fireworks(8);
-  if (arrived || now() >= cfg.target) { celebrate(true); return; }
-  tick();
-  sync().then(() => { if (!el.hidden && !arrived) tick(); });
-  document.addEventListener('visibilitychange', wake);
+/** She says "amen" to each wish. */
+function wishes() {
+  const items = [...document.querySelectorAll('.wishes li')], said = new Set(store.get(KEY, []));
+  if (!items.length) return;
+  const paint = () => {
+    items.forEach((li) => { const yes = said.has(li.firstElementChild.textContent); li.classList.toggle('is-said', yes); li.querySelector('.amen').setAttribute('aria-pressed', String(yes)); });
+    $('amen-all').hidden = !items.every((li) => said.has(li.firstElementChild.textContent));
+  };
+  items.forEach((li) => {
+    li.querySelector('.amen').onclick = () => {
+      const wish = li.firstElementChild.textContent, all = $('amen-all').hidden;
+      if (said.has(wish)) said.delete(wish); else {
+        said.add(wish);
+        const b = li.querySelector('.amen').getBoundingClientRect(); sparkle(b.left + b.width / 2, b.top + b.height / 2, 30);
+      }
+      store.set(KEY, [...said]); paint();
+      if (all && !$('amen-all').hidden) fireworks(4);
+    };
+  });
+  paint();
 }
-export function leave() { clearTimeout(timer); document.removeEventListener('visibilitychange', wake); }
+export function enter(el) {
+  scene = el; arrived = null; last = null;
+  $('celebrate').onclick = () => fireworks(8);
+  wishes();
+  everySecond(tick);
+}
+export function leave() { stopSecond(tick); }

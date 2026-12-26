@@ -37,11 +37,14 @@ final class Settings
         'birthday_confetti' => '1',
         'birthday_fireworks' => '1',
         'birthday_balloons' => '1',
+        'birthday_balloon_lines' => "هذي البالونة كانت تبغى تطير لك أصلًا.\nلا تكبرين على الدلع. الدلع ما له عمر.\nعمرك سر دولة، ما راح يطلع مني.\nأكبر قطعة كيك لك، والباقي… برضو لك.\nخلصت البالونات، وما خلص الفرح فيك.",
         'countdown_target' => '2027-01-01 00:00',
         'newyear_label' => '2027',
         'newyear_title' => 'سنة جديدة، وأمنيات أجمل.',
         'newyear_wishes' => '',
         'newyear_final' => '',
+        // One line for each stage: days are left, the last day, the last hour, the last minute.
+        'newyear_stages' => "كل ثانية تنقص من العداد تقرّبني لسنة كاملة معك.\nآخر يوم في السنة، وأول اسم على بالي أنتِ.\nآخر ساعة. جهزي أمنيتك، وأنا أمنيتي معروفة.\nخليك قريبة… الحين الحين.",
         'game_msg_low' => 'واضح إنك شاطرة… بس فيه مفاجآت لسه ما اكتشفتيها.',
         'game_msg_mid' => 'قربتي من الكمال، بس خلينا نشوف المحاولة الثانية.',
         'game_msg_high' => 'فزتي! تستاهلين المفاجأة.',
@@ -58,6 +61,9 @@ final class Settings
         'level_10' => '1000% وما وقّف. قلبي كذا معك كل يوم.',
         'levels_final' => "خلّصتي 10 مستويات، وبقى مستوى واحد ما له نهاية:\nأنا وأنتِ.\nالجائزة: عزيمة على حسابي، والمكان على ذوقك. صوّري الشاشة، هذا إثبات رسمي.",
         'reasons_final' => '',
+        // The lines appear after 10, 25, 50, 75 and 90 cards.
+        'reasons_notes' => "10 أسباب، وتوّنا بالمقدمة.\n25 سبب. لو كنتِ مادة دراسية كان جبت فيها الكامل.\nنص الطريق! خذي مويه وكمّلي، القلب ما تعب.\n75 سبب، ولسه ما وصلت لضحكتك.\nباقي 10 بس. لا تستعجلين، أنا مو رايح مكان.",
+        'letter_seal' => 'وصل ختمك. من اليوم قلبي مسجّل باسمك رسمي.',
     ];
 
     private static ?array $cache = null;
@@ -81,6 +87,12 @@ final class Settings
     {
         $en = locale() === 'en' ? self::get($key . '_en') : '';
         return $en !== '' ? $en : self::get($key . '_ar');
+    }
+
+    /** One text for each line. Empty lines are left out. @return list<string> */
+    public static function lines(string $key): array
+    {
+        return array_values(array_filter(array_map('trim', explode("\n", self::get($key))), static fn ($l) => $l !== ''));
     }
 
     public static function save(array $values): void

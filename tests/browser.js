@@ -148,22 +148,40 @@ async function phone(browser) {
 
   await go('reasons'); await shot(p, 'reasons'); await p.click('#card'); await wait(p, 1300);
   check('the card turns', (await p.textContent('#card-text')).startsWith('لأن') && (await p.textContent('#reasons-progress')).includes('1')); await shot(p, 'reasons-open');
+  await p.click('#reason-save'); check('a reason stays in her heart', await p.locator('#saved-list li').count() === 1 && await p.getAttribute('#reason-save', 'aria-pressed') === 'true');
+  const c1 = await p.textContent('#card-number'), box = await p.locator('#card').boundingBox();
+  await p.mouse.move(box.x + 180, box.y + 60); await p.mouse.down(); await p.mouse.move(box.x + 50, box.y + 66, { steps: 5 }); await p.mouse.up(); await wait(p, 900);
+  check('a swipe brings the next card, face down', c1 !== await p.textContent('#card-number') && await p.getAttribute('.card-front', 'aria-hidden') === 'true');
+  check('the cards form a heart', await p.evaluate(() => new Set([...document.querySelectorAll('#grid100 button')].map((b) => b.style.gridArea)).size === document.querySelectorAll('#grid100 button').length));
   await p.click('#reason-random'); await wait(p, 900); await p.click('#card'); await wait(p, 1000);
   await p.click('#reason-next'); await wait(p, 900);
   check('progress counts 2 cards', (await p.textContent('#reasons-progress')).includes('2')); await shot(p, 'reasons-full', true); await back();
 
-  await go('letter'); await shot(p, 'letter'); await p.click('#envelope'); await p.waitForSelector('#paper:visible'); await wait(p, 1200); await p.click('#paper-body'); await wait(p, 600); await shot(p, 'letter-open', true);
+  await go('letter'); await shot(p, 'letter'); await p.click('#envelope'); await p.waitForSelector('#paper:visible'); await wait(p, 1200); await p.click('#paper-body'); await wait(p, 600);
+  await p.click('#letter-seal'); await wait(p, 700); check('she seals the letter', await p.isVisible('#seal-line') && (await p.textContent('#seal-line')).length > 5); await shot(p, 'letter-open', true);
   await back();
 
   check('there is no voice slot in any message', await p.locator('.scene audio, .player, [data-player]').count() === 0);
 
   await go('birthday'); await wait(p, 2500);
   check('the 3D cake draws', await p.isVisible('#cake-canvas')); await shot(p, 'birthday');
-  await p.click('#blow'); await p.waitForSelector('#birthday-message:visible'); await wait(p, 700); await shot(p, 'birthday-out');
+  const hint = await p.textContent('#birthday-say'); await p.locator('#balloons button').first().click({ force: true }); // the balloon moves slowly
+  check('a balloon hides some words', await p.locator('#balloons .is-popped').count() === 1 && hint !== await p.textContent('#birthday-say'));
+  await p.click('#blow'); check('a quiet moment for the wish comes first', await p.locator('#scene-birthday.is-wishing').count() === 1 && !(await p.isVisible('#birthday-message')));
+  await p.waitForSelector('#birthday-message:visible'); await wait(p, 700); await shot(p, 'birthday-out');
   await p.click('#blow'); check('the candles light again', !(await p.isVisible('#birthday-message'))); await back();
 
   await go('newyear'); await wait(p, 500); const s1 = await p.textContent('#c-seconds'); await wait(p, 1300);
   check('the countdown runs', s1 !== await p.textContent('#c-seconds') || !(await p.isVisible('#count'))); await shot(p, 'newyear', true);
+  if (await p.isVisible('#count')) {
+    const [shown, real] = await p.evaluate(async (b) => {
+      const n = (k) => Number(document.getElementById(`c-${k}`).textContent), cfg = JSON.parse(document.getElementById('config').textContent);
+      const { now } = await (await fetch(`${b}/api/time`, { headers: { Accept: 'application/json' } })).json();
+      return [n('days') * 86400 + n('hours') * 3600 + n('minutes') * 60 + n('seconds'), (cfg.target - now) / 1000];
+    }, base);
+    check('the counter equals the real time that is left', Math.abs(shown - real) < 2, `${shown} ${real}`);
+  }
+  await p.locator('.amen').first().click(); check('she says amen to a wish', await p.locator('.wishes .is-said').count() === 1);
   await back(); await shot(p, 'world-lit');
   check('all stars are lit', await p.locator('.star.is-lit').count() === 6 && await p.locator('.star-last.is-open').count() === 1);
   await p.click('.star-last'); await open(p, 'surprise'); await wait(p, 500); await shot(p, 'surprise-ready');
@@ -191,9 +209,15 @@ async function extra(browser) {
   console.log('\nLast second before the new year');
   const ny = await ctx.newPage(); watch(ny, 'midnight');
   await ny.route('**/api/time', (r) => r.fulfill({ json: { ok: true, now: Date.parse('2026-12-31T20:59:57Z') } }));
-  await ny.goto(`${base}/#newyear`); await ny.waitForSelector('#ny-before:visible'); await wait(ny, 1500);
+  await ny.goto(`${base}/#newyear`); await ny.waitForSelector('#ny-before:visible'); await wait(ny, 1200); check('the last 10 seconds fill the screen', await ny.isVisible('#ny-ten'));
   check('the countdown shows the last seconds', await ny.textContent('#c-days') === '00' && await ny.textContent('#c-hours') === '00', await ny.textContent('#count'));
   await ny.waitForSelector('#ny-after:visible', { timeout: 8000 }); await wait(ny, 1800); check('the celebration starts at midnight', true); await shot(ny, 'newyear-after');
+
+  const sky = await ctx.newPage(); watch(sky, 'midnight on the map');
+  await sky.route('**/api/time', (r) => r.fulfill({ json: { ok: true, now: Date.parse('2026-12-31T20:59:55Z') } }));
+  await sky.goto(`${base}/#world`); await open(sky, 'world'); const chip = await sky.textContent('#chip-time'); await wait(sky, 1200);
+  check('the counter runs on the map too', chip !== await sky.textContent('#chip-time'));
+  await sky.waitForSelector('.year-chip.is-here', { timeout: 8000 }); check('the new year greets her on the map', await sky.isVisible('#toast'));
 
   console.log('\nOther conditions');
   const calm = await browser.newContext({ ...devices['iPhone 13'], defaultBrowserType: undefined, reducedMotion: 'reduce' }), c = await calm.newPage(); watch(c, 'reduced');

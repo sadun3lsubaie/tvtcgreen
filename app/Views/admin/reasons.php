@@ -27,5 +27,5 @@
 <?php endforeach ?>
 <nav class="pager" aria-label="صفحات الأسباب"><?php for ($p = 1; $p <= $pages; $p++): ?><a href="?page=<?= $p ?>" <?= $p === $pageNo ? 'aria-current="page"' : '' ?>><?= $p ?></a><?php endfor ?></nav>
 <form method="post" action="<?= e(url('/admin/reasons/add')) ?>"><?= csrf_field() ?><button class="small">أضف بطاقة فارغة</button></form>
-<section class="panel"><h2>الرسالة الختامية (اختياري)</h2>
-<form method="post" action="<?= e(url('/admin/reasons/final')) ?>" class="stack" data-dirty><?= csrf_field() ?><label>تظهر لما تكتشف كل الأسباب<textarea name="reasons_final" rows="3" maxlength="1000"><?= e($final) ?></textarea></label><button class="btn">احفظ الرسالة</button></form></section>
+<section class="panel"><h2>رسائل الطريق والختام</h2>
+<form method="post" action="<?= e(url('/admin/reasons/final')) ?>" class="stack" data-dirty><?= csrf_field() ?><label>تظهر لما تكتشف كل الأسباب<textarea name="reasons_final" rows="3" maxlength="1000"><?= e($final) ?></textarea></label><label>رسائل الطريق (كل رسالة في سطر)<textarea name="reasons_notes" rows="5" maxlength="1500"><?= e($notes) ?></textarea><small>تظهر بالترتيب بعد 10 و25 و50 و75 و90 بطاقة.</small></label><button class="btn">احفظ الرسائل</button></form></section>

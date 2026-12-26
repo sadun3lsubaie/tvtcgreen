@@ -8,6 +8,7 @@
     </div>
     <label>العنوان<input name="birthday_title" value="<?= e($s['birthday_title']) ?>" maxlength="160"></label>
     <?php $field = 'birthday_message'; $value = $s['birthday_message']; $label = 'الرسالة بعد إطفاء الشموع'; $rows = 6; $max = 3000; require __DIR__ . '/editor.php' ?>
+    <label>كلام البالونات (كل بالونة في سطر)<textarea name="birthday_balloon_lines" rows="5" maxlength="1500"><?= e($s['birthday_balloon_lines']) ?></textarea><small>5 بالونات. السطر يظهر لما تفقع البالونة.</small></label>
     <fieldset class="row"><legend>المؤثرات</legend>
         <?php foreach (['confetti' => 'قصاصات ملونة', 'fireworks' => 'ألعاب نارية', 'balloons' => 'بالونات'] as $k => $l): ?><label class="check"><input type="checkbox" name="birthday_<?= $k ?>" value="1" <?= $s["birthday_$k"] === '1' ? 'checked' : '' ?>> <?= $l ?></label><?php endforeach ?>
     </fieldset>

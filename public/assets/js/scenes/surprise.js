@@ -1,5 +1,5 @@
 // The last star. Its content comes from the server only after it is unlocked.
-import { $, api, gsap, lockText, motion, toast } from '../lib/env.js';
+import { $, api, cfg, gsap, lockText, motion, toast } from '../lib/env.js';
 import { confetti, fireworks } from '../lib/sparks.js';
 
 let opened = false, busy = false;
@@ -31,5 +31,9 @@ export async function enter(el, ctx) {
   $('surprise-locked').hidden = s.unlocked;
   $('surprise-open').hidden = !s.unlocked;
   $('surprise-hint').textContent = s.unlocked ? '' : lockText(s);
+  // The stars that she did not visit. One touch opens the section.
+  const missing = !s.unlocked && s.mode !== 'date' ? cfg.sections.filter((x) => !ctx.visited.has(x)) : [];
+  $('surprise-left').replaceChildren(...missing.map((x) => { const a = document.createElement('a'); a.href = `#${x}`; a.dataset.go = x; a.textContent = ctx.nameOf(x); return a; }));
   $('surprise-open').onclick = open;
+  $('surprise-fire').onclick = () => fireworks(8);
 }

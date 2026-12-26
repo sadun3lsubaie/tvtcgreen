@@ -27,7 +27,12 @@ function tick(now) {
     p.x += p.vx * dt; p.y += p.vy * dt;
     const k = 1 - p.t / p.life;
     g.fillStyle = p.c;
-    if (p.paper) {
+    if (p.petal) {
+      p.a += p.spin * dt; p.vx = Math.sin(p.t * 1.4 + p.spin) * 38;
+      g.globalAlpha = Math.min(1, k * 4) * 0.9;
+      g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.scale(1, 0.45 + 0.4 * Math.abs(Math.cos(p.a)));
+      g.beginPath(); g.moveTo(0, -p.r); g.quadraticCurveTo(p.r * 1.3, -p.r * 0.2, 0, p.r); g.quadraticCurveTo(-p.r * 1.3, -p.r * 0.2, 0, -p.r); g.fill(); g.restore();
+    } else if (p.paper) {
       p.a += p.spin * dt;
       g.globalAlpha = Math.min(1, k * 3);
       g.save(); g.translate(p.x + Math.sin(p.t * 3 + p.a) * 6, p.y); g.rotate(p.a); g.scale(1, Math.cos(p.a * 2));
@@ -58,6 +63,16 @@ export function confetti(count = 130) {
   for (let i = 0; i < n; i++) {
     const left = i % 2;
     parts.push({ x: left ? -8 : innerWidth + 8, y: innerHeight * 0.62, vx: (left ? 1 : -1) * (120 + Math.random() * innerWidth * 0.85), vy: -(380 + Math.random() * 520), g: 520, drag: 0.95, r: 3 + Math.random() * 4, c: pick(), t: 0, life: 3 + Math.random() * 1.6, paper: true, a: Math.random() * 6, spin: 2 + Math.random() * 6 });
+  }
+  start();
+}
+
+/** Rose petals fall slowly from the top. */
+export function petals(count = 40) {
+  if (motion() === 'off' || !g) return;
+  const n = motion() === 'light' ? count / 2 : count;
+  for (let i = 0; i < n; i++) {
+    parts.push({ x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * 0.7, vx: 0, vy: 95 + Math.random() * 70, g: 0, drag: 0, r: 7 + Math.random() * 6, c: palette[1 + (i % 2)], t: 0, life: 9 + Math.random() * 3, petal: true, a: Math.random() * 6, spin: 0.5 + Math.random() * 1.4 });
   }
   start();
 }

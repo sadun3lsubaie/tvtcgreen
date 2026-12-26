@@ -1,6 +1,6 @@
 // A 3D cake with candles. She blows them out.
 import { $, cfg, gsap, motion, secs } from '../lib/env.js';
-import { confetti, fireworks } from '../lib/sparks.js';
+import { confetti, fireworks, sparkle } from '../lib/sparks.js';
 
 let stage = null, lit = true, token = 0;
 
@@ -117,12 +117,35 @@ function setFlames(on) {
   if (motion() === 'off') stage.still();
 }
 
+/** Each balloon hides one line. */
+function balloons() {
+  const all = [...document.querySelectorAll('#balloons button')], say = $('birthday-say');
+  let popped = 0;
+  say.textContent = say.dataset.hint ??= say.textContent;
+  all.forEach((b) => {
+    b.classList.remove('is-popped'); b.disabled = false;
+    b.onclick = () => {
+      const r = b.getBoundingClientRect(); sparkle(r.left + r.width / 2, r.top + r.height / 2, 34);
+      b.classList.add('is-popped'); b.disabled = true;
+      const lines = cfg.birthday.balloons; say.textContent = lines[popped] ?? ''; popped++;
+      if (gsap() && motion() !== 'off') gsap().fromTo(say, { scale: 0.8, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.5, ease: 'back.out(2)' });
+      if (popped === all.length) confetti(90);
+    };
+  });
+}
+
 export async function enter(el) {
   const mine = ++token, button = $('blow'), message = $('birthday-message');
   const labels = [button.dataset.label ??= button.textContent, button.dataset.relight];
   lit = true; button.textContent = labels[0]; message.hidden = true;
-  setFlames(true);
-  button.onclick = () => {
+  setFlames(true); balloons(); el.classList.remove('is-wishing');
+  button.onclick = async () => {
+    if (lit && motion() !== 'off') { // a quiet moment for her wish
+      button.disabled = true; button.textContent = button.dataset.wish; el.classList.add('is-wishing');
+      await new Promise((r) => { setTimeout(r, 2600); });
+      el.classList.remove('is-wishing'); button.disabled = false;
+      if (mine !== token) return;
+    }
     lit = !lit;
     button.textContent = labels[lit ? 0 : 1];
     setFlames(lit);

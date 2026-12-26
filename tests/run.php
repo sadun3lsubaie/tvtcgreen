@@ -382,6 +382,17 @@ check('server time', abs($t - microtime(true) * 1000) < 3000);
 $her->get('/?newyear=after');
 check('she cannot open the celebration early', str_contains($her->body, '"target":1798750800000'));
 
+$admin->post('/admin/new-year', '/admin/new-year', ['countdown_target' => '2027-01-01T00:00', 'newyear_stages' => "سطر أول\n\nسطر ثاني", 'newyear_wishes' => "أمنية 1\nأمنية 2", 'newyear_final' => 'النهاية']);
+$admin->post('/admin/birthday', '/admin/birthday', ['birthday_name' => 'فطوم', 'birthday_candles' => 5, 'birthday_balloons' => 1, 'birthday_balloon_lines' => "كلمة بالونة\n<b>x</b>"]);
+$admin->post('/admin/reasons', '/admin/reasons/final', ['reasons_final' => 'ختام', 'reasons_notes' => "بعد عشرة\nبعد 25"]);
+preg_match('~id="config">(.*?)</script>~s', $her->get('/')->body, $m);
+$conf = json_decode($m[1] ?? '', true);
+check('the countdown target is midnight in Riyadh', ($conf['target'] ?? 0) === 1798750800000);
+check('the lines under the counter come from the control panel', ($conf['stages'] ?? []) === ['سطر أول', 'سطر ثاني']);
+check('the balloon lines come from the control panel', ($conf['birthday']['balloons'] ?? []) === ['كلمة بالونة', '<b>x</b>'] && !str_contains($her->body, '<b>x</b>'));
+check('the card notes come from the control panel', ($her->api('reasons')['notes'] ?? []) === ['بعد عشرة', 'بعد 25']);
+check('the live counter is on the map', str_contains($her->get('/')->body, 'id="chip-time"'));
+
 group('Last surprise');
 check('no content: she does not see it', !str_contains($her->get('/')->body, 'scene-surprise'));
 $admin->post('/admin/surprise', '/admin/surprise', ['is_enabled' => 1, 'unlock_mode' => 'explore', 'required_sections' => 6, 'title' => 'سر', 'message' => 'الرسالة السرية جدًا', 'photo_media_id_file' => new CURLFile("$tmp/p.png", 'image/png', 'p.png')], true);

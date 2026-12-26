@@ -1,7 +1,8 @@
 // Moves between the scenes. Each scene is a module that loads when she opens it.
 import { cfg, $, api, gsap, lockText, motion, secs, text, toast } from './lib/env.js';
 import { startStars } from './lib/stars.js';
-import { stopSparks } from './lib/sparks.js';
+import { fireworks, stopSparks } from './lib/sparks.js';
+import { everySecond, left, parts as remaining } from './lib/clock.js';
 import { musicOn, musicWanted, setMusic } from './lib/music.js';
 
 const scenes = Object.fromEntries([...document.querySelectorAll('[data-scene]')].map((el) => [el.dataset.scene, el]));
@@ -13,7 +14,7 @@ let current = null, turn = 0, surprise = null, scrollMap = 0;
 const nameOf = (slug) => document.querySelector(`[data-go="${slug}"] .star-name`)?.textContent ?? '';
 
 const ctx = {
-  go, get surprise() { return surprise; },
+  go, nameOf, get surprise() { return surprise; }, get visited() { return visited; },
   startMusic: () => { if (musicWanted() && !musicOn()) setMusic(true); },
 };
 
@@ -138,6 +139,20 @@ const musicButton = $('music');
 if (cfg.music !== 'off') {
   musicButton.hidden = false;
   musicButton.addEventListener('click', () => setMusic(!musicOn()));
+}
+
+// The live countdown on the map. It also greets her when the year changes in another scene.
+if (scenes.newyear) {
+  const chip = $('chip-time'), two = (n) => String(n).padStart(2, '0');
+  let waiting = null;
+  everySecond(() => {
+    const p = remaining(), here = left() <= 0;
+    if (here && waiting && current !== 'newyear') { toast(text('arrived')); fireworks(9); }
+    waiting = !here;
+    $('year-chip').classList.toggle('is-here', here);
+    chip.textContent = here ? text('chipNow') : `${p.days ? `${p.days}:` : ''}${two(p.hours)}:${two(p.minutes)}:${two(p.seconds)}`;
+    chip.dir = here ? 'auto' : 'ltr';
+  });
 }
 
 startStars($('stars'), motion() !== 'off');
