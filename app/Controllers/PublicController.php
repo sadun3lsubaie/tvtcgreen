@@ -89,6 +89,10 @@ final class PublicController
                 'now' => $nowMs,
                 'target' => $target->getTimestamp() * 1000,
                 'sections' => $slugs,
+                'levels' => [
+                    'lines' => array_map(static fn ($n) => Settings::get("level_$n"), range(1, 10)),
+                    'final' => Settings::get('levels_final'),
+                ],
                 'visited' => $visitor && !$preview ? Section::visited($visitor['id']) : [],
                 'music' => $music === 'upload' && !$musicKey ? 'off' : $music,
                 'musicUrl' => $musicKey ? url('/media/' . $musicKey) : null,

@@ -285,6 +285,11 @@ if ($list !== []) {
 }
 
 group('Game');
+check('levels: the 10 lines reach her page', $her->get('/')->status === 200 && preg_match('/"levels":(\{.*?\]\s*,"final":".*?"\})/u', $her->body, $m) === 1 && count(array_filter(json_decode($m[1], true)['lines'])) === 10);
+$admin->post('/admin/game', '/admin/game/levels', ['level_1' => 'جملة </script> جديدة', 'level_2' => '', 'levels_final' => 'النهاية هنا']);
+check('levels: the administrator changes a line, an empty line gets the original text, and the text is safe', str_contains($her->get('/')->body, 'النهاية هنا') && !str_contains($her->body, 'جملة </script>') && $sql("SELECT setting_value FROM site_settings WHERE setting_key='level_1'") === 'جملة </script> جديدة' && $sql("SELECT setting_value FROM site_settings WHERE setting_key='level_2'") !== '');
+$her->request('POST', '/admin/game/levels', http_build_query(['_csrf' => $her->csrf('/'), 'level_1' => 'z']), [], false);
+check('levels: the visitor cannot change them', $sql("SELECT setting_value FROM site_settings WHERE setting_key='level_1'") !== 'z');
 check('placeholders are not playable', $her->api('game/start', ['go' => 1])['questions'] === []);
 $admin->post('/admin/game/new', '/admin/game/new', ['question' => 'س', 'answers' => ['أ', ''], 'correct' => 0]);
 check('one answer is not sufficient', $admin->status === 422 && str_contains($admin->body, 'خيارين'));

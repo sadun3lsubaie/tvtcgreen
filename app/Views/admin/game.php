@@ -1,3 +1,13 @@
+<section class="panel"><h2>المستويات العشرة</h2>
+<p>جملة تظهر لفطوم بعد كل مستوى. إذا تركت خانة فارغة ترجع الجملة الأصلية.</p>
+<form method="post" action="<?= e(url('/admin/game/levels')) ?>" class="stack" data-dirty><?= csrf_field() ?>
+    <?php foreach (['صيد القلوب', 'السؤال الصعب', 'ذاكرة القلب', 'صحّيه من النوم', 'فقّعي الزعل', 'رتّبي الاعتراف', 'وين قلبي؟', 'مقياس الحب', 'طيارتي لك', 'القلب الأخير'] as $i => $name): $k = 'level_' . ($i + 1); ?>
+    <label><?= $i + 1 ?>. <?= e($name) ?><input name="<?= $k ?>" value="<?= e($settings[$k]) ?>" maxlength="300"></label>
+    <?php endforeach ?>
+    <label>رسالة النهاية بعد المستوى العاشر<textarea name="levels_final" rows="4" maxlength="1000"><?= e($settings['levels_final']) ?></textarea></label>
+    <button class="btn">احفظ المستويات</button>
+</form></section>
+<h2>جولة الأسئلة</h2>
 <p><a class="btn" href="<?= e(url('/admin/game/new')) ?>">أضف سؤالًا</a></p>
 <?php if (!$questions): ?><p class="blank">ما فيه أسئلة. أضف أول سؤال.</p><?php endif ?>
 <?php foreach ($questions as $q): $id = (int) $q['id']; ?>

@@ -99,4 +99,14 @@ final class GameController extends Controller
         Settings::save($values);
         $this->done('/admin/game', 'حُفظت رسائل النتيجة.');
     }
+
+    public function levels(): void
+    {
+        $values = ['levels_final' => Request::str('levels_final', 1000) ?: Settings::DEFAULTS['levels_final']];
+        foreach (range(1, 10) as $n) {
+            $values["level_$n"] = Request::str("level_$n", 300) ?: Settings::DEFAULTS["level_$n"];
+        }
+        Settings::save($values);
+        $this->done('/admin/game', 'حُفظت جمل المستويات.');
+    }
 }

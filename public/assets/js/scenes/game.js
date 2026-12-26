@@ -1,6 +1,7 @@
 // The question game. The server keeps the solution and counts the score.
 import { $, api, gsap, motion, text, toast } from '../lib/env.js';
 import { confetti, sparkle } from '../lib/sparks.js';
+import { levelMap, setupLevels, stopLevel } from './levels.js';
 
 let questions = [], at = 0, ready = false, busy = false, reward = '';
 
@@ -77,6 +78,8 @@ async function next() {
 export function enter() {
   if (ready) return;
   ready = true;
+  setupLevels(panel);
+  for (const b of document.querySelectorAll('.game-map')) b.onclick = levelMap;
   $('game-start').onclick = start;
   $('game-again').onclick = start;
   $('game-next').onclick = next;
@@ -88,3 +91,4 @@ export function enter() {
     confetti(90);
   };
 }
+export function leave() { stopLevel(); levelMap(); }

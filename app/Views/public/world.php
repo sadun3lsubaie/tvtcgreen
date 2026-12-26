@@ -86,23 +86,26 @@ $name = Settings::get('display_name');
         <?php foreach ($cats as $c): ?><button type="button" class="chip" data-filter="c:<?= e($c) ?>" aria-pressed="false"><?= e($c) ?></button><?php endforeach ?>
     </div>
     <?php endif ?>
+    <?php if (count($gallery) > 1): ?><p class="wall-play"><button type="button" class="btn btn-gold" id="gallery-play"><?= e(t('gallery_play')) ?></button></p><?php endif ?>
     <ul class="wall" id="wall">
         <?php foreach ($gallery as $i => $g): ?>
         <li class="frame<?= $g['is_favorite'] ? ' is-fav' : '' ?>" data-w="<?= (int) $g['width'] ?>" data-h="<?= (int) $g['height'] ?>" data-cat="<?= e($g['category']) ?>">
             <button type="button" data-full="<?= e(url('/media/' . $g['public_id'])) ?>" data-caption="<?= e($g['caption']) ?>" data-note="<?= e($g['note']) ?>" data-credit="<?= e(strstr($g['title'], '©') ?: '') ?>" data-date="<?= e($g['happened_on'] ? date('Y/m/d', strtotime($g['happened_on'])) : '') ?>">
                 <img src="<?= e(url('/media/' . $g['public_id'] . '?thumb=1')) ?>" width="<?= (int) $g['width'] ?>" height="<?= (int) $g['height'] ?>" <?= $i > 3 ? 'loading="lazy"' : '' ?> decoding="async" alt="<?= e($g['caption'] ?: t('photo') . ' ' . ($i + 1)) ?>">
-                <?php if ($g['is_favorite'] && $g['caption'] !== ''): ?><span class="frame-caption" dir="auto" aria-hidden="true"><?= e($g['caption']) ?></span><?php endif ?>
+                <?php if ($g['caption'] !== ''): ?><span class="frame-caption" aria-hidden="true"><?php if ($g['is_favorite'] && $g['category']): ?><small dir="auto"><?= e($g['category']) ?></small><?php endif ?><b dir="auto"><?= e($g['caption']) ?></b></span><?php endif ?>
             </button>
         </li>
         <?php endforeach ?>
     </ul>
     <dialog class="lightbox" id="lightbox" aria-label="<?= e(t('photo')) ?>">
+        <div class="lb-bars" id="lb-bars" aria-hidden="true"></div>
         <figure>
             <div class="lightbox-img"><img id="lb-img" alt=""></div>
             <figcaption aria-live="polite"><p id="lb-caption" dir="auto"></p><p id="lb-note" dir="auto"></p><time id="lb-date" dir="ltr"></time><small id="lb-credit" dir="ltr"></small></figcaption>
         </figure>
         <div class="lightbox-bar">
             <button type="button" class="quiet" id="lb-prev"><?= e(t('previous')) ?></button>
+            <button type="button" class="btn btn-line" id="lb-pause" data-on="<?= e(t('pause')) ?>" data-off="<?= e(t('resume')) ?>" hidden></button>
             <button type="button" class="btn btn-line" id="lb-close"><?= e(t('close')) ?></button>
             <button type="button" class="quiet" id="lb-next"><?= e(t('next')) ?></button>
         </div>
@@ -116,8 +119,25 @@ $name = Settings::get('display_name');
     <h2 class="scene-title" tabindex="-1" dir="auto"><?= e($title('game')) ?></h2>
     <div class="game" id="game">
         <div class="game-panel" data-panel="intro">
-            <p><?= e(t('game_intro')) ?></p>
-            <button type="button" class="btn btn-gold" id="game-start"><?= e(t('game_start')) ?></button>
+            <p><?= e(t('levels_intro')) ?></p>
+            <ol class="level-map" id="level-map"></ol>
+            <p class="level-all" id="level-all" dir="auto" hidden><?= e($config['levels']['final']) ?></p>
+            <div class="game-round"><h3><?= e(t('game_round')) ?></h3><p><?= e(t('game_intro')) ?></p>
+            <button type="button" class="btn btn-line" id="game-start"><?= e(t('game_start')) ?></button></div>
+        </div>
+        <div class="game-panel" data-panel="level" hidden>
+            <h3 id="level-title" tabindex="-1"></h3>
+            <p id="level-how"></p>
+            <p class="level-count" id="level-count"></p>
+            <div class="level-stage" id="level-stage"></div>
+            <p class="level-say" id="level-say" role="status"></p>
+            <div class="level-win" id="level-win" hidden>
+                <span class="level-icon" id="level-icon" aria-hidden="true"></span>
+                <p class="level-line" id="level-line" dir="auto" tabindex="-1"></p>
+                <p class="game-reward" id="level-final" dir="auto" hidden></p>
+                <button type="button" class="btn btn-gold" id="level-next"><?= e(t('level_next')) ?></button>
+            </div>
+            <p class="level-actions"><button type="button" class="quiet" id="level-back"><?= e(t('level_back')) ?></button><button type="button" class="quiet" id="level-skip"><?= e(t('level_skip')) ?></button></p>
         </div>
         <div class="game-panel" data-panel="empty" hidden><div class="empty"><p class="empty-main"><?= e(t('game_empty')) ?></p><p><?= e(t('game_empty_hint')) ?></p></div></div>
         <div class="game-panel" data-panel="play" hidden>
@@ -134,6 +154,7 @@ $name = Settings::get('display_name');
             <button type="button" class="btn btn-gold" id="game-reward-btn" hidden><?= e(t('game_reward')) ?></button>
             <p class="game-reward" id="game-reward" dir="auto" tabindex="-1" hidden></p>
             <button type="button" class="btn btn-line" id="game-again"><?= e(t('game_again')) ?></button>
+            <p class="level-actions"><button type="button" class="quiet game-map"><?= e(t('level_back')) ?></button></p>
         </div>
     </div>
 </section>

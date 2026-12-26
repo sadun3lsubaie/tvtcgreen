@@ -124,6 +124,7 @@ async function phone(browser) {
   check('next photograph', src !== await p.getAttribute('#lb-img', 'src'));
   await p.keyboard.press('Escape'); check('Escape closes the photograph', !(await p.isVisible('#lightbox')));
   await p.click('.chip[data-filter=fav]'); await wait(p, 300);
+  check('every caption is on its photograph', await p.locator('.frame .frame-caption').count() === await p.locator('.frame button[data-caption]:not([data-caption=""])').count());
   check('the filter works', await p.locator('.frame:visible').count() === 1); check('the filtered frame moves to the top', await p.evaluate(() => [...document.querySelectorAll('.frame')].find((f) => !f.hidden).offsetTop < 8 + Math.min(...[...document.querySelectorAll('.wall')].map((x) => x.offsetTop)))); await p.click('.chip[data-filter="*"]'); await back();
 
   await go('game'); await shot(p, 'game-intro'); await p.click('#game-start');
@@ -135,7 +136,15 @@ async function phone(browser) {
   }
   await p.waitForSelector('#game-score:visible'); await wait(p, 900);
   check('the score is 2 of 3', (await p.textContent('#game-score')).includes('2 من 3'), await p.textContent('#game-score')); await shot(p, 'game-result');
-  await p.click('#game-reward-btn'); await wait(p, 900); check('the reward opens', (await p.textContent('#game-reward')) === 'مكافأة تجريبية'); await back();
+  await p.click('#game-reward-btn'); await wait(p, 900); check('the reward opens', (await p.textContent('#game-reward')) === 'مكافأة تجريبية');
+  await p.locator('.game-map:visible').click(); const levels = p.locator('#level-map button');
+  check('10 levels, and only the first is open', await levels.count() === 10 && await levels.locator('visible=true').count() === 10 && await p.locator('#level-map button:disabled').count() === 9);
+  await levels.first().click(); await wait(p, 1500); check('level 1 drops hearts', await p.locator('.g-drop').count() > 0); await shot(p, 'level-1');
+  await p.click('#level-skip'); await p.click('#level-next'); await p.locator('.g-no').click({ force: true });
+  check('level 2: the No button runs away', (await p.locator('.g-no').getAttribute('style')).includes('top:') && (await p.textContent('#level-say')) !== '');
+  await p.locator('.g-yes').click(); await p.waitForSelector('#level-win:visible'); await shot(p, 'level-win');
+  await p.click('#level-back'); check('the progress is kept', await p.locator('#level-map .is-done').count() === 2 && await p.locator('#level-map button:disabled').count() === 7);
+  await back();
 
   await go('reasons'); await shot(p, 'reasons'); await p.click('#card'); await wait(p, 1300);
   check('the card turns', (await p.textContent('#card-text')).startsWith('لأن') && (await p.textContent('#reasons-progress')).includes('1')); await shot(p, 'reasons-open');
@@ -171,6 +180,13 @@ async function extra(browser) {
   for (let i = 0; i < 6; i++) { await p.evaluate(() => { location.hash = 'birthday'; }); await open(p, 'birthday'); await wait(p, 900); await p.evaluate(() => { location.hash = 'world'; }); await open(p, 'world'); }
   await p.evaluate(() => { location.hash = 'birthday'; }); await open(p, 'birthday'); await wait(p, 1500);
   check('the cake still draws after 7 visits', await p.isVisible('#cake-canvas'));
+
+  console.log('\nThe journey through the photographs');
+  await p.evaluate(() => { location.hash = 'gallery'; }); await open(p, 'gallery');
+  await p.click('#gallery-play'); await wait(p, 600); const first = await p.getAttribute('#lb-img', 'src');
+  await p.click('#lb-pause'); await wait(p, 7200); check('the journey waits after a pause', first === await p.getAttribute('#lb-img', 'src'));
+  await p.click('#lb-pause'); await wait(p, 7200); check('the journey goes on alone', first !== await p.getAttribute('#lb-img', 'src')); await shot(p, 'journey');
+  await p.click('#lb-close');
 
   console.log('\nLast second before the new year');
   const ny = await ctx.newPage(); watch(ny, 'midnight');

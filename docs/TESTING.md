@@ -6,9 +6,9 @@
 
 | الاختبار | البيئة | النتيجة |
 |---|---|---|
-| `tests/run.php` | Apache 2.4 وPHP 8.3 وMySQL 8 | 161 نجح، 0 فشل |
+| `tests/run.php` | Apache 2.4 وPHP 8.3 وMySQL 8 | 164 نجح، 0 فشل |
 | `tests/run.php` | Apache 2.4 وPHP 8.3 وMariaDB 10.11 | 146 نجح، 0 فشل (قبل إضافة النصوص الجاهزة) |
-| `tests/browser.js` | Chromium | 81 نجح، 0 فشل |
+| `tests/browser.js` | Chromium | 88 نجح، 0 فشل |
 | `php -l` لكل ملفات PHP | PHP 8.3 | نجح |
 
 ## ما يفحصه `tests/run.php`

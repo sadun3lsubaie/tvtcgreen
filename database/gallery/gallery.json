@@ -1,138 +1,162 @@
 [
   {
-    "file": "milky-way.jpg",
-    "title": "المجرة والشهاب © Kristopher Roller, CC BY-SA 4.0",
-    "caption": "مر شهاب، وما تمنيت إلا أنتِ",
-    "note": "السما فيها ملايين النجوم، وعيني ما تدور إلا على وحدة.",
-    "category": "سماء",
+    "file": "riyadh.jpg",
+    "title": "الرياض ليلًا © abul lais, Pexels",
+    "caption": "الرياض كلها أنوار، وعيني على نورك أنتِ",
+    "note": "زحمة الدنيا كلها قدامي، وما في بالي إلا وحدة.",
+    "category": "الرياض",
     "favorite": true
   },
   {
-    "file": "foxglove.jpg",
-    "title": "زهور ونحلة © gill santos, CC BY-SA 4.0",
-    "caption": "حتى النحلة تعرف وين الحلا",
-    "note": "لو تدري عنك، غيّرت طريقها.",
-    "category": "ورد",
+    "file": "riyadh-road.jpg",
+    "title": "طريق الرياض © abul lais, Pexels",
+    "caption": "كل طرق الرياض زحمة، إلا طريقي لك",
+    "note": "أمشيه كل يوم في بالي، ولا مرة تعبت.",
+    "category": "الرياض",
     "favorite": false
   },
   {
-    "file": "waves.jpg",
-    "title": "الموج من فوق © Nattu Adnan, CC BY-SA 4.0",
-    "caption": "أرجع لك مثل الموج",
-    "note": "مهما ابتعد البحر، يرجع للشط. وأنا شطي أنتِ.",
-    "category": "بحر",
+    "file": "riyadh-dusk.jpg",
+    "title": "مغرب الرياض © Alamin Prodhania, Pexels",
+    "caption": "غابت الشمس، وطريتي على بالي",
+    "note": "كل مغرب له طعم، وطعمه ناقص بدونك.",
+    "category": "الرياض",
     "favorite": false
   },
   {
-    "file": "pink-flowers.jpg",
-    "title": "زهور في الضوء © ngynloc, CC BY-SA 4.0",
-    "caption": "الورد يطلع من العتمة، وأنتِ نوره",
-    "note": "كل مكان تدخلينه يفتح.",
-    "category": "ورد",
+    "file": "khobar.jpg",
+    "title": "الخبر © MOHAMMED Asaad, Pexels",
+    "caption": "الخبر حلوة، بس ينقصها خبر منك",
+    "note": "أرسلي كلمة وحدة، ويصير اليوم كله عيد.",
+    "category": "الشرقية",
+    "favorite": true
+  },
+  {
+    "file": "khobar-coffee.jpg",
+    "title": "قهوة في الخبر © Ajmal Ali Paleri, Pexels",
+    "caption": "قهوة وحدة، والكرسي الثاني لك",
+    "note": "طلبتها بسكر زيادة، وباقي ينقصها حلاك.",
+    "category": "الشرقية",
     "favorite": false
   },
   {
-    "file": "lake-sunset.jpg",
-    "title": "غروب على البحيرة © Uday Nakade, CC BY-SA 4.0",
-    "caption": "السما نزلت تشوف نفسها فيك",
-    "note": "هدوء هالمنظر يشبه قلبي إذا سمع اسمك.",
-    "category": "غروب",
+    "file": "khobar-sea.jpg",
+    "title": "بحر الخبر © Mia Dalisay, Pexels",
+    "caption": "مكانك جنبي محجوز، قدام البحر",
+    "note": "لو انتظرت العمر كله، ما أعطيه أحد.",
+    "category": "الشرقية",
+    "favorite": false
+  },
+  {
+    "file": "jubail.jpg",
+    "title": "الجبيل © osamah Abdullah, Pexels",
+    "caption": "في الجبيل جسر، وفي قلبي جسر لك",
+    "note": "مهما كان بيننا بحر، ألقى لي طريق وأجيك.",
+    "category": "الشرقية",
+    "favorite": true
+  },
+  {
+    "file": "dammam.jpg",
+    "title": "شارع في الدمام © Bryan Javier, Pexels",
+    "caption": "حتى ورد الدمام يسألني عنك",
+    "note": "قلت له: اصبر، بجيبها لك بنفسي.",
+    "category": "الشرقية",
+    "favorite": false
+  },
+  {
+    "file": "khobar-walk.jpg",
+    "title": "ممشى الخبر © Bryan Javier, Pexels",
+    "caption": "أمشي لحالي، وطيفك يمشي معي",
+    "note": "في حلّي وترحالي، أنتِ في كل خطوة.",
+    "category": "الشرقية",
+    "favorite": false
+  },
+  {
+    "file": "jeddah-sky.jpg",
+    "title": "فوق جدة © Afiography, Pexels",
+    "caption": "فوق الغيم، وأقرب شي لي أنتِ",
+    "note": "المقعد اللي جنبي فاضي، والشباك أحلى لو راسك على كتفي.",
+    "category": "جدة",
+    "favorite": true
+  },
+  {
+    "file": "jeddah-balad.jpg",
+    "title": "جدة البلد © Mohamed hamdi, Pexels",
+    "caption": "كل روشان في البلد يحكي عنّا",
+    "note": "بيوت عاشت سنين، وحبك أبغاه يعيش أكثر منها.",
+    "category": "جدة",
+    "favorite": false
+  },
+  {
+    "file": "jeddah-sunset.jpg",
+    "title": "غروب جدة © Tyrrel Burns, Pexels",
+    "caption": "جدة غير، ومعك غير الغير",
+    "note": "البحر قدامي، والشمس تغيب، وأنا أدوّر يدك.",
+    "category": "جدة",
+    "favorite": false
+  },
+  {
+    "file": "rain-alone.jpg",
+    "title": "تحت المطر © Denniz Futalan, Pexels",
+    "caption": "الدنيا تمطر، ومظلتي ناقصها أنتِ",
+    "note": "أبغى أتبلل معك، ولا أتغطى لحالي.",
+    "category": "المطر",
     "favorite": true
   },
   {
     "file": "rain-window.jpg",
-    "title": "مطر على النافذة © Gabriele Diwald, CC BY-SA 4.0",
-    "caption": "مطر، وقهوة، وأنتِ",
-    "note": "ما أبغى من الشتا غير هالثلاث.",
-    "category": "ليل",
+    "title": "مطر على الشباك © Gabriele Diwald, CC BY-SA 4.0",
+    "caption": "مطر على الشباك، وبالي عندك",
+    "note": "كل قطرة تنزل تسألني: وينها؟",
+    "category": "المطر",
     "favorite": false
   },
   {
-    "file": "yellow-flower.jpg",
-    "title": "زهرة على أزرق © Elena Stravoravdi, CC BY-SA 4.0",
-    "caption": "شمس صغيرة، تشبه ضحكتك",
-    "note": "تطلع الضحكة، ويصير الجو أدفى.",
-    "category": "ورد",
+    "file": "rain-two.jpg",
+    "title": "مظلة وحدة © Osman Arabacı, Pexels",
+    "caption": "مظلة وحدة، ونتقاسم المطر",
+    "note": "يا رب مطر، ويا رب إنها جنبي.",
+    "category": "المطر",
     "favorite": false
   },
   {
-    "file": "dune.jpg",
-    "title": "كثيب ورياح © Budgie Desktop Developers, CC0 1.0",
-    "caption": "لو الرمل يكتب، كتب اسمك",
-    "note": "تمر الريح على كل شي وتمسحه، إلا مكانك عندي.",
-    "category": "صحراء",
+    "file": "alone.jpg",
+    "title": "على الحافة © Abdullah Gouiaa, Pexels",
+    "caption": "وصلت فوق، وتمنيتك جنبي",
+    "note": "المنظر ياخذ العقل، وأنا ألتفت أبغى أقول لك: شوفي.",
+    "category": "البر",
     "favorite": true
   },
   {
-    "file": "blossom.jpg",
-    "title": "زهر الكرز © Elena Stravoravdi, CC BY-SA 4.0",
-    "caption": "بياضك من جوّا",
-    "note": "أجمل ما فيك ما يبان في صورة.",
-    "category": "ورد",
+    "file": "edge.jpg",
+    "title": "حافة العالم © Abdul7amid Al Fadhly, Pexels",
+    "caption": "آخر العالم، وأول أمنية: أنتِ",
+    "note": "الجاية نوقف هنا اثنين، والدنيا كلها تحتنا.",
+    "category": "البر",
     "favorite": false
   },
   {
-    "file": "night-mountain.jpg",
-    "title": "جبل وليل © Štefan Štefančík, CC BY-SA 4.0",
-    "caption": "أوصل لك لو كان الدرب جبل",
-    "note": "وإذا تعبت، أرفع راسي وأتذكر ليش بديت.",
-    "category": "سماء",
+    "file": "desert-sky.jpg",
+    "title": "ليل البر © San Photography, Pexels",
+    "caption": "ضوّيت للسما، يمكن تشوفيني",
+    "note": "فيها ملايين النجوم، وعيني ما تدوّر إلا وحدة.",
+    "category": "البر",
     "favorite": false
   },
   {
-    "file": "blue-flowers.jpg",
-    "title": "زهرة لا تنسيني © Budgie Desktop Developers, CC0 1.0",
-    "caption": "اسمها: لا تنسيني",
-    "note": "وأنا ما أحتاج وردة تذكرني فيك.",
-    "category": "ورد",
-    "favorite": false
-  },
-  {
-    "file": "aurora.jpg",
-    "title": "الشفق © Hajime Mizuno, CC BY-SA 4.0",
-    "caption": "السما ترقص، وأنتِ السبب",
-    "note": "يسافرون آخر الدنيا عشان يشوفونه. وأنا يكفيني أشوفك.",
-    "category": "سماء",
+    "file": "moon-sea.jpg",
+    "title": "القمر والبحر © Adelin M, Pexels",
+    "caption": "يا قمر، سلّم لي على قمري",
+    "note": "نفس القمر اللي أشوفه، تشوفينه أنتِ. يعني إحنا قراب.",
+    "category": "القمر والبحر",
     "favorite": true
   },
   {
-    "file": "lone-tree.jpg",
-    "title": "شجرة وقت الغروب © Aabhas Lall, CC BY-SA 4.0",
-    "caption": "ثابت لك، مهما تغيرت الفصول",
-    "note": "جذوري عندك، وكل ما كبرت قربت أكثر.",
-    "category": "غروب",
-    "favorite": false
-  },
-  {
-    "file": "saturn.jpg",
-    "title": "زحل © Budgie Desktop Developers, CC0 1.0",
-    "caption": "حتى زحل لابس خاتم",
-    "note": "وأنا كل كواكبي تدور حولك.",
-    "category": "سماء",
-    "favorite": false
-  },
-  {
-    "file": "fuji.jpg",
-    "title": "جبل فوجي © João Amaral, CC BY-SA 4.0",
-    "caption": "باقي أماكن كثيرة تنتظرنا",
-    "note": "اختاري المكان، والباقي عليّ.",
-    "category": "غروب",
-    "favorite": false
-  },
-  {
-    "file": "bokeh.jpg",
-    "title": "أضواء الليل © Sebastian Muller, CC BY-SA 4.0",
-    "caption": "كل الأنوار تصير ضباب إذا جيتي",
-    "note": "عيني تركّز على وحدة بس.",
-    "category": "ليل",
-    "favorite": false
-  },
-  {
-    "file": "city-night.jpg",
-    "title": "أضواء المدينة © Budgie Desktop Developers, CC0 1.0",
-    "caption": "مدينة كاملة، وما أشوف غيرك",
-    "note": "الدنيا زحمة، وقلبي فيه مكان واحد، ومحجوز لك.",
-    "category": "ليل",
+    "file": "two-boats.jpg",
+    "title": "وصلت © Quangpraha, CC0 1.0",
+    "caption": "قاربين، وبحر واحد، أنا وأنتِ",
+    "note": "انتهى السفر. وصلت.",
+    "category": "القمر والبحر",
     "favorite": true
   }
 ]

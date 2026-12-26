@@ -15,7 +15,8 @@ function layout() {
   const grow = (c, end) => { const f = last[c]; if (f && !f.wide && ends[c] < end) { put(f, c, 1, f.start, end - f.start); ends[c] = end; } };
   for (const f of shown()) {
     // A favourite is wide. A tall photograph is cut to a calm shape. The full photograph opens on a touch.
-    const span = f.wide ? 2 : 1, h = f.wide ? (col * 2 + 12) * Math.min(f.ratio, 0.8) : col * Math.min(f.ratio, 1.6);
+    const span = f.wide ? 2 : 1, tall = f.ratio > 1.2;
+    const h = f.wide ? (tall ? (cols === 2 ? (col * 2 + 12) * 1.2 : col * 1.6) : (col * 2 + 12) * Math.min(f.ratio, 0.8)) : col * Math.min(f.ratio, 1.6);
     const top = (c) => Math.max(...ends.slice(c, c + span)), rows = Math.max(1, Math.round((h + 12) / 4));
     let c = 0;
     for (let i = 1; i <= cols - span; i++) if (top(i) < top(c)) c = i;
@@ -27,9 +28,27 @@ function layout() {
 }
 const shown = () => frames.filter((f) => !f.el.hidden);
 
+// The journey: each photograph stays for some seconds, as in a phone story.
+const STAY = 6500;
+let playing = false, paused = false, timer = 0;
+function tick() {
+  clearTimeout(timer);
+  const box = $('lightbox'), n = shown().length, bars = $('lb-bars'), stop = $('lb-pause');
+  box.classList.toggle('is-playing', playing); box.classList.toggle('is-paused', paused);
+  stop.hidden = !playing; stop.textContent = paused ? stop.dataset.off : stop.dataset.on;
+  if (!playing) { bars.replaceChildren(); return; }
+  bars.replaceChildren(...Array.from({ length: n }, (_, i) => { const s = document.createElement('i'); s.className = i < index ? 'past' : i === index ? 'now' : ''; return s; }));
+  if (!paused) timer = setTimeout(() => { if (index + 1 < n) move(1); else { playing = false; tick(); } }, STAY);
+}
+function play() { index = 0; playing = true; paused = false; $('lightbox').showModal(); paint(); }
+
 function paint(direction = 0) {
   const list = shown(), f = list[index], b = f.button, img = $('lb-img');
+  // A tall photograph fills a phone screen. Any other photograph is shown complete.
+  $('lightbox').classList.toggle('is-full', f.ratio > 1.55 && innerHeight > innerWidth * 1.2);
+  tick();
   $('lightbox').style.setProperty('--glow', `url("${new URL(b.querySelector('img').src, document.baseURI).href}")`);
+  img.style.animation = 'none'; void img.offsetWidth; img.style.animation = '';
   img.src = b.dataset.full; img.alt = b.querySelector('img').alt;
   $('lb-caption').textContent = b.dataset.caption; $('lb-note').textContent = b.dataset.note; $('lb-date').textContent = b.dataset.date; $('lb-credit').textContent = b.dataset.credit;
   $('lb-prev').style.visibility = $('lb-next').style.visibility = list.length > 1 ? '' : 'hidden';
@@ -46,14 +65,14 @@ function move(step) {
 function setup() {
   frames = [...document.querySelectorAll('.frame')].map((el) => ({ el, button: el.querySelector('button'), wide: el.classList.contains('is-fav'), ratio: el.dataset.h / el.dataset.w || 1 }));
   if (!frames.length) return;
-  // Every second tall photograph becomes a window with an arch.
-  frames.filter((f) => !f.wide && f.ratio > 1.15).forEach((f, i) => f.el.classList.toggle('is-arch', i % 2 === 0));
   const box = $('lightbox');
-  for (const f of frames) f.button.addEventListener('click', () => { index = shown().indexOf(f); box.showModal(); paint(); });
+  for (const f of frames) f.button.addEventListener('click', () => { index = shown().indexOf(f); playing = false; box.showModal(); paint(); });
   $('lb-next').onclick = () => move(1);
   $('lb-prev').onclick = () => move(-1);
   $('lb-close').onclick = () => box.close();
-  box.addEventListener('close', () => { $('lb-img').removeAttribute('src'); shown()[index]?.button.focus(); });
+  $('lb-pause').onclick = () => { paused = !paused; tick(); };
+  $('gallery-play')?.addEventListener('click', play);
+  box.addEventListener('close', () => { playing = false; clearTimeout(timer); $('lb-img').removeAttribute('src'); shown()[index]?.button.focus(); });
   box.addEventListener('keydown', (e) => {
     const rtl = document.dir === 'rtl' ? -1 : 1;
     if (e.key === 'ArrowRight') move(rtl);

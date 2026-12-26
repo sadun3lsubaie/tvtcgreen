@@ -1,25 +1,35 @@
 # مصادر الصور الجاهزة
 
-هذه صور حقيقية من حزم الخلفيات في أرشيف أوبنتو. ليست صور فطوم، وليس فيها أشخاص ظاهرون.
-التعديل على الصور: قص، وتصغير، وضغط JPG، وتفتيح صورة الجبل. النسخ المعدلة تحمل رخصة الصورة الأصلية نفسها.
-الاسم والرخصة من ملف `copyright` في كل حزمة.
+كلها صور فوتوغرافية حقيقية. ما أضفنا فيها مطرًا ولا قمرًا ولا أشخاصًا.
 
-| الملف | المصوّر أو صاحب الحق | الرخصة | الأصل |
+- 15 صورة من السعودية، حسب صفحة كل صورة في Pexels.
+- 5 صور ليست من السعودية: `rain-alone.jpg` و`rain-two.jpg` و`rain-window.jpg` و`moon-sea.jpg` و`two-boats.jpg`. ما لقينا صورة مطر سعودية برخصة مفتوحة، لذلك لا نكتب عليها اسم مدينة.
+
+ليست صور فطوم ولا صورك. الأشخاص فيها لا نعرفهم، وأغلبهم بعيد أو ظهره للكاميرا.
+
+التعديل: قص طولي، وتصغير، وتلوين موحد. وتحت `two-boats.jpg` مساحة داكنة للنص.
+
+رخصة Pexels تسمح بالاستعمال والتعديل بدون مقابل، وتمنع بيع الصور كما هي أو نشرها في مواقع صور أخرى. النسخة المعدلة من صورة BY-SA تحمل رخصة الأصل نفسها.
+
+| الملف | صاحب الصورة | الرخصة | الأصل |
 |---|---|---|---|
-| `milky-way.jpg` | Kristopher Roller | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | `ubuntu-mate-wallpapers-photos`: `kristopher-roller-110203.jpg` |
-| `foxglove.jpg` | gill santos | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | `budgie-wallpapers-bionic`: `pink_bee_flower_by_gil_santos.jpg` |
-| `waves.jpg` | Nattu Adnan | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | `ubuntu-mate-wallpapers-photos`: `nattu-adnan-328570.jpg` |
-| `pink-flowers.jpg` | ngynloc | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | `budgie-wallpapers-bionic`: `unknown_flower_by_ngynloc.jpg` |
-| `lake-sunset.jpg` | Uday Nakade | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | `ubuntu-wallpapers-jammy`: `Mirror_by_Uday_Nakade.jpg` |
+| `riyadh.jpg` | abul lais | [Pexels](https://www.pexels.com/license/) | https://www.pexels.com/photo/39470846/ |
+| `riyadh-road.jpg` | abul lais | [Pexels](https://www.pexels.com/license/) | https://www.pexels.com/photo/39470841/ |
+| `riyadh-dusk.jpg` | Alamin Prodhania | [Pexels](https://www.pexels.com/license/) | https://www.pexels.com/photo/5625713/ |
+| `khobar.jpg` | MOHAMMED Asaad | [Pexels](https://www.pexels.com/license/) | https://www.pexels.com/photo/19791633/ |
+| `khobar-coffee.jpg` | Ajmal Ali Paleri | [Pexels](https://www.pexels.com/license/) | https://www.pexels.com/photo/36201990/ |
+| `khobar-sea.jpg` | Mia Dalisay | [Pexels](https://www.pexels.com/license/) | https://www.pexels.com/photo/29445836/ |
+| `jubail.jpg` | osamah Abdullah | [Pexels](https://www.pexels.com/license/) | https://www.pexels.com/photo/14989817/ |
+| `dammam.jpg` | Bryan Javier | [Pexels](https://www.pexels.com/license/) | https://www.pexels.com/photo/17195784/ |
+| `khobar-walk.jpg` | Bryan Javier | [Pexels](https://www.pexels.com/license/) | https://www.pexels.com/photo/17112047/ |
+| `jeddah-sky.jpg` | Afiography | [Pexels](https://www.pexels.com/license/) | https://www.pexels.com/photo/38480772/ |
+| `jeddah-balad.jpg` | Mohamed hamdi | [Pexels](https://www.pexels.com/license/) | https://www.pexels.com/photo/30698875/ |
+| `jeddah-sunset.jpg` | Tyrrel Burns | [Pexels](https://www.pexels.com/license/) | https://www.pexels.com/photo/16981952/ |
+| `rain-alone.jpg` | Denniz Futalan | [Pexels](https://www.pexels.com/license/) | https://www.pexels.com/photo/12394049/ |
 | `rain-window.jpg` | Gabriele Diwald | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | `ubuntu-mate-wallpapers-photos`: `gabriele-diwald-201135.jpg` |
-| `yellow-flower.jpg` | Elena Stravoravdi | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | `ubuntu-wallpapers-jammy`: `Blue_flower_by_Elena_Stravoravdi.jpg` |
-| `dune.jpg` | Budgie Desktop Developers | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | `budgie-backgrounds`: `extreme-desert-hike.jpg` |
-| `blossom.jpg` | Elena Stravoravdi | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | `ubuntu-wallpapers-jammy`: `Cherry_Tree_in_Lakones_by_elenastravoravdi.jpg` |
-| `night-mountain.jpg` | Štefan Štefančík | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | `ubuntu-mate-wallpapers-photos`: `stefan-stefancik-105374.jpg` |
-| `blue-flowers.jpg` | Budgie Desktop Developers | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | `budgie-backgrounds`: `blue-periwinkle.jpg` |
-| `aurora.jpg` | Hajime Mizuno | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | `ubuntu-wallpapers-noble`: `Northan_lights_by_mizuno.webp` |
-| `lone-tree.jpg` | Aabhas Lall | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | `budgie-wallpapers-focal`: `lonely_tree_by_aabhas_lall.jpg` |
-| `saturn.jpg` | Budgie Desktop Developers | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | `budgie-backgrounds`: `saturnian-profile.jpg` |
-| `fuji.jpg` | João Amaral | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | `ubuntu-wallpapers-noble`: `Fuji_san_by_amaral.png` |
-| `bokeh.jpg` | Sebastian Muller | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | `ubuntu-mate-wallpapers-photos`: `sebastian-muller-52.jpg` |
-| `city-night.jpg` | Budgie Desktop Developers | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | `budgie-backgrounds`: `singaporean-cityscape.jpg` |
+| `rain-two.jpg` | Osman Arabacı | [Pexels](https://www.pexels.com/license/) | https://www.pexels.com/photo/19511351/ |
+| `alone.jpg` | Abdullah Gouiaa | [Pexels](https://www.pexels.com/license/) | https://www.pexels.com/photo/11239256/ |
+| `edge.jpg` | Abdul7amid Al Fadhly | [Pexels](https://www.pexels.com/license/) | https://www.pexels.com/photo/68358/ |
+| `desert-sky.jpg` | San Photography | [Pexels](https://www.pexels.com/license/) | https://www.pexels.com/photo/35041698/ |
+| `moon-sea.jpg` | Adelin M | [Pexels](https://www.pexels.com/license/) | https://www.pexels.com/photo/5052131/ |
+| `two-boats.jpg` | Quangpraha | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | `budgie-wallpapers-cosmic`: `boats-3051610cosmic.jpg` |

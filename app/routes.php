@@ -53,6 +53,7 @@ return static function (Router $r): void {
     $r->get('/admin/game', [Admin\GameController::class, 'index'], 'admin');
     $r->get('/admin/game/new', [Admin\GameController::class, 'create'], 'admin');
     $r->post('/admin/game/new', [Admin\GameController::class, 'store'], 'admin');
+    $r->post('/admin/game/levels', [Admin\GameController::class, 'levels'], 'admin');
     $r->post('/admin/game/messages', [Admin\GameController::class, 'messages'], 'admin');
     $r->get('/admin/game/{id}', [Admin\GameController::class, 'edit'], 'admin');
     $r->post('/admin/game/{id}', [Admin\GameController::class, 'update'], 'admin');
