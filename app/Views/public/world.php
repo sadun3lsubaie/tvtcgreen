@@ -89,7 +89,7 @@ $name = Settings::get('display_name');
     <ul class="wall" id="wall">
         <?php foreach ($gallery as $i => $g): ?>
         <li class="frame<?= $g['is_favorite'] ? ' is-fav' : '' ?>" data-w="<?= (int) $g['width'] ?>" data-h="<?= (int) $g['height'] ?>" data-cat="<?= e($g['category']) ?>">
-            <button type="button" data-full="<?= e(url('/media/' . $g['public_id'])) ?>" data-caption="<?= e($g['caption']) ?>" data-note="<?= e($g['note']) ?>" data-date="<?= e($g['happened_on'] ? date('Y/m/d', strtotime($g['happened_on'])) : '') ?>">
+            <button type="button" data-full="<?= e(url('/media/' . $g['public_id'])) ?>" data-caption="<?= e($g['caption']) ?>" data-note="<?= e($g['note']) ?>" data-credit="<?= e(strstr($g['title'], '©') ?: '') ?>" data-date="<?= e($g['happened_on'] ? date('Y/m/d', strtotime($g['happened_on'])) : '') ?>">
                 <img src="<?= e(url('/media/' . $g['public_id'] . '?thumb=1')) ?>" width="<?= (int) $g['width'] ?>" height="<?= (int) $g['height'] ?>" <?= $i > 3 ? 'loading="lazy"' : '' ?> decoding="async" alt="<?= e($g['caption'] ?: t('photo') . ' ' . ($i + 1)) ?>">
                 <?php if ($g['is_favorite'] && $g['caption'] !== ''): ?><span class="frame-caption" dir="auto" aria-hidden="true"><?= e($g['caption']) ?></span><?php endif ?>
             </button>
@@ -99,7 +99,7 @@ $name = Settings::get('display_name');
     <dialog class="lightbox" id="lightbox" aria-label="<?= e(t('photo')) ?>">
         <figure>
             <div class="lightbox-img"><img id="lb-img" alt=""></div>
-            <figcaption aria-live="polite"><p id="lb-caption" dir="auto"></p><p id="lb-note" dir="auto"></p><time id="lb-date" dir="ltr"></time></figcaption>
+            <figcaption aria-live="polite"><p id="lb-caption" dir="auto"></p><p id="lb-note" dir="auto"></p><time id="lb-date" dir="ltr"></time><small id="lb-credit" dir="ltr"></small></figcaption>
         </figure>
         <div class="lightbox-bar">
             <button type="button" class="quiet" id="lb-prev"><?= e(t('previous')) ?></button>

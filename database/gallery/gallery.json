@@ -1,1 +1,138 @@
-[]
+[
+  {
+    "file": "milky-way.jpg",
+    "title": "المجرة والشهاب © Kristopher Roller, CC BY-SA 4.0",
+    "caption": "مر شهاب، وما تمنيت إلا أنتِ",
+    "note": "السما فيها ملايين النجوم، وعيني ما تدور إلا على وحدة.",
+    "category": "سماء",
+    "favorite": true
+  },
+  {
+    "file": "foxglove.jpg",
+    "title": "زهور ونحلة © gill santos, CC BY-SA 4.0",
+    "caption": "حتى النحلة تعرف وين الحلا",
+    "note": "لو تدري عنك، غيّرت طريقها.",
+    "category": "ورد",
+    "favorite": false
+  },
+  {
+    "file": "waves.jpg",
+    "title": "الموج من فوق © Nattu Adnan, CC BY-SA 4.0",
+    "caption": "أرجع لك مثل الموج",
+    "note": "مهما ابتعد البحر، يرجع للشط. وأنا شطي أنتِ.",
+    "category": "بحر",
+    "favorite": false
+  },
+  {
+    "file": "pink-flowers.jpg",
+    "title": "زهور في الضوء © ngynloc, CC BY-SA 4.0",
+    "caption": "الورد يطلع من العتمة، وأنتِ نوره",
+    "note": "كل مكان تدخلينه يفتح.",
+    "category": "ورد",
+    "favorite": false
+  },
+  {
+    "file": "lake-sunset.jpg",
+    "title": "غروب على البحيرة © Uday Nakade, CC BY-SA 4.0",
+    "caption": "السما نزلت تشوف نفسها فيك",
+    "note": "هدوء هالمنظر يشبه قلبي إذا سمع اسمك.",
+    "category": "غروب",
+    "favorite": true
+  },
+  {
+    "file": "rain-window.jpg",
+    "title": "مطر على النافذة © Gabriele Diwald, CC BY-SA 4.0",
+    "caption": "مطر، وقهوة، وأنتِ",
+    "note": "ما أبغى من الشتا غير هالثلاث.",
+    "category": "ليل",
+    "favorite": false
+  },
+  {
+    "file": "yellow-flower.jpg",
+    "title": "زهرة على أزرق © Elena Stravoravdi, CC BY-SA 4.0",
+    "caption": "شمس صغيرة، تشبه ضحكتك",
+    "note": "تطلع الضحكة، ويصير الجو أدفى.",
+    "category": "ورد",
+    "favorite": false
+  },
+  {
+    "file": "dune.jpg",
+    "title": "كثيب ورياح © Budgie Desktop Developers, CC0 1.0",
+    "caption": "لو الرمل يكتب، كتب اسمك",
+    "note": "تمر الريح على كل شي وتمسحه، إلا مكانك عندي.",
+    "category": "صحراء",
+    "favorite": true
+  },
+  {
+    "file": "blossom.jpg",
+    "title": "زهر الكرز © Elena Stravoravdi, CC BY-SA 4.0",
+    "caption": "بياضك من جوّا",
+    "note": "أجمل ما فيك ما يبان في صورة.",
+    "category": "ورد",
+    "favorite": false
+  },
+  {
+    "file": "night-mountain.jpg",
+    "title": "جبل وليل © Štefan Štefančík, CC BY-SA 4.0",
+    "caption": "أوصل لك لو كان الدرب جبل",
+    "note": "وإذا تعبت، أرفع راسي وأتذكر ليش بديت.",
+    "category": "سماء",
+    "favorite": false
+  },
+  {
+    "file": "blue-flowers.jpg",
+    "title": "زهرة لا تنسيني © Budgie Desktop Developers, CC0 1.0",
+    "caption": "اسمها: لا تنسيني",
+    "note": "وأنا ما أحتاج وردة تذكرني فيك.",
+    "category": "ورد",
+    "favorite": false
+  },
+  {
+    "file": "aurora.jpg",
+    "title": "الشفق © Hajime Mizuno, CC BY-SA 4.0",
+    "caption": "السما ترقص، وأنتِ السبب",
+    "note": "يسافرون آخر الدنيا عشان يشوفونه. وأنا يكفيني أشوفك.",
+    "category": "سماء",
+    "favorite": true
+  },
+  {
+    "file": "lone-tree.jpg",
+    "title": "شجرة وقت الغروب © Aabhas Lall, CC BY-SA 4.0",
+    "caption": "ثابت لك، مهما تغيرت الفصول",
+    "note": "جذوري عندك، وكل ما كبرت قربت أكثر.",
+    "category": "غروب",
+    "favorite": false
+  },
+  {
+    "file": "saturn.jpg",
+    "title": "زحل © Budgie Desktop Developers, CC0 1.0",
+    "caption": "حتى زحل لابس خاتم",
+    "note": "وأنا كل كواكبي تدور حولك.",
+    "category": "سماء",
+    "favorite": false
+  },
+  {
+    "file": "fuji.jpg",
+    "title": "جبل فوجي © João Amaral, CC BY-SA 4.0",
+    "caption": "باقي أماكن كثيرة تنتظرنا",
+    "note": "اختاري المكان، والباقي عليّ.",
+    "category": "غروب",
+    "favorite": false
+  },
+  {
+    "file": "bokeh.jpg",
+    "title": "أضواء الليل © Sebastian Muller, CC BY-SA 4.0",
+    "caption": "كل الأنوار تصير ضباب إذا جيتي",
+    "note": "عيني تركّز على وحدة بس.",
+    "category": "ليل",
+    "favorite": false
+  },
+  {
+    "file": "city-night.jpg",
+    "title": "أضواء المدينة © Budgie Desktop Developers, CC0 1.0",
+    "caption": "مدينة كاملة، وما أشوف غيرك",
+    "note": "الدنيا زحمة، وقلبي فيه مكان واحد، ومحجوز لك.",
+    "category": "ليل",
+    "favorite": true
+  }
+]

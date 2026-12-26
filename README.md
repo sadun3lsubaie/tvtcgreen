@@ -109,3 +109,8 @@ php -r "echo password_hash('الكلمة_الجديدة', PASSWORD_DEFAULT);"
 | GSAP وScrollTrigger | 3.15.1 | ترخيص GreenSock المجاني |
 | Three.js | 0.180.0 | MIT |
 | خطوط Aref Ruqaa وIBM Plex Sans Arabic وCormorant Garamond | 6.0.0 (حزم Fontsource) | OFL 1.1 |
+
+## الصور الجاهزة
+
+في لوحة التحكم، افتح **المعرض** واضغط **أضف الصور الجاهزة**. تنضاف 17 صورة طبيعة حقيقية مع تعليقاتها، وتقدر تعدّلها أو تحذفها.
+المصوّرون والرخص في `database/gallery/CREDITS.md`. يظهر اسم المصوّر تحت الصورة المفتوحة، فلا تحذفه من اسم الملف.

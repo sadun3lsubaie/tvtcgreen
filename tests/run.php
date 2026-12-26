@@ -273,7 +273,7 @@ if ($list !== []) {
     $admin->request('POST', '/admin/gallery/starter', http_build_query(['_csrf' => $admin->csrf('/admin/gallery')]));
     check('a second import adds nothing', $sql('SELECT COUNT(*) FROM gallery') == $own + count($list) && !str_contains($admin->get('/admin/gallery')->body, 'gallery/starter'));
     $her->get('/');
-    check('she sees them with their captions', str_contains($her->body, e($list[0]['caption'])));
+    check('she sees them with their captions', str_contains($her->body, e($list[0]['caption'])) && str_contains($her->body, 'data-credit="' . e(strstr($list[0]['title'], '©')) . '"'));
     $key = $sql("SELECT public_id FROM media WHERE title=" . $pdo->quote($list[0]['title']));
     check('they are private too', $her->get("/media/$key")->status === 200 && $anon->get("/media/$key", [], false)->status !== 200);
     foreach ($pdo->query('SELECT id, title FROM media')->fetchAll() as $m) {

@@ -117,13 +117,14 @@ async function phone(browser) {
   check('the Back button of the phone returns to the map', true);
 
   await go('gallery'); await shot(p, 'gallery');
+  check('a favourite is a wide frame', await p.evaluate(() => { const w = (s) => document.querySelector(s).clientWidth; return w('.frame.is-fav') > 1.8 * w('.frame:not(.is-fav)'); }));
   await p.locator('.frame button').first().click(); await wait(p, 1800); await shot(p, 'lightbox');
   check('the photograph opens with its note', (await p.textContent('#lb-note')).includes('كلمة تجريبية') && await p.evaluate(() => document.getElementById('lb-img').naturalWidth > 0));
   const src = await p.getAttribute('#lb-img', 'src'); await p.click('#lb-next'); await wait(p, 700);
   check('next photograph', src !== await p.getAttribute('#lb-img', 'src'));
   await p.keyboard.press('Escape'); check('Escape closes the photograph', !(await p.isVisible('#lightbox')));
   await p.click('.chip[data-filter=fav]'); await wait(p, 300);
-  check('the filter works', await p.locator('.frame:visible').count() === 1); await p.click('.chip[data-filter="*"]'); await back();
+  check('the filter works', await p.locator('.frame:visible').count() === 1); check('the filtered frame moves to the top', await p.evaluate(() => [...document.querySelectorAll('.frame')].find((f) => !f.hidden).offsetTop < 8 + Math.min(...[...document.querySelectorAll('.wall')].map((x) => x.offsetTop)))); await p.click('.chip[data-filter="*"]'); await back();
 
   await go('game'); await shot(p, 'game-intro'); await p.click('#game-start');
   for (let i = 0; i < 3; i++) {
