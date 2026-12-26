@@ -1,0 +1,14 @@
+import { startStars } from './lib/stars.js';
+
+const off = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'off';
+startStars(document.getElementById('stars'), !off);
+
+const input = document.getElementById('password');
+document.getElementById('reveal').addEventListener('click', (e) => {
+  const show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  e.currentTarget.setAttribute('aria-pressed', String(show));
+  input.focus();
+});
+document.querySelector('.gate-form').addEventListener('submit', (e) => { e.target.querySelector('.btn').disabled = true; });
+addEventListener('pageshow', () => { document.querySelector('.gate-form .btn').disabled = false; });

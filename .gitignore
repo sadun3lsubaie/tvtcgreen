@@ -1,0 +1,10 @@
+.env
+/storage/**
+!/storage/.htaccess
+!/storage/**/
+!/storage/**/.gitkeep
+/vendor/
+node_modules/
+*.log
+.DS_Store
+Thumbs.db

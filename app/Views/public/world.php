@@ -1,0 +1,262 @@
+<?php
+use App\Models\Section;
+use App\Models\Settings;
+use App\Services\RichText;
+
+$bySlug = array_column($sections, null, 'slug');
+$has = static fn (string $s) => isset($bySlug[$s]);
+$title = static fn (string $s) => Section::title($bySlug[$s]);
+$name = Settings::get('display_name');
+?>
+<!DOCTYPE html>
+<html lang="<?= locale() ?>" dir="<?= e(t('dir')) ?>" data-motion="<?= e(Settings::get('motion')) ?>">
+<head><?php require __DIR__ . '/head.php' ?></head>
+<body class="world-body">
+<canvas id="stars" aria-hidden="true"></canvas>
+<canvas id="sparks" aria-hidden="true"></canvas>
+<div id="veil" aria-hidden="true"></div>
+<noscript><p class="noscript"><?= e(t('noscript')) ?></p></noscript>
+
+<?php if ($preview): ?>
+<aside class="preview-bar">
+    <span><?= e(t('preview')) ?></span>
+    <a href="<?= e(url('/?newyear=after#newyear')) ?>"><?= e(t('preview_after')) ?></a>
+    <a href="<?= e(url('/admin')) ?>"><?= e(t('preview_back')) ?></a>
+</aside>
+<?php endif ?>
+
+<header class="top">
+    <button type="button" class="quiet icon-btn" id="music" aria-pressed="false" aria-label="<?= e(t('music')) ?>" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="16.5" cy="16" r="2.5" fill="currentColor"/><path class="mute" d="M4 4l16 16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    </button>
+    <span class="top-space"></span>
+    <form method="post" action="<?= e(url('/language')) ?>"><?= csrf_field() ?><input type="hidden" name="lang" value="<?= e(t('other_lang_code')) ?>"><button class="quiet" lang="<?= e(t('other_lang_code')) ?>"><?= e(t('other_language')) ?></button></form>
+    <?php if (!$preview): ?><form method="post" action="<?= e(url('/logout')) ?>"><?= csrf_field() ?><button class="quiet"><?= e(t('logout')) ?></button></form><?php endif ?>
+</header>
+
+<main id="main">
+<section class="scene" id="scene-entrance" data-scene="entrance" hidden>
+    <canvas id="portal" aria-hidden="true"></canvas>
+    <div class="portal-fallback" aria-hidden="true"></div>
+    <div class="entrance-text">
+        <h1 tabindex="-1"><?php require BASE_PATH . '/app/Views/partials/wordmark.php' ?></h1>
+        <p class="entrance-en" lang="en" dir="ltr"><?= e(Settings::get('welcome_en')) ?></p>
+        <p class="entrance-ar" lang="ar" dir="rtl"><?= e(Settings::get('welcome_ar')) ?></p>
+        <button type="button" class="btn btn-gold" id="discover"><?= e(t('discover')) ?></button>
+    </div>
+    <button type="button" class="quiet entrance-skip" id="skip"><?= e(t('skip')) ?></button>
+</section>
+
+<section class="scene" id="scene-world" data-scene="world" hidden>
+    <div class="world-head">
+        <?php require BASE_PATH . '/app/Views/partials/wordmark.php' ?>
+        <p class="world-tagline" dir="auto"><?= e(Settings::text('tagline')) ?></p>
+    </div>
+    <h1 class="sr" tabindex="-1"><?= e(t('map_title')) ?></h1>
+    <nav class="map" aria-label="<?= e(t('map_title')) ?>" data-count="<?= count($sections) ?>">
+        <svg viewBox="0 0 100 124" aria-hidden="true" class="map-lines">
+            <path class="map-faint" pathLength="100" d="M88 59C82 62 74 64 64 63C48 61 39 53 40 43C41 31 50 23 62 22C78 21 87 34 89 50C91 66 92 74 86 86C78 101 62 108 46 108C26 108 9 106 10 86"/>
+            <path class="map-lit" id="map-lit" pathLength="100" d="M88 59C82 62 74 64 64 63C48 61 39 53 40 43C41 31 50 23 62 22C78 21 87 34 89 50C91 66 92 74 86 86C78 101 62 108 46 108C26 108 9 106 10 86"/>
+        </svg>
+        <?php foreach ($sections as $i => $s): ?>
+        <a class="star star-<?= $i + 1 ?>" href="#<?= e($s['slug']) ?>" data-go="<?= e($s['slug']) ?>" aria-label="<?= e(Section::title($s)) ?>"><span class="star-dot" aria-hidden="true"></span><span class="star-name" aria-hidden="true"><?= e(t('map_' . $s['slug'])) ?></span></a>
+        <?php endforeach ?>
+        <?php if ($surprise['enabled']): ?>
+        <a class="star star-last" href="#surprise" data-go="surprise" aria-label="<?= e(t('map_surprise')) ?>"><span class="star-dot" aria-hidden="true"></span><span class="star-name" aria-hidden="true"><?= e(t('map_surprise')) ?></span></a>
+        <?php endif ?>
+    </nav>
+    <p class="map-status" id="map-status" role="status"><?= e(t('map_hint')) ?></p>
+</section>
+
+<?php if ($has('gallery')): ?>
+<section class="scene" id="scene-gallery" data-scene="gallery" hidden>
+    <h2 class="scene-title" tabindex="-1" dir="auto"><?= e($title('gallery')) ?></h2>
+    <?php if (!$gallery): ?>
+    <div class="empty">
+        <div class="empty-frames" aria-hidden="true"><i></i><i></i><i></i></div>
+        <p class="empty-main"><?= e(t('gallery_empty')) ?></p><p><?= e(t('gallery_empty_hint')) ?></p>
+    </div>
+    <?php else:
+        $cats = array_values(array_unique(array_filter(array_column($gallery, 'category'))));
+        $fav = (bool) array_filter(array_column($gallery, 'is_favorite')); ?>
+    <?php if ($cats || $fav): ?>
+    <div class="chips" role="group">
+        <button type="button" class="chip" data-filter="*" aria-pressed="true"><?= e(t('all')) ?></button>
+        <?php if ($fav): ?><button type="button" class="chip" data-filter="fav" aria-pressed="false"><?= e(t('favorites')) ?></button><?php endif ?>
+        <?php foreach ($cats as $c): ?><button type="button" class="chip" data-filter="c:<?= e($c) ?>" aria-pressed="false"><?= e($c) ?></button><?php endforeach ?>
+    </div>
+    <?php endif ?>
+    <ul class="wall" id="wall">
+        <?php foreach ($gallery as $i => $g): ?>
+        <li class="frame<?= $g['is_favorite'] ? ' is-fav' : '' ?>" data-w="<?= (int) $g['width'] ?>" data-h="<?= (int) $g['height'] ?>" data-cat="<?= e($g['category']) ?>">
+            <button type="button" data-full="<?= e(url('/media/' . $g['public_id'])) ?>" data-caption="<?= e($g['caption']) ?>" data-note="<?= e($g['note']) ?>" data-date="<?= e($g['happened_on'] ? date('Y/m/d', strtotime($g['happened_on'])) : '') ?>">
+                <img src="<?= e(url('/media/' . $g['public_id'] . '?thumb=1')) ?>" width="<?= (int) $g['width'] ?>" height="<?= (int) $g['height'] ?>" <?= $i > 3 ? 'loading="lazy"' : '' ?> decoding="async" alt="<?= e($g['caption'] ?: t('photo') . ' ' . ($i + 1)) ?>">
+            </button>
+        </li>
+        <?php endforeach ?>
+    </ul>
+    <dialog class="lightbox" id="lightbox" aria-label="<?= e(t('photo')) ?>">
+        <figure>
+            <div class="lightbox-img"><img id="lb-img" alt=""></div>
+            <figcaption aria-live="polite"><p id="lb-caption" dir="auto"></p><p id="lb-note" dir="auto"></p><time id="lb-date" dir="ltr"></time></figcaption>
+        </figure>
+        <div class="lightbox-bar">
+            <button type="button" class="quiet" id="lb-prev"><?= e(t('previous')) ?></button>
+            <button type="button" class="btn btn-line" id="lb-close"><?= e(t('close')) ?></button>
+            <button type="button" class="quiet" id="lb-next"><?= e(t('next')) ?></button>
+        </div>
+    </dialog>
+    <?php endif ?>
+</section>
+<?php endif ?>
+
+<?php if ($has('game')): ?>
+<section class="scene" id="scene-game" data-scene="game" hidden>
+    <h2 class="scene-title" tabindex="-1" dir="auto"><?= e($title('game')) ?></h2>
+    <div class="game" id="game">
+        <div class="game-panel" data-panel="intro">
+            <p><?= e(t('game_intro')) ?></p>
+            <button type="button" class="btn btn-gold" id="game-start"><?= e(t('game_start')) ?></button>
+        </div>
+        <div class="game-panel" data-panel="empty" hidden><div class="empty"><p class="empty-main"><?= e(t('game_empty')) ?></p><p><?= e(t('game_empty_hint')) ?></p></div></div>
+        <div class="game-panel" data-panel="play" hidden>
+            <div class="game-dots" id="game-dots" aria-hidden="true"></div>
+            <p class="game-count" id="game-count"></p>
+            <h3 id="game-question" dir="auto" tabindex="-1"></h3>
+            <div class="game-answers" id="game-answers"></div>
+            <p class="game-feedback" id="game-feedback" role="status"></p>
+            <button type="button" class="btn btn-gold" id="game-next" hidden></button>
+        </div>
+        <div class="game-panel" data-panel="result" hidden>
+            <p class="game-score" id="game-score" dir="auto" tabindex="-1"></p>
+            <p class="game-message" id="game-message" dir="auto"></p>
+            <button type="button" class="btn btn-gold" id="game-reward-btn" hidden><?= e(t('game_reward')) ?></button>
+            <p class="game-reward" id="game-reward" dir="auto" tabindex="-1" hidden></p>
+            <button type="button" class="btn btn-line" id="game-again"><?= e(t('game_again')) ?></button>
+        </div>
+    </div>
+</section>
+<?php endif ?>
+
+<?php if ($has('reasons')): ?>
+<section class="scene" id="scene-reasons" data-scene="reasons" hidden>
+    <h2 class="scene-title" tabindex="-1" dir="auto"><?= e($title('reasons')) ?></h2>
+    <div class="empty" id="reasons-empty" hidden><p class="empty-main"><?= e(t('reasons_empty')) ?></p><p><?= e(t('reasons_empty_hint')) ?></p></div>
+    <div class="reasons" id="reasons" hidden>
+        <button type="button" class="card" id="card" aria-live="polite">
+            <span class="card-inner">
+                <span class="card-face card-back"><span class="card-number" id="card-number"></span><span class="card-tap"><?= e(t('reasons_tap')) ?></span></span>
+                <span class="card-face card-front"><span class="card-label" id="card-label"></span><span class="card-text" id="card-text" dir="auto"></span></span>
+            </span>
+        </button>
+        <div class="reasons-actions">
+            <button type="button" class="btn btn-gold" id="reason-next"><?= e(t('reasons_next')) ?></button>
+            <button type="button" class="btn btn-line" id="reason-random"><?= e(t('reasons_random')) ?></button>
+        </div>
+        <p class="reasons-progress" id="reasons-progress" role="status"></p>
+        <p class="reasons-final" id="reasons-final" dir="auto" hidden></p>
+        <div class="grid100" id="grid100"></div>
+    </div>
+</section>
+<?php endif ?>
+
+<?php if ($has('letter')): $written = trim($letter['body']) !== '' || $letterAudio; ?>
+<section class="scene" id="scene-letter" data-scene="letter" hidden>
+    <h2 class="scene-title" tabindex="-1" dir="auto"><?= e($title('letter')) ?></h2>
+    <?php if (!$written): ?>
+    <div class="empty"><div class="envelope is-static" aria-hidden="true"><span class="env-body"></span><span class="env-flap"></span><span class="seal">ف</span></div>
+        <p class="empty-main"><?= e(t('letter_empty')) ?></p><p><?= e(t('letter_empty_hint')) ?></p></div>
+    <?php else: ?>
+    <button type="button" class="envelope-btn" id="envelope"><span class="envelope" aria-hidden="true"><span class="env-body"></span><span class="env-flap"></span><span class="seal"><?= e(mb_substr($name, 0, 1)) ?></span></span><span class="envelope-label"><?= e(t('letter_open')) ?></span></button>
+    <article class="paper" id="paper" hidden tabindex="-1">
+        <?php if ($letterPhoto): ?><img class="paper-photo" src="<?= e(url("/media/$letterPhoto")) ?>" alt="" decoding="async" loading="lazy"><?php endif ?>
+        <?php if ($letter['title'] !== ''): ?><h3 dir="auto"><?= e($letter['title']) ?></h3><?php endif ?>
+        <div class="paper-body" id="paper-body"><?= RichText::render($letter['body']) ?></div>
+        <?php if ($letter['signature'] !== ''): ?><p class="paper-sign" dir="auto"><?= e($letter['signature']) ?></p><?php endif ?>
+        <?php if ($letterAudio): ?>
+        <div class="paper-voice"><p><?= e(t('letter_voice')) ?></p><?php $src = url("/media/$letterAudio"); require BASE_PATH . '/app/Views/partials/player.php' ?></div>
+        <?php endif ?>
+    </article>
+    <?php endif ?>
+</section>
+<?php endif ?>
+
+<?php if ($has('birthday')): ?>
+<section class="scene" id="scene-birthday" data-scene="birthday" hidden>
+    <?php if (Settings::get('birthday_balloons') === '1'): ?><div class="balloons" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><?php endif ?>
+    <h2 class="scene-title" tabindex="-1" dir="auto"><?= e(Settings::get('birthday_title')) ?></h2>
+    <?php if ($birthdayDays !== null): ?><p class="birthday-when"><?= e($birthdayDays === 0 ? t('birthday_today', ['name' => Settings::get('birthday_name')]) : t('birthday_days', ['days' => t(match (true) { $birthdayDays === 1 => 'days_1', $birthdayDays === 2 => 'days_2', $birthdayDays % 100 >= 3 && $birthdayDays % 100 <= 10 => 'days_few', default => 'days_many' }, ['n' => $birthdayDays])])) ?></p><?php endif ?>
+    <div class="cake" id="cake">
+        <canvas id="cake-canvas" role="img" aria-label="<?= e(t('cake_label')) ?>"></canvas>
+        <svg class="cake-flat" id="cake-flat" viewBox="0 0 240 220" aria-hidden="true" hidden>
+            <ellipse cx="120" cy="204" rx="108" ry="10" class="c-gold"/><rect x="30" y="140" width="180" height="62" rx="10" class="c-ivory"/><rect x="56" y="92" width="128" height="50" rx="9" class="c-blush"/><rect x="82" y="52" width="76" height="42" rx="8" class="c-rose"/>
+            <g class="c-gold"><rect x="97" y="26" width="6" height="28" rx="2"/><rect x="117" y="20" width="6" height="34" rx="2"/><rect x="137" y="26" width="6" height="28" rx="2"/></g>
+            <g class="flat-flames"><ellipse cx="100" cy="18" rx="4" ry="8"/><ellipse cx="120" cy="12" rx="4" ry="8"/><ellipse cx="140" cy="18" rx="4" ry="8"/></g>
+            <text x="120" y="180" text-anchor="middle"><?= e(Settings::get('birthday_cake_text')) ?></text>
+        </svg>
+    </div>
+    <button type="button" class="btn btn-gold" id="blow" data-relight="<?= e(t('relight')) ?>"><?= e(t('blow')) ?></button>
+    <div class="birthday-message" id="birthday-message" tabindex="-1" hidden>
+        <?= RichText::render(Settings::get('birthday_message') ?: Settings::get('birthday_title')) ?>
+    </div>
+</section>
+<?php endif ?>
+
+<?php if ($has('newyear')): ?>
+<section class="scene" id="scene-newyear" data-scene="newyear" hidden>
+    <div class="horizon" aria-hidden="true"><svg viewBox="0 0 400 140" preserveAspectRatio="none"><path class="dune-3" d="M0 62C60 30 110 40 170 58S300 84 400 34V140H0z"/><path class="dune-2" d="M0 92C80 60 150 74 220 92S340 100 400 74V140H0z"/><path class="dune-1" d="M0 122C70 98 160 104 240 118S350 124 400 108V140H0z"/></svg></div>
+    <div class="ny-content">
+        <h2 class="ny-year" tabindex="-1" dir="ltr"><?= e(Settings::get('newyear_label')) ?></h2>
+        <p class="ny-title" dir="auto"><?= e(Settings::get('newyear_title')) ?></p>
+        <div class="ny-before" id="ny-before">
+            <svg class="clock" id="clock" viewBox="0 0 200 200" aria-hidden="true">
+                <circle cx="100" cy="100" r="92" class="clock-ring"/><circle cx="100" cy="100" r="82" class="clock-face"/>
+                <g class="clock-ticks"><?php for ($i = 0; $i < 12; $i++): ?><line x1="100" y1="24" x2="100" y2="<?= $i % 3 ? 30 : 36 ?>" transform="rotate(<?= $i * 30 ?> 100 100)"/><?php endfor ?></g>
+                <line id="h-hand" x1="100" y1="104" x2="100" y2="58" class="hand hand-h"/><line id="m-hand" x1="100" y1="106" x2="100" y2="38" class="hand hand-m"/><line id="s-hand" x1="100" y1="112" x2="100" y2="32" class="hand hand-s"/><circle cx="100" cy="100" r="4" class="clock-pin"/>
+            </svg>
+            <p class="ny-label"><?= e(t('countdown_label')) ?></p>
+            <div class="count" id="count" role="timer">
+                <?php foreach (['days', 'hours', 'minutes', 'seconds'] as $u): ?><div><b id="c-<?= $u ?>" dir="ltr">00</b><span><?= e(t($u)) ?></span></div><?php endforeach ?>
+            </div>
+        </div>
+        <div class="ny-after" id="ny-after" hidden>
+            <p class="ny-arrived"><?= e(t('newyear_arrived')) ?></p>
+            <button type="button" class="btn btn-gold" id="celebrate"><?= e(t('celebrate')) ?></button>
+        </div>
+        <?php $wishes = array_filter(array_map('trim', explode("\n", Settings::get('newyear_wishes')))); if ($wishes): ?>
+        <div class="wishes"><h3><?= e(t('wishes')) ?></h3><ul><?php foreach ($wishes as $w): ?><li dir="auto"><?= e($w) ?></li><?php endforeach ?></ul></div>
+        <?php endif ?>
+        <?php if (Settings::get('newyear_final') !== ''): ?><div class="ny-final" id="ny-final"><?= RichText::render(Settings::get('newyear_final')) ?></div><?php endif ?>
+    </div>
+</section>
+<?php endif ?>
+
+<?php if ($surprise['enabled']): ?>
+<section class="scene" id="scene-surprise" data-scene="surprise" hidden>
+    <h2 class="scene-title" tabindex="-1" dir="auto"><?= e(t('map_surprise')) ?></h2>
+    <div class="surprise-locked" id="surprise-locked"><span class="lock-star" aria-hidden="true"></span><p class="empty-main"><?= e(t('surprise_locked')) ?></p><p id="surprise-hint"></p></div>
+    <button type="button" class="envelope-btn" id="surprise-open" hidden><span class="envelope envelope-night" aria-hidden="true"><span class="env-body"></span><span class="env-flap"></span><span class="seal"><?= e(mb_substr($name, 0, 1)) ?></span></span><span class="envelope-label"><?= e(t('surprise_open')) ?></span></button>
+    <article class="surprise-body" id="surprise-body" hidden tabindex="-1" data-empty="<?= e(t('surprise_empty')) ?>">
+        <h3 id="surprise-title" dir="auto"></h3>
+        <img id="surprise-photo" alt="" hidden>
+        <div id="surprise-text"></div>
+        <template id="surprise-player"><?php $src = ''; require BASE_PATH . '/app/Views/partials/player.php' ?></template>
+        <div id="surprise-audio"></div>
+        <p class="surprise-end"><?php require BASE_PATH . '/app/Views/partials/wordmark.php' ?></p>
+    </article>
+</section>
+<?php endif ?>
+</main>
+
+<nav class="dock" id="dock" aria-label="<?= e(t('sections_nav')) ?>" hidden>
+    <a class="dock-side" id="dock-prev" href="#world"></a>
+    <a class="dock-map" href="#world" data-go="world"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12c-3 1.5-9 1-9-3.5C11 5.5 13 4 15 4c4 0 5 4 5 8 0 6-5 8-10 8-4 0-7-1-7-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span><?= e(t('map')) ?></span></a>
+    <a class="dock-side" id="dock-next" href="#world"></a>
+</nav>
+<p class="toast" id="toast" role="alert" hidden></p>
+<script type="application/json" id="config"><?= json_encode($config, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR) ?></script>
+<script defer src="<?= e(asset('js/vendor/gsap.min.js')) ?>"></script>
+<script defer src="<?= e(asset('js/vendor/ScrollTrigger.min.js')) ?>"></script>
+<script type="module" src="<?= e(asset('js/app.js')) ?>"></script>
+</body>
+</html>

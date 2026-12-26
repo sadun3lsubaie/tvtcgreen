@@ -1,0 +1,22 @@
+# FATOOM: every request goes to index.php. Only public/assets is served as files.
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^public/assets/ - [L]
+    RewriteRule ^index\.php$ - [L]
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+# Without mod_rewrite, nothing is reachable. This prevents a leak of private files.
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>
+
+# Upload limits (XAMPP uses mod_php)
+<IfModule mod_php.c>
+    php_value upload_max_filesize 32M
+    php_value post_max_size 200M
+    php_value max_file_uploads 40
+</IfModule>

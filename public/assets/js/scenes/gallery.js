@@ -1,0 +1,79 @@
+// Masonry wall, filters and lightbox.
+import { $, gsap, motion } from '../lib/env.js';
+
+let ready = false, frames = [], index = 0, triggers = [];
+
+function layout() {
+  const wall = $('wall');
+  if (!wall?.clientWidth) return;
+  wall.classList.add('is-grid');
+  const width = frames[0].el.parentElement.clientWidth, cols = getComputedStyle(wall).gridTemplateColumns.split(' ').length;
+  const col = (width - 12 * (cols - 1)) / cols;
+  for (const f of frames) f.el.style.gridRowEnd = `span ${Math.max(1, Math.round((col * f.ratio + 12) / 4))}`;
+}
+const shown = () => frames.filter((f) => !f.el.hidden);
+
+function paint(direction = 0) {
+  const list = shown(), f = list[index], b = f.button, img = $('lb-img');
+  img.src = b.dataset.full; img.alt = b.querySelector('img').alt;
+  $('lb-caption').textContent = b.dataset.caption; $('lb-note').textContent = b.dataset.note; $('lb-date').textContent = b.dataset.date;
+  $('lb-prev').style.visibility = $('lb-next').style.visibility = list.length > 1 ? '' : 'hidden';
+  if (gsap() && motion() !== 'off') {
+    gsap().fromTo(img, { autoAlpha: 0, x: direction * 40, scale: direction ? 1 : 0.94 }, { autoAlpha: 1, x: 0, scale: 1, duration: 0.55, ease: 'power3.out', overwrite: true });
+    gsap().fromTo('#lb-caption, #lb-note, #lb-date', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.7, delay: 0.35, stagger: 0.25, overwrite: true });
+  }
+}
+function move(step) {
+  const n = shown().length; index = (index + step + n) % n;
+  paint(step * (document.dir === 'rtl' ? -1 : 1));
+}
+
+function setup() {
+  frames = [...document.querySelectorAll('.frame')].map((el) => ({ el, button: el.querySelector('button'), ratio: el.dataset.h / el.dataset.w || 1 }));
+  if (!frames.length) return;
+  const box = $('lightbox');
+  for (const f of frames) f.button.addEventListener('click', () => { index = shown().indexOf(f); box.showModal(); paint(); });
+  $('lb-next').onclick = () => move(1);
+  $('lb-prev').onclick = () => move(-1);
+  $('lb-close').onclick = () => box.close();
+  box.addEventListener('close', () => { $('lb-img').removeAttribute('src'); shown()[index]?.button.focus(); });
+  box.addEventListener('keydown', (e) => {
+    const rtl = document.dir === 'rtl' ? -1 : 1;
+    if (e.key === 'ArrowRight') move(rtl);
+    if (e.key === 'ArrowLeft') move(-rtl);
+  });
+  let x = null;
+  box.addEventListener('touchstart', (e) => { x = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+  box.addEventListener('touchend', (e) => {
+    if (x === null || shown().length < 2) return;
+    const d = e.changedTouches[0].clientX - x; x = null;
+    if (Math.abs(d) > 50) move((d < 0 ? 1 : -1) * (document.dir === 'rtl' ? -1 : 1));
+  }, { passive: true });
+  for (const chip of document.querySelectorAll('.chip')) {
+    chip.addEventListener('click', () => {
+      for (const c of document.querySelectorAll('.chip')) c.setAttribute('aria-pressed', String(c === chip));
+      const k = chip.dataset.filter;
+      for (const f of frames) f.el.hidden = !(k === '*' || (k === 'fav' ? f.el.classList.contains('is-fav') : f.el.dataset.cat === k.slice(2)));
+      gsap()?.set(frames.map((f) => f.el), { clearProps: 'opacity,visibility,transform' });
+      window.ScrollTrigger?.refresh();
+    });
+  }
+  addEventListener('resize', layout);
+}
+
+export function enter() {
+  if (!ready) { setup(); ready = true; }
+  if (!frames.length) return;
+  layout();
+  if (window.ScrollTrigger && motion() !== 'off') {
+    const els = frames.map((f) => f.el);
+    gsap().set(els, { autoAlpha: 0, y: 36, rotate: (i) => (i % 2 ? 1.5 : -1.5) });
+    triggers = window.ScrollTrigger.batch(els, { start: 'top 96%', once: true, onEnter: (b) => gsap().to(b, { autoAlpha: 1, y: 0, rotate: 0, duration: 0.9, stagger: 0.09, ease: 'power3.out' }) });
+    window.ScrollTrigger.refresh();
+  }
+}
+export function leave() {
+  $('lightbox')?.close?.();
+  for (const t of triggers) t.kill();
+  triggers = [];
+}
