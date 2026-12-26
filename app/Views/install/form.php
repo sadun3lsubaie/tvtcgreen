@@ -25,7 +25,7 @@
                 <label>المنفذ<input name="db_port" type="number" dir="ltr" value="<?= e($old['db_port'] ?? '3306') ?>" required></label>
                 <label>اسم القاعدة<input name="db_name" dir="ltr" value="<?= e($old['db_name'] ?? 'fatoom_gift') ?>" required></label>
                 <label>المستخدم<input name="db_user" dir="ltr" value="<?= e($old['db_user'] ?? 'root') ?>" required></label>
-                <label>كلمة المرور<input name="db_pass" type="password" dir="ltr" autocomplete="off"><small>في XAMPP تكون فارغة عادةً.</small></label>
+                <label>كلمة المرور<input name="db_pass" type="password" dir="ltr" autocomplete="off"><small>في XAMPP تكون فارغة عادةً. في الاستضافة، انسخ البيانات من صفحة MySQL Databases.</small></label>
             </div>
         </fieldset>
         <fieldset><legend>حساب المشرف (أنت)</legend>
