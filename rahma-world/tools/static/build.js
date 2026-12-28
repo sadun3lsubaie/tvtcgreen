@@ -3,11 +3,13 @@
 // The words are encrypted with GIFT_PASS (AES-256-GCM, PBKDF2 with 600000 rounds). Photographs stay readable files.
 const { request } = require('playwright'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { BASE, ACCESS_PASS, GIFT_PASS, OUT } = process.env, assets = path.join(__dirname, '../../public/assets');
-if (!BASE || !ACCESS_PASS || !GIFT_PASS || GIFT_PASS.length < 10 || !OUT) throw new Error('Set BASE, ACCESS_PASS, GIFT_PASS (10 characters or more) and OUT');
+if (!BASE || !ACCESS_PASS || !GIFT_PASS || GIFT_PASS.length < 8 || !OUT) throw new Error('Set BASE, ACCESS_PASS, GIFT_PASS (8 characters or more) and OUT');
 const root = new URL(BASE).pathname.replace(/\/$/, '');
 const one = (s, re, name) => { const m = s.match(re); if (!m) throw new Error(`Not found: ${name}`); return m; };
 // Links in the pages become relative links to the copied files.
 const local = (s) => s.replaceAll(`${root}/public/assets/`, '').replace(/((?:css|js|images)\/[^"?\s]+)\?v=\d+/g, '$1');
+
+const policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'";
 
 (async () => {
   if (fs.existsSync(OUT) && fs.readdirSync(OUT).length) throw new Error(`${OUT} is not empty`);
@@ -63,6 +65,8 @@ const local = (s) => s.replaceAll(`${root}/public/assets/`, '').replace(/((?:css
   const page = local(gate).replace(/<form class="lang"[\s\S]*?<\/form>/, '').replace(/ nonce="[^"]*"/g, '').replace(/<input type="hidden"[^>]*>/, '').replace(/ method="post" action="[^"]*"/, '')
     .replace(/<script[\s\S]*?<\/script>/g, '')
     .replace('</form>', '<p class="gate-error" id="gate-error" role="alert" data-wrong="مو هذي الكلمة. جربي مرة ثانية." data-net="الاتصال ضعيف. حاولي مرة ثانية." hidden></p></form>')
+    // Some hosts ignore _headers, so the page holds the same rules.
+    .replace(/<head>/, `<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy}"><meta name="referrer" content="no-referrer">`)
     .replace('</head>', '<meta property="og:title" content="RAHMA ♡"><meta property="og:description" content="فيه عالم صغير انبنى لك."></head>')
     .replace('</body>', '<script type="module" src="js/gate.js"></script></body>');
   fs.writeFileSync(`${OUT}/index.html`, page);
