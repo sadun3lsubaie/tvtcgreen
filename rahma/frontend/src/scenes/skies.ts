@@ -29,7 +29,7 @@ vec3 sky(vec3 d){vec3 r=d;float w=0.;if(d.y<0.){vec2 p=d.xz/max(-d.y,.02)*1.7;p.
   for(int i=0;i<3;i++){float k=float(i);float s=a*(2.2+k*1.1)+k*7.+uTravel*.0016*(k+1.);float e=.01-k*.075+.05*sin(s*1.7+k)+.035*n(vec2(s*2.4,k));float lit=smoothstep(-.35,.9,cos(s*1.7+k));vec3 q=mix(vec3(.13,.055,.14),vec3(.62,.25,.2),lit*.7)*(1.-k*.27);q+=.03*sin((y-e)*190.+n(vec2(s*9.,y*30.))*5.)*lit;c=mix(c,q,smoothstep(.003,-.003,y-e));}return c;}`,
   galaxy: `vec3 sky(vec3 d){float a=fbm(d.xy*2.1+vec2(uTime*.008,3.)),b=fbm(d.xy*3.6+a*2.2+7.);vec3 c=vec3(.012,.012,.05);c+=vec3(.42,.1,.5)*smoothstep(.36,.9,a+b*.3)*.62;c+=vec3(.08,.4,.62)*smoothstep(.45,1.,b)*.6;c+=vec3(1.,.45,.4)*pow(smoothstep(.45,1.05,a*b*2.1),2.)*.5;c+=stars(d,62.)*1.1+stars(d.yxz,95.)*.7;return c;}`,
   heart: `vec3 sky(vec3 d){vec2 q=d.xy/max(-d.z,.2);float r=length(q);float a=fbm(q*2.2+uTime*.05);vec3 c=mix(vec3(.4,.045,.13),vec3(.055,.008,.05),smoothstep(.0,.95,r));c+=vec3(.9,.2,.26)*exp(-r*3.4)*(.22+.42*uBeat)+a*vec3(.16,.02,.07)*.7;return c;}`,
-  shore: `const vec3 MOON=vec3(.172,.405,-.898);
+  shore: `const vec3 MOON=vec3(.139,.378,-.915);
 vec3 air(vec3 d){float y=max(d.y,0.);vec3 c=mix(vec3(.42,.36,.56),vec3(.1,.17,.36),smoothstep(0.,.24,y));c=mix(c,vec3(.018,.04,.13),smoothstep(.18,.75,y));c+=vec3(1.,.55,.5)*exp(-y*13.)*.26;float g;float m=moon(d,MOON,g);c+=vec3(1.,.95,.86)*m*.92+vec3(.95,.8,.8)*g*.8;c+=stars(d,60.)*smoothstep(.1,.4,y)+stars(d,105.)*.5*smoothstep(.2,.5,y);
   float w=fbm(vec2(d.x*2.6+uTime*.006,d.y*9.));return mix(c,c*.7+vec3(.36,.26,.36)*.55,smoothstep(.5,.85,w)*smoothstep(.7,.05,y));}
 vec3 water(vec3 d,vec3 deep,float calm){vec2 p=d.xz/max(-d.y,.012)*1.3;p.y-=uTravel*.22;float far=length(p);float t=uTime*.5;vec2 e=vec2(.12,0.);

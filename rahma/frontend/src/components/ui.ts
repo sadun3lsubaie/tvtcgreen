@@ -14,7 +14,7 @@ export class UI {
   readonly mute = tool('الصوت', '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="wave" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>');
   readonly mapButton = tool('الخريطة', '<path d="M12 21s-6.500-6-6.500-11a6.500 6.500 0 0 1 13 0c0 5-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.400"/>'); readonly keptButton = tool('الرسائل اللي لقيتيها', '<path d="M3.500 6.500h17v11h-17zM3.500 7l8.500 6.500L20.500 7"/>');
   readonly back = h('button', { id: 'back', class: 'pill ghost', hidden: true }, 'ارجعي للعالم');
-  private count = h('b'); private line = h('p', { id: 'line' }); private cue = h('p', { id: 'cue' }); private wishEl = h('p', { id: 'wish' }); private ask = h('div', { id: 'ask', hidden: true }); private lineTimer = 0;
+  private count = h('b'); private line = h('p', { id: 'line' }); private cue = h('p', { id: 'cue' }); private wishEl = h('p', { id: 'wish' }); private ask = h('div', { id: 'ask', hidden: true }); private lineTimer: gsap.core.Tween | undefined;
   private sheet = h('dialog', { id: 'sheet' }); private panel = h('dialog', { id: 'panel' });
   readonly tools = h('nav', { id: 'tools', hidden: true });
   onBusy: (busy: boolean) => void = () => { /* The journey sets it. */ };
@@ -28,10 +28,10 @@ export class UI {
   found(n: number) { this.count.textContent = n ? String(n) : ''; this.count.setAttribute('aria-label', `${n} رسالة`); }
 
   say(text: string, { big = false, long = 5.6 } = {}) {
-    const p = this.line; clearTimeout(this.lineTimer); const was = p.classList.contains('on'); p.classList.remove('on');
-    this.lineTimer = window.setTimeout(() => { p.textContent = text; p.classList.toggle('big', big); p.classList.add('on'); this.lineTimer = window.setTimeout(() => p.classList.remove('on'), long * 1000); }, was ? 620 : 20);
+    const p = this.line; this.lineTimer?.kill(); const was = p.classList.contains('on'); p.classList.remove('on');
+    this.lineTimer = gsap.delayedCall(was ? 0.62 : 0.02, () => { p.textContent = text; p.classList.toggle('big', big); p.classList.add('on'); this.lineTimer = gsap.delayedCall(long, () => p.classList.remove('on')); });
   }
-  hush() { clearTimeout(this.lineTimer); this.line.classList.remove('on'); }
+  hush() { this.lineTimer?.kill(); this.line.classList.remove('on'); }
   hint(text: string, long = 8) { this.cue.textContent = text; this.cue.classList.add('on'); gsap.delayedCall(long, () => { if (this.cue.textContent === text) this.cue.classList.remove('on'); }); }
   wish(text: string, x: number, y: number) { const w = this.wishEl; w.textContent = text; w.style.left = `${Math.min(innerWidth - 115, Math.max(115, x))}px`; w.style.top = `${Math.min(innerHeight - 60, Math.max(110, y - 40))}px`; gsap.fromTo(w, { opacity: 0, y: 0 }, { keyframes: [{ opacity: 1, y: -18, duration: 0.5 }, { opacity: 1, y: -70, duration: 2 }, { opacity: 0, y: -110, duration: 1 }], overwrite: true }); }
   /** Big buttons in the world: the start, a secret door, the palace gate. */

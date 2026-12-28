@@ -155,10 +155,10 @@ export class Journey {
       if (this.cur === 'ocean' && !this.sang && this.local > 66 && this.local < 90) { this.sang = true; sound.whale(); }
       const b = uTime.value - this.beatAt; s.uBeat.value = Math.exp(-b * 7) * Math.min(1, b * 14) * 1.5 + (b > 0.24 ? Math.exp(-(b - 0.24) * 7) * 0.6 : 0);
       const dive = this.next ? Math.sin(clamp(this.melt) * Math.PI) : 0, wet = (this.cur === 'ocean' ? 1 - clamp(this.melt) : 0) + (this.next === 'ocean' ? clamp(this.melt) : 0);
-      this.engine.draw(this.cur, this.next, clamp(this.melt), dt, real, this.calm ? 0 : Math.max(dive, clamp(Math.abs(this.push) * 0.012, 0, 0.22)), this.calm ? 0 : wet);
+      this.engine.draw(this.cur, this.next, clamp(this.melt), dt, this.hand ? 0 : real, this.calm ? 0 : Math.max(dive, clamp(Math.abs(this.push) * 0.012, 0, 0.22)), this.calm ? 0 : wet);
     }
     sound.music(uTime.value);
   }
   /** For the tests. It shows numbers only, never the words. */
-  test = { step: (ms: number) => { if (!this.hand) { this.hand = true; gsap.ticker.sleep(); } this.frame(this.last + ms); gsap.updateRoot((this.at += ms / 1000)); }, at: (slug: string, local: number) => { this.cur = slug; this.local = local; this.next = null; this.said = this.lineAt(); this.waiting = false; this.gate = false; this.ui.unask(); document.body.dataset.place = slug; if (this.engine) gsap.killTweensOf(this.engine.s.uBurst); if (this.engine) this.engine.s.uBurst.value = slug === 'shore' ? 1 : 0; }, next: () => this.start(this.after(), 0), info: () => ({ cur: this.cur, local: Math.round(this.local), next: this.next, busy: this.busy, found: this.state.found, open: this.state.open, ...(this.engine?.info() ?? {}) }) };
+  test = { step: (ms: number) => { this.hand = true; gsap.ticker.sleep(); this.frame(this.last + ms); gsap.updateRoot((this.at += ms / 1000)); }, at: (slug: string, local: number) => { this.cur = slug; this.local = local; this.next = null; this.said = this.lineAt(); this.waiting = false; this.gate = false; this.ui.unask(); document.body.dataset.place = slug; if (this.engine) gsap.killTweensOf(this.engine.s.uBurst); if (this.engine) this.engine.s.uBurst.value = slug === 'shore' ? 1 : 0; }, next: () => this.start(this.after(), 0), info: () => ({ cur: this.cur, local: Math.round(this.local), next: this.next, busy: this.busy, found: this.state.found, open: this.state.open, ...(this.engine?.info() ?? {}) }) };
 }
