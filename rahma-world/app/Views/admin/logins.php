@@ -1,0 +1,1 @@
+<ul class="log"><?php foreach ($logins as $l): ?><li><span><?= $l['scope'] === 'admin' ? 'المشرف' : 'رحمة' ?>: <?= $l['success'] ? 'دخول ناجح' : '<strong class="bad">محاولة فاشلة</strong>' ?> <small dir="ltr"><?= e($l['ip']) ?></small></span><time dir="ltr"><?= e(local_time($l['created_at'])) ?></time></li><?php endforeach ?></ul>

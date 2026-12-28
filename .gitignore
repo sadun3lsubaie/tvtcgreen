@@ -21,3 +21,11 @@ Thumbs.db
 !/rahma/storage/**/
 !/rahma/storage/**/.gitkeep
 /worlds/
+
+# The same for the second version. Unlock content.sql with tools/content.php before the installation.
+/rahma-world/database/content.sql
+/rahma-world/.env
+/rahma-world/storage/**
+!/rahma-world/storage/.htaccess
+!/rahma-world/storage/**/
+!/rahma-world/storage/**/.gitkeep
