@@ -1,0 +1,769 @@
+{
+ "environments": [
+  {
+   "slug": "shore",
+   "kind": "world",
+   "title": "شاطئ البداية",
+   "welcome": "هنا يبدأ كل شي.",
+   "description": "موج هادي، وقمر، وقارورة تنتظرك.",
+   "whispers": [
+    "اكتب همستك هنا"
+   ],
+   "locations": [
+    {
+     "slug": "shore-bottle",
+     "name": "قارورة الرسالة",
+     "type": "bottle",
+     "at": 24,
+     "x": 0,
+     "y": -18,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    },
+    {
+     "slug": "shore-shell",
+     "name": "صدفة تهمس",
+     "type": "shell",
+     "at": 66,
+     "x": 46,
+     "y": -34,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    },
+    {
+     "slug": "shore-light",
+     "name": "ضوء على الموية",
+     "type": "light",
+     "at": 106,
+     "x": -42,
+     "y": -8,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "ocean",
+   "kind": "world",
+   "title": "بحر الرسائل",
+   "welcome": "انزلي على مهلك. البحر دافي.",
+   "description": "قناديل، ورسايل تلمع في العمق.",
+   "whispers": [
+    "اكتب همستك هنا"
+   ],
+   "locations": [
+    {
+     "slug": "ocean-pearl",
+     "name": "لؤلؤة السر",
+     "type": "pearl",
+     "at": 26,
+     "x": -36,
+     "y": -30,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    },
+    {
+     "slug": "ocean-letter",
+     "name": "رسالة ما غرقت",
+     "type": "letter",
+     "at": 48,
+     "x": 44,
+     "y": 8,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    },
+    {
+     "slug": "ocean-bottle",
+     "name": "قارورة قديمة",
+     "type": "bottle",
+     "at": 70,
+     "x": -40,
+     "y": 18,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    },
+    {
+     "slug": "ocean-shell",
+     "name": "صدفة فضية",
+     "type": "shell",
+     "at": 88,
+     "x": 38,
+     "y": -40,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    },
+    {
+     "slug": "ocean-flower",
+     "name": "وردة تحت الما",
+     "type": "flower",
+     "at": 108,
+     "x": -24,
+     "y": -46,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    },
+    {
+     "slug": "ocean-light",
+     "name": "ضوء في العمق",
+     "type": "light",
+     "at": 126,
+     "x": 28,
+     "y": 22,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "island",
+   "kind": "world",
+   "title": "جزيرة القلب",
+   "welcome": "مشي حافي على الورد. ما فيه شوك هنا.",
+   "description": "حديقة معلقة، وفراشات، ونافورة تسمع الأمنيات.",
+   "whispers": [
+    "اكتب همستك هنا"
+   ],
+   "locations": [
+    {
+     "slug": "island-flower",
+     "name": "وردة الحب",
+     "type": "flower",
+     "at": 24,
+     "x": 30,
+     "y": -34,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    },
+    {
+     "slug": "island-butterfly",
+     "name": "فراشة ضايعة",
+     "type": "butterfly",
+     "at": 40,
+     "x": -38,
+     "y": 20,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    },
+    {
+     "slug": "island-fountain",
+     "name": "نافورة الأمنيات",
+     "type": "fountain",
+     "at": 60,
+     "x": 0,
+     "y": -16,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    },
+    {
+     "slug": "island-heart",
+     "name": "قلب طاير",
+     "type": "heart",
+     "at": 78,
+     "x": 42,
+     "y": 26,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    },
+    {
+     "slug": "island-leaf",
+     "name": "شجرة الأنوار",
+     "type": "leaf",
+     "at": 96,
+     "x": -34,
+     "y": 36,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    },
+    {
+     "slug": "island-chest",
+     "name": "الصندوق السري",
+     "type": "chest",
+     "at": 114,
+     "x": 26,
+     "y": -44,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    },
+    {
+     "slug": "island-door",
+     "name": "باب بين الشجر",
+     "type": "light",
+     "at": 130,
+     "x": -12,
+     "y": 10,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "galaxy",
+   "kind": "world",
+   "title": "مجرة رحمة",
+   "welcome": "ارفعي عينك. كل هذا الضو عشانك.",
+   "description": "نجوم مكتوبة باسمك.",
+   "whispers": [
+    "اكتب همستك هنا"
+   ],
+   "locations": [
+    {
+     "slug": "star-beauty",
+     "name": "نجمة الجمال",
+     "type": "star",
+     "at": 18,
+     "x": -34,
+     "y": 12,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    },
+    {
+     "slug": "star-kind",
+     "name": "نجمة الحنان",
+     "type": "star",
+     "at": 32,
+     "x": 40,
+     "y": -10,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    },
+    {
+     "slug": "star-one",
+     "name": "نجمة وحيدة",
+     "type": "star",
+     "at": 46,
+     "x": -40,
+     "y": -26,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    },
+    {
+     "slug": "star-play",
+     "name": "نجمة تضحك",
+     "type": "star",
+     "at": 62,
+     "x": 34,
+     "y": 34,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    },
+    {
+     "slug": "star-poem",
+     "name": "نجمة الشعر",
+     "type": "star",
+     "at": 84,
+     "x": -30,
+     "y": -42,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    },
+    {
+     "slug": "star-letter",
+     "name": "نجمة الرسالة",
+     "type": "star",
+     "at": 104,
+     "x": 30,
+     "y": -22,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    },
+    {
+     "slug": "star-shy",
+     "name": "نجمة تستحي",
+     "type": "star",
+     "at": 124,
+     "x": -26,
+     "y": 28,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "palace",
+   "kind": "world",
+   "title": "القصر المخفي",
+   "welcome": "وصلتي لآخر سر.",
+   "description": "قصر من زجاج وضو، وبابه يعرفك.",
+   "whispers": [
+    "اكتب همستك هنا"
+   ],
+   "locations": [
+    {
+     "slug": "palace-rose",
+     "name": "وردة على العتبة",
+     "type": "flower",
+     "at": 34,
+     "x": -36,
+     "y": -36,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    },
+    {
+     "slug": "palace-light",
+     "name": "شمعة ما تنطفي",
+     "type": "light",
+     "at": 66,
+     "x": 36,
+     "y": 0,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    }
+   ],
+   "rule": {
+    "count": 10
+   }
+  },
+  {
+   "slug": "moonbridge",
+   "kind": "room",
+   "title": "جسر القمر",
+   "welcome": "امشي على الضو. يشيلك.",
+   "description": "جسر فوق الغيم، آخره القمر.",
+   "whispers": [
+    "اكتب همستك هنا"
+   ],
+   "locations": [
+    {
+     "slug": "bridge-one",
+     "name": "أول خطوة",
+     "type": "light",
+     "at": 30,
+     "x": -34,
+     "y": -14,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    },
+    {
+     "slug": "bridge-two",
+     "name": "نص الجسر",
+     "type": "letter",
+     "at": 66,
+     "x": 34,
+     "y": 10,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    },
+    {
+     "slug": "bridge-moon",
+     "name": "وجه القمر",
+     "type": "pearl",
+     "at": 104,
+     "x": 8,
+     "y": 30,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    }
+   ],
+   "rule": {
+    "location": "shore-light"
+   }
+  },
+  {
+   "slug": "whispers",
+   "kind": "room",
+   "title": "حديقة الهمسات",
+   "welcome": "اسمعي. المطر يقول اسمك.",
+   "description": "مدينة بعيدة، ومطر، وهمس.",
+   "whispers": [
+    "اكتب همستك هنا"
+   ],
+   "locations": [
+    {
+     "slug": "whisper-one",
+     "name": "همسة المطر",
+     "type": "light",
+     "at": 30,
+     "x": 34,
+     "y": -20,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    },
+    {
+     "slug": "whisper-two",
+     "name": "همسة الدفا",
+     "type": "heart",
+     "at": 64,
+     "x": -36,
+     "y": 6,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    },
+    {
+     "slug": "whisper-three",
+     "name": "همسة أخيرة",
+     "type": "butterfly",
+     "at": 100,
+     "x": 24,
+     "y": -34,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    }
+   ],
+   "rule": {
+    "location": "island-door"
+   }
+  },
+  {
+   "slug": "happypearl",
+   "kind": "room",
+   "title": "لؤلؤة السعادة",
+   "welcome": "هنا بس تنبسطين.",
+   "description": "داخل لؤلؤة، والدنيا لونها لونك.",
+   "whispers": [
+    "اكتب همستك هنا"
+   ],
+   "locations": [
+    {
+     "slug": "happy-one",
+     "name": "فقاعة ضحك",
+     "type": "pearl",
+     "at": 28,
+     "x": -32,
+     "y": 14,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    },
+    {
+     "slug": "happy-two",
+     "name": "فقاعة صبح",
+     "type": "pearl",
+     "at": 60,
+     "x": 34,
+     "y": -24,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    },
+    {
+     "slug": "happy-three",
+     "name": "فقاعة سر",
+     "type": "pearl",
+     "at": 98,
+     "x": -20,
+     "y": -36,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    }
+   ],
+   "rule": {
+    "location": "ocean-pearl"
+   }
+  },
+  {
+   "slug": "thousand",
+   "kind": "room",
+   "title": "غرفة الألف رسالة",
+   "welcome": "كل فانوس كان رسالة، وطارت لك.",
+   "description": "فوانيس فوق الكثبان، وكل واحد أمنية.",
+   "whispers": [
+    "اكتب همستك هنا"
+   ],
+   "locations": [
+    {
+     "slug": "thousand-one",
+     "name": "ظرف من نور",
+     "type": "letter",
+     "at": 26,
+     "x": -36,
+     "y": -20,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    },
+    {
+     "slug": "thousand-two",
+     "name": "ظرف مستعجل",
+     "type": "letter",
+     "at": 62,
+     "x": 36,
+     "y": -8,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    },
+    {
+     "slug": "thousand-three",
+     "name": "ظرف ثقيل",
+     "type": "letter",
+     "at": 100,
+     "x": -28,
+     "y": 16,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    }
+   ],
+   "rule": {
+    "count": 8
+   }
+  },
+  {
+   "slug": "unspoken",
+   "kind": "room",
+   "title": "غرفة الكلام اللي ما انقال",
+   "welcome": "لا تفكرين. اتبعي الضو.",
+   "description": "حرير من نور، وكلام كان ساكت.",
+   "whispers": [
+    "اكتب همستك هنا"
+   ],
+   "locations": [
+    {
+     "slug": "unspoken-one",
+     "name": "كلمة أولى",
+     "type": "light",
+     "at": 34,
+     "x": 30,
+     "y": -28,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    },
+    {
+     "slug": "unspoken-two",
+     "name": "كلمة ثانية",
+     "type": "heart",
+     "at": 72,
+     "x": -32,
+     "y": -20,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    },
+    {
+     "slug": "unspoken-three",
+     "name": "كلمة أخيرة",
+     "type": "light",
+     "at": 110,
+     "x": 20,
+     "y": 26,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    }
+   ],
+   "rule": {
+    "count": 14
+   }
+  },
+  {
+   "slug": "lastenvelope",
+   "kind": "room",
+   "title": "الظرف الأخير",
+   "welcome": "قلب كامل، وكله لك.",
+   "description": "مكان يدق.",
+   "whispers": [
+    "اكتب همستك هنا"
+   ],
+   "locations": [
+    {
+     "slug": "envelope-heart",
+     "name": "الظرف",
+     "type": "letter",
+     "at": 50,
+     "x": 0,
+     "y": -34,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    }
+   ],
+   "rule": {
+    "count": 20
+   }
+  },
+  {
+   "slug": "secret",
+   "kind": "room",
+   "title": "سر رحمة",
+   "welcome": "ما وصل هنا أحد قبلك.",
+   "description": "شفق أخضر، واسمك في السما.",
+   "whispers": [
+    "اكتب همستك هنا"
+   ],
+   "locations": [
+    {
+     "slug": "secret-star",
+     "name": "سر الأسرار",
+     "type": "star",
+     "at": 56,
+     "x": 0,
+     "y": -30,
+     "messages": [
+      {
+       "c": "كلمات حب",
+       "t": "اكتب رسالتك هنا."
+      }
+     ]
+    }
+   ],
+   "rule": {
+    "count": 26
+   }
+  }
+ ],
+ "letter": {
+  "title": "عنوان رسالتك",
+  "body": "اكتب رسالتك من لوحة التحكم.",
+  "signature": "",
+  "hidden": ""
+ },
+ "wishes": [
+  "اكتب أمنيتك هنا"
+ ]
+}

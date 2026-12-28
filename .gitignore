@@ -9,3 +9,15 @@ node_modules/
 .DS_Store
 Thumbs.db
 /dist/
+
+# The words of the private world stay out of the repository.
+/worlds/drift/private/
+
+# The personal words for Rahma stay out of the repository. content.enc is the locked copy.
+/rahma/database/content.json
+/rahma/.env
+/rahma/storage/**
+!/rahma/storage/.htaccess
+!/rahma/storage/**/
+!/rahma/storage/**/.gitkeep
+/worlds/
