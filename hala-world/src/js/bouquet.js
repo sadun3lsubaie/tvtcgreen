@@ -81,7 +81,7 @@ export function bouquet(box, { gift, still, ding, cheer }) {
   function lift() { held.stage = 'up'; }
   function show() {
     const p = held, n = gone.length; [p.x, p.y, p.size] = pose(); p.turn = -0.13; p.free = true; p.stage = 'shown'; dim = 1; p.r.out = true; pluck(p.r); heal(); gone.push(p.r.i); save('bouquet', gone); number.textContent = `الوردة ${n + 1} من ${TOTAL}`; reason.textContent = all[n];
-    next.textContent = gone.length >= TOTAL ? 'شوفي الباقة' : 'اسحبي وردة ثانية'; card.hidden = false; label(); if (gone.length >= TOTAL) cheer(); draw(); next.focus({ preventScroll: true });
+    next.textContent = gone.length >= TOTAL ? 'شوفي الباقة' : 'اسحبي وردتك'; card.hidden = false; label(); if (gone.length >= TOTAL) cheer(); draw(); next.focus({ preventScroll: true });
   }
   function putAway() { card.hidden = true; held = null; if (still) dim = 0; label(); if (gone.length >= TOTAL) { hint.textContent = gift.petalsEnd; hint.classList.add('end'); } intro.classList.remove('quiet'); go(); draw(); }
   function finish() { if (held.stage === 'shown') putAway(); else show(); }
