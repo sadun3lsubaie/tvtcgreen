@@ -101,7 +101,6 @@ canvas { width: 100%; display: block; }
 .swatches button, .shelf button { display: flex; align-items: center; gap: 7px; min-height: 52px; padding: 5px 10px; border-radius: 16px; border: 2px solid #0000; background: #fff; font-size: 1rem; font-weight: 600; }
 .swatches img { width: 34px; height: 34px; filter: drop-shadow(0 0 1px #0006); }
 .swatches [aria-pressed=true], .shelf [aria-pressed=true] { border-color: var(--berry); background: var(--blush); }
-.big-rose { max-width: 360px; margin-inline: auto; cursor: pointer; }
 .shelf { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; } .shelf i { width: 26px; height: 26px; border-radius: 50% 50% 50% 4px; background: var(--tone); border: 1px solid #0002; } .shelf button:disabled { opacity: .45; }
 .result { text-align: center; display: grid; gap: 8px; } .result h3 { font-size: 1.7rem; color: var(--berry); }
 .room-perfume .say { min-height: 0; }
@@ -152,3 +151,13 @@ noscript { position: fixed; inset: 0; background: #fff7f8; display: grid; place-
 .shot figcaption { margin: 0; background: none; box-shadow: none; border: 0; padding: 12px 6px 0; } .shot img { border-radius: 26px; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { :root { --glass: rgba(38, 14, 26, .66); } }
 .book { background: #ffffffb3; border-radius: 22px; padding: 6px 20px; } .book summary { min-height: 44px; display: flex; align-items: center; justify-content: center; font-weight: 600; color: var(--berry); cursor: pointer; } .reasons { padding: 4px 26px 14px 0; display: grid; gap: 8px; } .reasons li::marker { color: var(--berry); font-weight: 600; }
+/* The bouquet */
+.room-petals { background: #22060f url(../real/velvet.jpg) center / cover fixed; } .room-petals header { background: rgba(34, 6, 15, .5); } .room-petals header h2 { color: #fff; } .room-petals .room-body { padding-top: 0; }
+.bouquet { position: relative; height: calc(100dvh - 66px - env(safe-area-inset-top)); min-height: 500px; margin-inline: calc(var(--side) * -1); overflow: hidden; } .bouquet canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .7s; } .bouquet.ready canvas { opacity: 1; }
+.for-you { position: absolute; inset: 12px 20px auto; text-align: center; pointer-events: none; transition: opacity .3s; } .for-you.quiet { opacity: 0; } .for-you h3 { color: #fff; font-size: 1.55rem; line-height: 1.5; text-shadow: 0 2px 14px #000a; } .for-you .say, .for-you .say.end { min-height: 0; margin: 0; color: #ffe3ea; font-family: Plex; font-size: 1rem; line-height: 1.7; text-shadow: 0 1px 8px #000c; }
+.under { position: absolute; inset: auto 20px 12px; text-align: center; } .under .count { color: #ffe3ea; font-size: .95rem; text-shadow: 0 1px 6px #000; margin: 0 0 4px; } .under .btn { width: auto; min-width: 210px; margin-inline: auto; min-height: 48px; background: rgba(190, 28, 76, .86); border: 1px solid #ffffff5c; }
+.gift-card { position: absolute; inset: auto 22px 24px; z-index: 2; padding: 30px 22px 20px; text-align: center; color: var(--ink); background: linear-gradient(#fffdfb, #fdeff1); border-radius: 10px; box-shadow: 0 24px 60px #000a, inset 0 0 0 7px #fffdfb, inset 0 0 0 8px #d9a45c; animation: rise .5s cubic-bezier(.2, .8, .3, 1); }
+.gift-card::before { content: ''; position: absolute; top: -9px; left: 50%; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe9b8, #c98b3a 70%); box-shadow: 0 2px 5px #0006; }
+.which { margin: 0; font-weight: 600; font-size: .95rem; color: #8a5a1d; } .reason { margin: 6px 0 18px; min-height: 3.4em; display: grid; place-items: center; font: 700 1.5rem/1.7 Messiri, Plex, sans-serif; color: var(--berry); text-wrap: balance; }
+@media (min-width: 560px) { .bouquet { margin-inline: 0; } }
+.bouquet:has(.gift-card:not([hidden])) .under { visibility: hidden; }

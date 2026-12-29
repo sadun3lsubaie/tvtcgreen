@@ -10,3 +10,5 @@
 - صور الرياض `src/riyadh`: 01 هي "Riyadh Skyscrapers Shrouded in Mist (2025)" لوكالة الأنباء السعودية (واس)، من Wikimedia Commons، برخصة [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). الباقي من Pexels: 02 39470846، 03 31849529، 04 1885720، 05 9140283 (ورد ورا زجاج)، 06 9108224، 07 2830507، 08 38474415 (مطر، مو من الرياض)، 09 35761، 10 15839821، 11 39470841.
 - القصاصات `src/real`: rose1 وpetal من 26744528، rose3 من 12096392، wing من الفيديو 1433307، bed من 32479124، soft من الفيديو 27706783.
 - الخطوط: El Messiri وIBM Plex Sans Arabic، برخصة OFL، ونص الرخصة في `src/fonts`.
+- باقة الـ100 وردة `src/real`: الباقة والوردات من Pexels 38160259، والساق من Pexels 929778، والمخمل من Pexels 36305726. لون الورد والشريطة متغيّر إلى وردي.
+- حركة الوردات: [Matter.js 0.20.0](https://github.com/liabru/matter-js) برخصة MIT. النص في `src/lib/matter-LICENSE.txt`.
