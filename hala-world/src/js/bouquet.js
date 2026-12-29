@@ -18,11 +18,11 @@ function head(im, [g, b, light]) {
 const places = Array.from({ length: 100 }, (_, i) => { const r = Math.sqrt((i + 0.6) / 100), a = i * 2.39996 + 0.5, x = Math.cos(a) * r, y = Math.sin(a) * r; return { i, x: 543 + x * 372 * (y > 0.35 ? 1 - (y - 0.35) * 0.62 : 1), y: 306 + y * 232 - (1 - r * r) * 34, s: 128 + y * 20 + noise(i, 1) * 14, turn: x * 0.34 + (noise(i, 2) - 0.5) * 0.4, kind: i % 5, tone: [0, 0, 1, 0, 2, 1][Math.floor(noise(i, 3) * 6)] }; }).sort((p, q) => p.y - q.y);
 
 export function bouquet(box, { gift, still, ding, cheer }) {
-  const all = gift.petals, TOTAL = all.length, c = el('canvas', { role: 'img' }), count = el('p', { class: 'count' }), hint = el('p', { class: 'say' }, `هذي 100 وردة لك يا ${gift.name}، وكل وردة وراها سبب.`);
+  const all = gift.petals, TOTAL = all.length, c = el('canvas', { role: 'img' }), count = el('p', { class: 'count' }), hint = el('p', { class: 'say' }, 'وكل وردة وراها سبب يخليك غالية.');
   const pullOne = el('button', { type: 'button', class: 'btn', id: 'pull', on: { click: () => { if (held) finish(); else if (gone.length >= TOTAL) again(); else auto(); } } });
   const number = el('p', { class: 'which' }), reason = el('p', { class: 'reason' }), next = el('button', { type: 'button', class: 'btn', id: 'next-rose', on: { click: putAway } }), card = el('div', { class: 'gift-card', hidden: true, 'aria-live': 'polite' }, number, reason, next);
   const kept = el('ol', { class: 'reasons' }), book = el('details', { class: 'book' }, el('summary', {}, 'الأسباب اللي فتحتيها'), kept);
-  const intro = el('div', { class: 'for-you' }, el('h3', {}, 'اسحبي وردتك يا وردتي'), hint), stage = el('div', { class: 'bouquet' }, c, intro, el('div', { class: 'under' }, count, pullOne), card); box.append(stage, book);
+  const intro = el('div', { class: 'for-you' }, el('h3', {}, `هذي 100 وردة لك يا ${gift.name}`), hint), stage = el('div', { class: 'bouquet' }, c, intro, el('div', { class: 'under' }, count, pullOne), card); box.append(stage, book);
   let gone = load('bouquet', []).filter((n, i, a) => Number.isInteger(n) && n >= 0 && n < TOTAL && a.indexOf(n) === i), alive = true, art = null, x, w, h, z, left, top, held = null, falls = [], moving = false, last = 0, dim = 0, M = null, engine = null, thorn = null;
   const roses = places.map((p) => ({ ...p, body: null, out: gone.includes(p.i) }));
 
@@ -87,7 +87,7 @@ export function bouquet(box, { gift, still, ding, cheer }) {
   function finish() { if (held.stage === 'shown') putAway(); else show(); }
   function auto() { const free = roses.filter((r) => !r.out), r = free[Math.floor(free.length * (0.25 + Math.random() * 0.75))] ?? free[0]; const [X, Y] = home(r); grab(r, X, Y, true); if (still) show(); }
   function again() { gone = []; save('bouquet', gone); for (const r of roses) r.out = false; plant(); for (const r of roses) M.Body.setVelocity(r.body, { x: Math.random() * 4 - 2, y: -2 - Math.random() * 4 }); hint.classList.remove('end'); hint.textContent = 'رجعت الباقة كاملة، ومستعدة لك.'; label(); go(); draw(); }
-  function label() { count.textContent = gone.length >= TOTAL ? 'صارت الـ100 كلها معك' : gone.length ? `باقي في الباقة ${TOTAL - gone.length}` : 'المسي وردة واسحبيها لفوق'; pullOne.textContent = gone.length >= TOTAL ? 'رتبي الباقة من جديد' : 'اسحبي لي وردة'; book.hidden = !gone.length; if (kept.children.length > gone.length) kept.replaceChildren(); while (kept.children.length < gone.length) kept.append(el('li', {}, all[kept.children.length])); c.setAttribute('aria-label', `باقة فيها ${TOTAL - gone.length} وردة`); }
+  function label() { count.textContent = gone.length >= TOTAL ? 'صارت الـ100 كلها معك' : gone.length ? `باقي في الباقة ${TOTAL - gone.length}` : 'المسي وردة واسحبيها لفوق'; pullOne.textContent = gone.length >= TOTAL ? 'رتبي الباقة من جديد' : 'اسحبي وردتك يا وردتي'; book.hidden = !gone.length; if (kept.children.length > gone.length) kept.replaceChildren(); while (kept.children.length < gone.length) kept.append(el('li', {}, all[kept.children.length])); c.setAttribute('aria-label', `باقة فيها ${TOTAL - gone.length} وردة`); }
 
   // A finger on a rose pulls the rose. A finger next to the roses still scrolls the page.
   const at = (e) => { const b = c.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
