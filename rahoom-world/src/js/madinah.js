@@ -1,0 +1,38 @@
+// Her city in the rain: she wipes the wet glass, and the real Madinah appears. Then photographs, and a card that she can keep.
+import { el, load, save, board, drop as bead, wrap, keeper } from './kit.js';
+const COLORS = ['#ffc45e', '#8fb8ff', '#6fd6b4', '#c79bff', '#ff9a62'];
+
+function glass(box, words, { still, ding, cheer }) {
+  const all = words.glass.length, out = el('p', { class: 'say', 'aria-live': 'polite' }, words.start), c = el('canvas', { class: 'pane', role: 'img', 'aria-label': 'زجاج عليه مطر' }), count = el('p', { class: 'count' }), go = el('button', { type: 'button', class: 'btn', id: 'wipe' }); box.append(out, c, count, go);
+  let b = board(c, 420), at = Math.min(all - 1, load('glass', 0)), clear = false, alive = true, old = 0, gone = 0, im = null, last = null; const fog = document.createElement('canvas'), cells = new Set();
+  const drops = Array.from({ length: 110 }, () => ({ x: Math.random(), y: Math.random(), r: 1.5 + Math.random() ** 3 * 9 })), run = Array.from({ length: 7 }, () => ({ x: Math.random(), y: Math.random(), v: 0.05 + Math.random() * 0.12, r: 5 + Math.random() * 4 }));
+  const cover = (x, w, h, mirror) => { const z = Math.max(w / im.width, h / im.height); if (mirror) { x.translate(w, h); x.scale(-1, -1); } x.drawImage(im, (w - im.width * z) / 2, (h - im.height * z) / 2, im.width * z, im.height * z); };
+  function mist() { const { w, h } = b, k = c.width / w; fog.width = c.width; fog.height = c.height; const y = fog.getContext('2d'), s = document.createElement('canvas'); s.width = 26; s.height = 32; const q = s.getContext('2d'); q.imageSmoothingQuality = 'high'; cover(q, 26, 32); y.imageSmoothingQuality = 'high'; y.drawImage(s, 0, 0, fog.width, fog.height); y.fillStyle = 'rgba(222,232,240,.5)'; y.fillRect(0, 0, fog.width, fog.height); y.setTransform(k, 0, 0, k, 0, 0); for (const d of drops) drop(y, d.x * w, d.y * h, d.r); }
+  // A drop of water shows the picture upside down, like a real one.
+  function drop(x, X, Y, r) { x.save(); x.beginPath(); x.ellipse(X, Y, r, r * 1.15, 0, 0, 7); x.clip(); const s = r * 2.6; x.translate(X - s / 2, Y - s / 2); cover(x, s, s, true); x.restore(); const g = x.createRadialGradient(X, Y, r * 0.4, X, Y, r * 1.15); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(20,30,50,.42)'); x.fillStyle = g; x.beginPath(); x.ellipse(X, Y, r, r * 1.15, 0, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.85)'; x.beginPath(); x.arc(X - r * 0.35, Y - r * 0.45, r * 0.18, 0, 7); x.fill(); }
+  function draw(ms) { if (!alive || !im) return; const dt = Math.min(0.05, (ms - (old || ms)) / 1000); old = ms; const { x, w, h } = b; x.save(); cover(x, w, h); x.restore(); gone = clear ? Math.min(1, gone + (still ? 1 : dt * 1.1)) : 0; if (gone < 1) { x.globalAlpha = 1 - gone; x.drawImage(fog, 0, 0, w, h); x.globalAlpha = 1; } if (!still) { for (const d of run) { d.y += d.v * dt * (0.6 + Math.sin(ms / 400 + d.x * 30) * 0.5); if (d.y > 1.05) { d.y = -0.05; d.x = Math.random(); } drop(x, d.x * w, d.y * h, d.r); } requestAnimationFrame(draw); } }
+  function wipe(px, py) { if (clear || !im) return; const y = fog.getContext('2d'); y.globalCompositeOperation = 'destination-out'; y.lineCap = 'round'; y.lineWidth = 62; y.beginPath(); y.moveTo(last?.[0] ?? px, last?.[1] ?? py); y.lineTo(px + 0.1, py); y.stroke(); y.globalCompositeOperation = 'source-over'; last = [px, py]; const { w, h } = b; for (let i = 0; i < 12; i++) for (let j = 0; j < 14; j++) if (Math.hypot((i + 0.5) / 12 * w - px, (j + 0.5) / 14 * h - py) < 36) cells.add(i * 14 + j); if (cells.size > 78) done(); if (still) draw(0); }
+  function done() { clear = true; out.textContent = words.glass[at][1]; out.classList.remove('pop'); void out.offsetWidth; out.classList.add('pop'); ding(at * 2); if (at === all - 1) { cheer(); go.textContent = 'من جديد'; box.insertBefore(el('p', { class: 'end' }, words.end), go); } else { save('glass', at + 1); go.textContent = 'الزجاج اللي بعده'; } if (still) draw(0); }
+  async function show() { clear = false; gone = 0; cells.clear(); last = null; go.textContent = 'امسحيه كله'; count.textContent = `${at + 1} من ${all}`; box.querySelector('.end')?.remove(); const n = new Image(); n.src = src(words.glass[at][0]); try { await n.decode(); } catch { out.textContent = 'الصورة ما وصلت. جربي بعد شوي.'; return; } if (!alive) return; const first = !im; im = n; mist(); if (first || still) draw(performance.now()); }
+  go.addEventListener('click', () => { if (!im) { show(); return; } if (!clear) { done(); return; } at = (at + 1) % all; save('glass', at); out.textContent = words.start; show(); });
+  const spot = (e) => { const r = c.getBoundingClientRect(); wipe(e.clientX - r.left, e.clientY - r.top); }; c.addEventListener('pointerdown', (e) => { last = null; c.setPointerCapture?.(e.pointerId); spot(e); }); c.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'touch') spot(e); });
+  const fit = () => { b = board(c, 420); if (im) { mist(); if (still) draw(0); } }; addEventListener('resize', fit); show(); return () => { alive = false; removeEventListener('resize', fit); };
+}
+
+const src = (i) => `glass/${String(i + 1).padStart(2, '0')}.jpg`;
+function postcard(box, words, name) {
+  let photo = 0, line = 0, turn = 0; const out = el('img', { class: 'postcard', id: 'postcard', alt: 'بطاقتك' }), note = el('p', { class: 'small', 'aria-live': 'polite' }), k = keeper(out, note);
+  const next = (what) => { if (what === 'photo') photo = (photo + 1) % words.photos.length; else line = (line + 1) % words.lines.length; make(); };
+  async function make() {
+    const mine = ++turn, im = new Image(); im.src = src(photo); try { await im.decode(); await document.fonts.load('700 40px Messiri', name); } catch { note.textContent = 'الصورة ما وصلت. جربي غيرها.'; return; } if (mine !== turn) return;
+    const W = 1080, H = 1350, c = document.createElement('canvas'), x = c.getContext('2d'), z = Math.max(W / im.width, H / im.height); c.width = W; c.height = H; x.drawImage(im, (W - im.width * z) / 2, (H - im.height * z) / 2, im.width * z, im.height * z); const g = x.createLinearGradient(0, H * 0.5, 0, H); g.addColorStop(0, 'rgba(9,16,32,0)'); g.addColorStop(0.55, 'rgba(9,16,32,.72)'); g.addColorStop(1, 'rgba(9,16,32,.92)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.textAlign = 'center'; x.direction = 'rtl'; x.font = '700 62px Messiri, sans-serif'; const rows = wrap(x, words.lines[line], 860); x.fillStyle = '#fff'; rows.forEach((r, i) => x.fillText(r, W / 2, 1200 - (rows.length - 1 - i) * 92)); COLORS.forEach((q, i) => bead(x, W / 2 + (i - 2) * 54, 1262, i === 2 ? 20 : 14, q)); x.strokeStyle = 'rgba(255,216,143,.7)'; x.lineWidth = 3; x.strokeRect(36, 36, W - 72, H - 72); k.set(c);
+  }
+  box.append(el('h3', {}, 'بطاقة منك'), out, el('div', { class: 'row' }, el('button', { type: 'button', class: 'plain', id: 'card-photo', on: { click: () => next('photo') } }, 'صورة ثانية'), el('button', { type: 'button', class: 'plain', id: 'card-line', on: { click: () => next('line') } }, 'كلام ثاني')), el('button', { type: 'button', class: 'btn', id: 'card-keep', on: { click: () => k.keep() } }, 'احفظي البطاقة'), note); make();
+}
+
+export function madinah(box, kit) {
+  const w = kit.gift.madinah, stop = glass(box, w, kit);
+  box.append(...w.photos.map(([title, text], i) => el('figure', { class: 'shot' }, el('img', { src: src(i), alt: title, loading: i ? 'lazy' : 'eager', decoding: 'async' }), el('figcaption', { css: { '--tone': COLORS[i % 5] } }, el('h3', {}, title), el('p', {}, text)))));
+  const card = el('section', { class: 'card-maker' }); box.append(card); postcard(card, w, kit.gift.name); box.append(el('p', { class: 'small' }, w.credits)); return stop;
+}
