@@ -34,14 +34,14 @@ function plant(box, { gift, still, ding }) {
 function petals(box, { gift, still, ding, cheer }) {
   const all = gift.petals, TOTAL = all.length, COLOR = '#f4577e', c = el('canvas', { class: 'big-rose', role: 'img' }), out = say('المسي الوردة، وكل مرة تطيح بتلة.'), count = el('p', { class: 'count' });
   let gone = Math.min(TOTAL, load('petals', 0)), alive = true, falls = [], moving = false;
-  const go = el('button', { type: 'button', class: 'btn', id: 'pull', on: { click: pull } }), b0 = () => board(c, Math.min(350, c.clientWidth)); box.append(out, c, count, go); let b = b0();
+  const go = el('button', { type: 'button', class: 'btn', id: 'pull', on: { click: pull } }), kept = el('ol', { class: 'reasons' }), book = el('details', { class: 'book' }, el('summary', {}, 'الأسباب اللي فتحتيها'), kept), b0 = () => board(c, Math.min(350, c.clientWidth)); box.append(out, c, count, go, book); let b = b0();
   // A real rose. It gets smaller, and real petals fall from its edge.
   function draw() {
     const { x, w, h } = b, r = Math.min(w, h) * 0.44, left = 1 - gone / TOTAL, t = performance.now(); x.clearRect(0, 0, w, h); if (left > 0) rose(x, w / 2, h / 2 - 6, r * (0.24 + 0.76 * Math.sqrt(left)), COLOR);
-    falls = falls.filter((f) => t - f.t < 1900); const im = petal(COLOR); for (const f of falls) { const k = (t - f.t) / 1900, s = r * 0.42; x.save(); x.globalAlpha = Math.min(1, (1 - k) * 2); x.translate(w / 2 + Math.cos(f.a) * r * 0.75 + Math.sin(k * 7) * 26, h / 2 + Math.sin(f.a) * r * 0.6 + k * k * h * 0.6); x.rotate(f.a - 1.57 + k * 2.6); x.scale(1, 0.76 + 0.24 * Math.cos(k * 8)); x.drawImage(im, -s, -s * im.height / im.width, s * 2, s * 2 * im.height / im.width); x.restore(); }
+    falls = falls.filter((f) => t - f.t < 1900); const im = petal('#f9a9bc'); for (const f of falls) { const k = (t - f.t) / 1900, s = r * 0.23; x.save(); x.globalAlpha = Math.min(1, (1 - k) * 2); x.translate(w / 2 + Math.cos(f.a) * r * 0.75 + Math.sin(k * 7) * 26, h / 2 + Math.sin(f.a) * r * 0.6 + k * k * h * 0.6); x.rotate(f.a - 1.57 + k * 2.6); x.scale(1, 0.76 + 0.24 * Math.cos(k * 8)); x.drawImage(im, -s, -s * im.height / im.width, s * 2, s * 2 * im.height / im.width); x.restore(); }
     moving = falls.length > 0; if (moving && alive) requestAnimationFrame(draw);
   }
-  const label = () => { count.textContent = gone ? `${gone} من ${TOTAL}` : `${TOTAL} بتلة`; go.textContent = gone >= TOTAL ? 'خليها تتفتح من جديد' : 'اسحبي بتلة'; c.setAttribute('aria-label', `وردة باقي فيها ${TOTAL - gone} بتلة`); };
+  const label = () => { count.textContent = gone ? `السبب ${gone} من ${TOTAL}` : `${TOTAL} سبب`; book.hidden = !gone; if (kept.children.length > gone) kept.replaceChildren(); while (kept.children.length < gone) kept.append(el('li', {}, all[kept.children.length])); go.textContent = gone >= TOTAL ? 'خليها تتفتح من جديد' : 'اسحبي بتلة'; c.setAttribute('aria-label', `وردة باقي فيها ${TOTAL - gone} بتلة`); };
   function pull() {
     if (gone >= TOTAL) { gone = 0; out.textContent = 'رجعت كاملة، ومستعدة لك.'; } else { if (!still) falls.push({ a: gone * 2.4, t: performance.now() }); out.textContent = all[gone]; out.classList.remove('pop'); void out.offsetWidth; out.classList.add('pop'); gone++; if (gone >= TOTAL) { cheer(); box.insertBefore(el('p', { class: 'end' }, gift.petalsEnd), go); } else ding(gone); }
     if (gone < TOTAL) box.querySelector('.end')?.remove(); save('petals', gone); label(); if (!moving) draw();

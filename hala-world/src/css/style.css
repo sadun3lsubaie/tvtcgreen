@@ -151,3 +151,4 @@ noscript { position: fixed; inset: 0; background: #fff7f8; display: grid; place-
 /* The words stand under a photograph, not on it. */
 .shot figcaption { margin: 0; background: none; box-shadow: none; border: 0; padding: 12px 6px 0; } .shot img { border-radius: 26px; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { :root { --glass: rgba(38, 14, 26, .66); } }
+.book { background: #ffffffb3; border-radius: 22px; padding: 6px 20px; } .book summary { min-height: 44px; display: flex; align-items: center; justify-content: center; font-weight: 600; color: var(--berry); cursor: pointer; } .reasons { padding: 4px 26px 14px 0; display: grid; gap: 8px; } .reasons li::marker { color: var(--berry); font-weight: 600; }

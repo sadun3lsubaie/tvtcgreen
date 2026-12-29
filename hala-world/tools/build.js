@@ -14,7 +14,7 @@ if (job) {
   if (!PASS || PASS.length < 8 || !OUT) fail('Set PASS (8 characters or more) and OUT');
   if (fs.existsSync(OUT) && fs.readdirSync(OUT).length) fail(`${OUT} is not empty`);
   const gift = JSON.parse(fs.readFileSync(open, 'utf8')), photos = fs.readdirSync(`${root}/src/photos`).filter((f) => f.endsWith('.jpg'));
-  if (gift.riyadh.photos.length !== fs.readdirSync(`${root}/src/riyadh`).length || gift.photos.length !== photos.length || gift.games.win.length !== 8 || gift.year.months.length !== 12) fail('The content is not complete');
+  if (gift.riyadh.photos.length !== fs.readdirSync(`${root}/src/riyadh`).length || gift.photos.length !== photos.length || gift.petals.length !== 100 || gift.games.win.length !== 8 || gift.year.months.length !== 12) fail('The content is not complete');
   fs.cpSync(`${root}/src`, OUT, { recursive: true }); fs.writeFileSync(`${OUT}/gift.bin`, seal(JSON.stringify(gift), PASS));
   fs.writeFileSync(`${OUT}/robots.txt`, 'User-agent: *\nDisallow: /\n');
   const policy = fs.readFileSync(`${OUT}/index.html`, 'utf8').match(/Content-Security-Policy" content="([^"]+)"/)[1];
