@@ -1,0 +1,10 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Tajawal', sans-serif;
+  --color-night: #0f172a;
+  --color-card: #192134;
+  --color-felt: #15803d;
+  --color-gold: #d97706;
+  --color-soft: #94a3b8;
+}
