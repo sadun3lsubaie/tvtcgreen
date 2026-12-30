@@ -1,3 +1,7 @@
+/* Hallmark · checked: 2026-12-30 · genre: playful (inferred)
+ * built: the project · redesign: polish · v2.0.0
+ * waive 80 · the drawn pictures are the art of the game · the owner asked for drawings of games and gifts
+ * waive 29 · one blue light marks the open tab in the bar · the owner asked for this look of the bar */
 @import 'tailwindcss';
 
 @font-face {
@@ -31,17 +35,57 @@
   --color-bad: #ffa3a3;
   --color-bar: #362442;
   --color-pink: #b8408f;
+  --color-edge: #b98aa6;
+  --color-plum-top: #432347;
+  --color-plum: #7c3553;
+  --color-plum-end: #67314b;
+  --color-tab: #d3a3d6;
+  --color-glow: #3d55c4;
+  --color-glow-end: #2f3f9a;
+  --color-alert: #ff4d6d;
+  --color-plum-deep: #752d4b;
+  --color-level: #ffb3e2;
+  --color-level-bar: #ff9ad8;
+  --color-violet: #4a2684;
+  --color-violet-deep: #2c1658;
+  --color-gilt: #ffe9a0;
+  --color-gilt-end: #f4c352;
+  --color-gilt-ink: #6b3d00;
+  --color-plum-ink: #46213f;
+  --color-day: #f0c4e6;
+  --color-day-ink: #8a1f77;
+  --color-room: #1b0d24;
+  --color-mic: #1c1420;
+  --color-mic-off: #c9bcc9;
+  --color-mic-on: #45f04b;
+  --color-host: #d358ab;
+  --color-gift-top: #ffe2a0;
+  --color-gift-end: #fbcf7c;
+  --color-gift-ink: #7a4a00;
+  --color-ice: #d9e8ff;
+  --color-ice-end: #bfd6fb;
+  --color-ice-ink: #1f4f9e;
+  --color-ice-deep: #3b72d6;
+  --color-ice-soft: #3b5a8c;
+  --color-heat: #ffecc0;
+  --color-heat-ink: #8a5a00;
+  --color-violet-top: #6a43c4;
+  --color-violet-end: #2f1758;
+  --color-card-face: #fff8ea;
+  --color-suit-red: #a3172f;
+  --color-suit-black: #180b22;
 }
 @utility paper {
   --color-night: #ffffff;
   --color-card: #fdf8fd;
   --color-raised: #ecdbe9;
   --color-line: #dcc4d8;
+  --color-edge: #94708f;
   --color-ink: #46213f;
-  --color-soft: #7b5b78;
-  --color-brass: #b0388a;
+  --color-soft: #6d4d6a;
+  --color-brass: #a32a7d;
   --color-mint: #0c7a55;
-  --color-gold: #9a5f00;
+  --color-gold: #8a5400;
   --color-sky: #2b62b8;
   --color-bad: #bf2746;
   background: #f5ebf5;
@@ -56,7 +100,16 @@
   paint-order: stroke fill;
 }
 
+/* A quiet pattern of 8-point stars for an empty conversation. */
+@utility stars {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23a32a7d' stroke-opacity='.13'%3E%3Cpath d='M36 14 42.4 20.6 51.6 20.4 51.4 29.6 58 36 51.4 42.4 51.6 51.6 42.4 51.4 36 58 29.6 51.4 20.4 51.6 20.6 42.4 14 36 20.6 29.6 20.4 20.4 29.6 20.6ZM36 0v14M36 58v14M0 36h14M58 36h14M28 36l8-8 8 8-8 8Z'/%3E%3C/svg%3E");
+}
+
 @layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
   html {
     color-scheme: dark;
     background: #5f2a4a;

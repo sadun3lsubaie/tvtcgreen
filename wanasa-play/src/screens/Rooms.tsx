@@ -44,15 +44,15 @@ export function Rooms() {
       <Paper>
         {find !== null && <input type="search" autoFocus aria-label="اسم الغرفة" placeholder="اكتب اسم الغرفة" value={find} onChange={(event) => setFind(event.target.value)} className="min-h-12 rounded-full bg-raised px-5 placeholder:text-soft" />}
         {view === 'all' && (
-          <button type="button" onClick={() => setOpen('ranks')} className="flex min-h-16 items-center gap-3 rounded-xl bg-linear-to-l from-[#ffe2a0] to-[#fbcf7c] px-4 font-kufi text-lg font-bold text-[#7a4a00] shadow-[0_2px_0_#dfa850]">
+          <button type="button" onClick={() => setOpen('ranks')} className="flex min-h-16 items-center gap-3 rounded-xl bg-linear-to-l from-gift-top to-gift-end px-4 font-kufi text-lg font-bold text-gift-ink shadow-[0_2px_0_#dfa850]">
             <img src={art('trophy')} alt="" className="size-12" />قائمة الكرم
             <span className="ms-auto flex">{best.map((row) => <span key={row.pid} className="-ms-3"><Avatar user={row} size={40} /></span>)}</span>
           </button>
         )}
         {view !== 'all' && rows && (
-          <div className="flex items-center gap-3 rounded-xl bg-linear-to-l from-[#d9e8ff] to-[#bfd6fb] p-3 text-[#1f4f9e]">
-            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#3b72d6] text-white"><MicIcon /></span>
-            <span className="min-w-0 flex-1"><strong className="block truncate">{mine ? mine.name : 'غرفتي'}</strong><span className="block text-sm text-[#3b5a8c]">{mine ? `${mine.people} في الغرفة الآن` : 'افتح مجلسك وادعُ أصدقاءك'}</span></span>
+          <div className="flex items-center gap-3 rounded-xl bg-linear-to-l from-ice to-ice-end p-3 text-ice-ink">
+            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-ice-deep text-white"><MicIcon /></span>
+            <span className="min-w-0 flex-1"><strong className="block truncate">{mine ? mine.name : 'غرفتي'}</strong><span className="block text-sm text-ice-soft">{mine ? `${mine.people} في الغرفة الآن` : 'افتح مجلسك وادعُ أصدقاءك'}</span></span>
             <Button className="min-h-11" disabled={busy} onClick={() => (mine ? void joinVoice(mine.id) : setOpen('edit'))}>{mine ? 'ادخل غرفتك' : 'أنشئ غرفة'}</Button>
           </div>
         )}
@@ -80,7 +80,7 @@ export function Rooms() {
                       <Avatar user={row.owner} size={64} />
                       <span className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
                         <span className="flex max-w-full items-center gap-1 font-bold"><span className="truncate">{row.name}</span>{row.secret && <Lock size={14} aria-label="برمز" className="shrink-0 text-soft" />}</span>
-                        <span className="flex gap-2"><People n={row.people} /><span className="flex items-center gap-1 rounded-full bg-[#ffecc0] px-2.5 text-sm font-bold text-[#8a5a00]"><Flame size={14} aria-label="تفاعل الغرفة" />{row.heat}</span></span>
+                        <span className="flex gap-2"><People n={row.people} /><span className="flex items-center gap-1 rounded-full bg-heat px-2.5 text-sm font-bold text-heat-ink"><Flame size={14} aria-label="تفاعل الغرفة" />{row.heat}</span></span>
                       </span>
                       <ChevronLeft size={18} aria-hidden className="text-soft" />
                     </button>

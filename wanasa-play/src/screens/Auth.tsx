@@ -21,15 +21,15 @@ export function Auth() {
   const [rules, setRules] = useState(false)
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col">
-      <header className="pt-8 text-center">
-        <h1 className="outlined text-5xl leading-relaxed [--edge:#8a2f74]">وناسة بلاي</h1>
+      <header className="pt-4 text-center">
+        <h1 className="outlined text-[2.6rem] leading-normal [--edge:#8a2f74]">وناسة بلاي</h1>
         <Wordmark className="text-2xl text-brass" />
-        <p className="mt-1 text-lg">العب. تواصل. عِش الوناسة.</p>
-        <p aria-hidden className="mt-4 flex justify-center">
-          {['hawk', 'reem', 'sultan', 'camel'].map((name) => <img key={name} src={art(name)} alt="" className="-mx-2 w-[27%] max-w-28 self-end" />)}
+        <p className="text-base">العب. تواصل. عِش الوناسة.</p>
+        <p aria-hidden className="mt-2 flex justify-center">
+          {['hawk', 'reem', 'sultan', 'camel'].map((name) => <img key={name} src={art(name)} alt="" className="-mx-1.5 w-[21%] max-w-24 self-end" />)}
         </p>
       </header>
-      <div className="paper flex flex-1 flex-col gap-5 rounded-t-3xl px-5 pt-5 pb-8">
+      <div className="paper flex flex-1 flex-col gap-5 rounded-t-3xl px-5 pt-4 pb-4">
       <Tabs label="الدخول" value={mode} onChange={setMode} options={[['new', 'حساب جديد'], ['old', 'عندي حساب']]} />
       <form
         key={mode}
@@ -58,7 +58,7 @@ export function Auth() {
             </div>
           </>
         )}
-        <Button type="submit" disabled={busy}>{mode === 'new' ? 'أنشئ حسابي' : 'ادخل'}</Button>
+        <Button type="submit" disabled={busy} className="sticky bottom-3 shadow-[0_0_0_12px_#f5ebf5]">{mode === 'new' ? 'أنشئ حسابي' : 'ادخل'}</Button>
       </form>
       </div>
       {rules && <Sheet title="القواعد والخصوصية" onClose={() => setRules(false)}><Rules /></Sheet>}

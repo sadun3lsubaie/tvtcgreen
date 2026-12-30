@@ -34,16 +34,18 @@ export function Avatar({ user, size = 44 }: { user: Pick<UserCard, 'avatar' | 'f
 }
 
 const looks = {
-  main: 'bg-linear-to-b from-[#cf55a6] to-pink text-white',
+  main: 'bg-pink text-white',
   second: 'bg-raised text-ink',
-  line: 'border border-line text-ink',
+  line: 'border border-edge text-ink',
   bad: 'border border-bad/60 text-bad',
 }
+/** A button that is off: a quiet color, and words that are still clear. */
+const OFF = 'disabled:cursor-not-allowed disabled:border-transparent disabled:bg-raised disabled:text-soft'
 export function Button({ look = 'main', className = '', ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { look?: keyof typeof looks }) {
   return (
     <button
       type="button"
-      className={`flex min-h-12 items-center justify-center gap-2 rounded-full px-4 font-bold transition-[opacity,scale] active:scale-[0.98] disabled:opacity-45 ${looks[look]} ${className}`}
+      className={`flex min-h-12 items-center justify-center gap-2 rounded-full px-4 font-bold transition-[scale] active:scale-[0.98] ${OFF} ${looks[look]} ${className}`}
       {...rest}
     />
   )
@@ -54,7 +56,7 @@ export function IconButton({ label, className = '', ...rest }: ButtonHTMLAttribu
       type="button"
       aria-label={label}
       title={label}
-      className={`grid size-11 shrink-0 place-items-center rounded-full active:bg-raised disabled:opacity-45 ${className}`}
+      className={`grid size-11 shrink-0 place-items-center rounded-full active:bg-raised ${OFF} ${className}`}
       {...rest}
     />
   )
@@ -67,7 +69,7 @@ export function Field({ label, hint, ...rest }: InputHTMLAttributes<HTMLInputEle
       <input
         id={id}
         aria-describedby={hint && `${id}-hint`}
-        className="min-h-12 w-full rounded-xl border border-line bg-night px-4 text-ink text-base placeholder:text-soft"
+        className="min-h-12 w-full rounded-xl border border-edge bg-night px-4 text-ink text-base placeholder:text-soft"
         {...rest}
       />
       {hint && <p id={`${id}-hint`} className="mt-1 text-sm text-soft">{hint}</p>}
@@ -168,7 +170,7 @@ export function PictureButton({ picture, label, onClick, dot }: { picture: strin
   return (
     <button type="button" aria-label={label} title={label} onClick={onClick} className="relative grid size-11 place-items-center transition-[scale] active:scale-90">
       <img src={art(picture)} alt="" className="size-9" />
-      {dot && <span className="absolute end-1 top-1 size-2.5 rounded-full bg-[#ff4d6d] ring-2 ring-bar" />}
+      {dot && <span className="absolute end-1 top-1 size-2.5 rounded-full bg-alert ring-2 ring-bar" />}
     </button>
   )
 }

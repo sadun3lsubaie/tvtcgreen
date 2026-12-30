@@ -18,13 +18,13 @@ export function Lobby() {
   const close = () => setOpen(null)
   const start = (mode: Mode, open: boolean, bots = false) => () => void joinTable({ mode, quick, open, ...(bots && { bots }) })
   return (
-    <main className="relative mx-auto flex min-h-dvh max-w-md flex-col bg-[#4a2684] pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
+    <main className="relative mx-auto flex min-h-dvh max-w-md flex-col bg-violet pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
       <img src={art('majlis')} alt="" className="pointer-events-none absolute inset-x-0 top-0 w-full [mask-image:linear-gradient(#000_82%,transparent)]" />
       <header className="relative flex items-center gap-2 px-3">
-        <button type="button" aria-label="رجوع" onClick={() => useApp.setState({ lobby: false })} className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#2c1658]/70"><ArrowRight aria-hidden /></button>
+        <button type="button" aria-label="رجوع" onClick={() => useApp.setState({ lobby: false })} className="grid size-11 shrink-0 place-items-center rounded-xl bg-violet-deep/70"><ArrowRight aria-hidden /></button>
         <Avatar user={me} size={46} />
-        <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{me.name}</p><p className="w-fit rounded-full bg-linear-to-b from-[#ffe9a0] to-[#f4c352] px-3 text-sm font-bold text-[#6b3d00]">{me.rank}</p></div>
-        <button type="button" aria-label="كيف ألعب؟" onClick={() => setOpen('help')} className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#2c1658]/70"><BookOpen size={22} aria-hidden /></button>
+        <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{me.name}</p><p className="w-fit rounded-full bg-linear-to-b from-gilt to-gilt-end px-3 text-sm font-bold text-gilt-ink">{me.rank}</p></div>
+        <button type="button" aria-label="كيف ألعب؟" onClick={() => setOpen('help')} className="grid size-11 shrink-0 place-items-center rounded-xl bg-violet-deep/70"><BookOpen size={22} aria-hidden /></button>
       </header>
       <div className="relative flex min-h-[13.5rem] flex-1 items-start justify-between px-3 pt-3">
         <div className="flex flex-col items-center gap-1">
@@ -32,10 +32,10 @@ export function Lobby() {
           <PictureButton picture="marble0" label="ألوان اللوح" onClick={() => useApp.setState({ lobby: false, tab: 'me' })} />
         </div>
         <Balance />
-        <button type="button" onClick={() => setOpen('ranks')} aria-label="الترتيب" className="flex w-16 flex-col items-center gap-2 overflow-hidden rounded-xl bg-[#2c1658]/75 pb-2">
-          <span className="w-full bg-linear-to-b from-[#ffe9a0] to-[#f4c352] py-1 text-sm font-bold text-[#6b3d00]">الترتيب</span>
+        <button type="button" onClick={() => setOpen('ranks')} aria-label="الترتيب" className="flex w-16 flex-col items-center gap-2 overflow-hidden rounded-xl bg-violet-deep/75 pb-2">
+          <span className="w-full bg-linear-to-b from-gilt to-gilt-end py-1 text-sm font-bold text-gilt-ink">الترتيب</span>
           {best.length === 0 && <img src={art('trophy')} alt="" className="size-11" />}
-          {best.map((row, index) => <span key={row.pid} className="relative"><Avatar user={row} size={42} /><span className="absolute -end-1 -bottom-1 grid size-5 place-items-center rounded-full bg-[#ffd37a] text-xs font-extrabold text-[#6b3d00]">{index + 1}</span></span>)}
+          {best.map((row, index) => <span key={row.pid} className="relative"><Avatar user={row} size={42} /><span className="absolute -end-1 -bottom-1 grid size-5 place-items-center rounded-full bg-brass text-xs font-extrabold text-gilt-ink">{index + 1}</span></span>)}
         </button>
       </div>
       <h1 className="outlined relative text-center text-4xl leading-normal [--edge:#3b7fe0]">جاكارو</h1>

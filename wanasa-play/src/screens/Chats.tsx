@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { UserCard } from '../../shared/protocol.ts'
 import { api, type Chat, type ChatRow } from '../api.ts'
 import { useApp } from '../store.ts'
-import { Avatar, Button, Empty, Field, IconButton, Paper, Sheet, Tabs, timeOf, Top } from '../ui.tsx'
+import { art, Avatar, Button, Empty, Field, IconButton, Paper, Sheet, Tabs, timeOf, Top } from '../ui.tsx'
 
 type Friends = { friends: (UserCard & { online: boolean })[]; requests: UserCard[] }
 const openChat = (id: number) => useApp.setState({ chat: id })
@@ -115,7 +115,7 @@ export function ChatScreen({ id }: { id: number }) {
   useEffect(() => void end.current?.scrollIntoView({ block: 'end' }), [chat?.messages.length])
   const other = chat && !chat.group ? chat.members.find((user) => user.pid !== useApp.getState().me!.pid) : undefined
   return (
-    <main className="mx-auto flex h-dvh max-w-md flex-col bg-linear-to-b from-[#432347] to-[#752d4b] to-20% pt-[env(safe-area-inset-top)]">
+    <main className="mx-auto flex h-dvh max-w-md flex-col bg-linear-to-b from-plum-top to-plum-deep to-20% pt-[env(safe-area-inset-top)]">
       <header className="flex items-center gap-2 px-2 py-1">
         <IconButton label="رجوع" onClick={back}><ArrowRight aria-hidden /></IconButton>
         <button type="button" disabled={!other} onClick={() => other && useApp.setState({ person: other.pid })} className="flex min-h-12 min-w-0 flex-1 items-center gap-3 text-start">
@@ -124,13 +124,13 @@ export function ChatScreen({ id }: { id: number }) {
         {chat?.group && <IconButton label="اخرج من المجموعة" className="text-bad" disabled={busy} onClick={() => void run(async () => (await api('DELETE', `/chats/${id}`), back()))}><LogOut size={20} aria-hidden /></IconButton>}
       </header>
       <div className="paper flex min-h-0 flex-1 flex-col rounded-t-3xl pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-      <div role="log" aria-label="الرسائل" tabIndex={0} className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 py-4">
-        {chat?.messages.length === 0 && <p className="m-auto text-soft">اكتب أول رسالة.</p>}
+      <div role="log" aria-label="الرسائل" tabIndex={0} className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto stars px-4 py-4">
+        {chat?.messages.length === 0 && <div className="m-auto rounded-2xl bg-card px-6 py-4 text-center text-soft"><img src={art('dallah')} alt="" className="mx-auto size-24" />سلّم عليه، واكتب أول رسالة.</div>}
         {chat?.messages.map((message) => (
           <div key={message.id} className={`max-w-[80%] rounded-2xl px-4 py-2 break-words ${message.mine ? 'self-start rounded-ss-sm bg-brass text-night' : 'self-end rounded-se-sm bg-card'}`}>
             {chat.group && !message.mine && <p className="text-sm font-bold text-brass">{message.from}</p>}
             <p className="whitespace-pre-line">{message.text}</p>
-            <p className={`text-xs ${message.mine ? 'text-night/70' : 'text-soft'}`}>{timeOf(message.at)}</p>
+            <p className={`text-xs ${message.mine ? '' : 'text-soft'}`}>{timeOf(message.at)}</p>
           </div>
         ))}
         <div ref={end} />

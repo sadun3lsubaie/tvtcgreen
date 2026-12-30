@@ -40,7 +40,7 @@ export function App() {
       : chat !== null ? <ChatScreen key={chat} id={chat} />
       : lobby ? <Lobby />
       : (
-        <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-linear-to-b from-[#432347] via-[#7c3553] via-40% to-[#67314b]">
+        <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-linear-to-b from-plum-top via-plum via-40% to-plum-end">
           <main className="flex flex-1 flex-col pt-[max(0.5rem,env(safe-area-inset-top))]">
             {tab === 'games' && <Games />}
             {tab === 'rooms' && <Rooms />}
@@ -82,14 +82,14 @@ function Nav() {
               useApp.setState({ tab: id })
               scrollTo(0, 0)
             }}
-            className={`relative flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 font-logo text-sm font-bold ${tab === id ? 'text-white [text-shadow:0_0_10px_#7a8cff]' : 'text-[#d3a3d6]'}`}
+            className={`relative flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 font-logo text-sm font-bold ${tab === id ? 'text-white [text-shadow:0_0_10px_#7a8cff]' : 'text-tab'}`}
           >
             {/* A blue light behind the open section. */}
-            {tab === id && <span aria-hidden className="absolute inset-0 bg-linear-to-b from-[#3d55c4]/70 to-[#2f3f9a]/15 [clip-path:polygon(4%_0,96%_0,86%_100%,14%_100%)]" />}
+            {tab === id && <span aria-hidden className="absolute inset-0 bg-linear-to-b from-glow/70 to-glow-end/15 [clip-path:polygon(4%_0,96%_0,86%_100%,14%_100%)]" />}
             <span className="relative">
               <span className={`block ${tab === id ? '[filter:drop-shadow(0_0_5px_#5f7bff)]' : ''}`}><Icon on={tab === id} /></span>
               {id === 'chats' && unread > 0 && (
-                <span className="absolute -end-3 -top-1.5 grid min-w-5 place-items-center rounded-full bg-[#ff4d6d] px-1 font-sans text-xs font-bold text-white">
+                <span className="absolute -end-3 -top-1.5 grid min-w-5 place-items-center rounded-full bg-alert px-1 font-sans text-xs font-bold text-white">
                   {unread > 99 ? 99 : unread}
                   <span className="sr-only"> رسالة جديدة</span>
                 </span>

@@ -39,7 +39,7 @@ export function VoiceScreen() {
     }
   }
   return (
-    <main className="relative isolate mx-auto flex h-dvh max-w-md flex-col bg-[#1b0d24] pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+    <main className="relative isolate mx-auto flex h-dvh max-w-md flex-col bg-room pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <img src={art('night')} alt="" className="pointer-events-none absolute inset-0 -z-10 size-full object-cover" />
       <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-b from-black/25 via-black/35 to-black/70" />
       <header className="flex items-center gap-2 px-3">
@@ -65,11 +65,11 @@ export function VoiceScreen() {
                 <button type="button" onClick={() => setGuest(seated.pid)} className="flex flex-col items-center gap-1.5">
                   <span className={`relative rounded-full transition-shadow ${speaking.has(seated.session) ? 'shadow-[0_0_0_4px_#67d9a8]' : ''}`}>
                     <Avatar user={seated} size={68} />
-                    <span className={`absolute -end-1 -bottom-0.5 grid size-6 place-items-center rounded-full bg-[#1c1420]/85 ${seated.muted || seated.silenced ? 'text-[#c9bcc9]' : 'text-[#45f04b]'}`}>
+                    <span className={`absolute -end-1 -bottom-0.5 grid size-6 place-items-center rounded-full bg-mic/85 ${seated.muted || seated.silenced ? 'text-mic-off' : 'text-mic-on'}`}>
                       {seated.muted || seated.silenced ? <MicIcon off size={15} label="المايك مغلق" /> : <MicIcon size={15} label="المايك مفتوح" />}
                     </span>
                   </span>
-                  <span className="flex max-w-20 items-center gap-1 text-sm font-bold">{seated.owner && <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[#d358ab]"><HouseIcon label="صاحب الغرفة" /></span>}<span className="truncate">{seated.name}</span></span>
+                  <span className="flex max-w-20 items-center gap-1 text-sm font-bold">{seated.owner && <span className="grid size-5 shrink-0 place-items-center rounded-full bg-host"><HouseIcon label="صاحب الغرفة" /></span>}<span className="truncate">{seated.name}</span></span>
                 </button>
               ) : (
                 <>
@@ -116,7 +116,7 @@ export function VoiceScreen() {
         ) : null}
         <input aria-label="اكتب رسالة" placeholder="اكتب رسالة" value={text} maxLength={300} onChange={(event) => setText(event.target.value)} className="min-h-11 min-w-0 flex-1 rounded-full bg-white/20 px-5 placeholder:text-soft" />
         {text.trim() ? <IconButton type="submit" label="أرسل" className="rounded-full bg-brass text-night"><Send size={20} aria-hidden className="-scale-x-100" /></IconButton>
-          : <IconButton label="أرسل هدية" className="rounded-full bg-linear-to-br from-[#7b2cff] via-[#d63bf0] to-[#ff7a4d]" onClick={() => setPeople(true)}><GiftIcon /></IconButton>}
+          : <IconButton label="أرسل هدية" className="rounded-full bg-pink" onClick={() => setPeople(true)}><GiftIcon /></IconButton>}
       </form>
 
       <GiftShow message={voiceChat.at(-1)} />
@@ -186,9 +186,11 @@ export function GiftSheet({ to, onClose, onSend }: { to: string; onClose: () => 
       <p className="mb-3 flex gap-4 text-soft">رصيدك <Price currency="coins" amount={me.coins} /><Price currency="gems" amount={me.gems} /></p>
       <div className="grid grid-cols-3 gap-2">
         {GIFTS.map((gift) => {
+          const missing = gift.amount - me[gift.currency]
           return (
-            <button key={gift.id} type="button" disabled={me[gift.currency] < gift.amount} onClick={() => (onSend(gift.id), onClose())} className="flex flex-col items-center gap-1.5 rounded-2xl bg-raised px-2 py-3 disabled:opacity-45">
-              <img src={art(GIFT_ART[gift.id]!)} alt="" className="size-20" /><span className="font-bold">{gift.name}</span><Price currency={gift.currency} amount={gift.amount} />
+            <button key={gift.id} type="button" disabled={missing > 0} onClick={() => (onSend(gift.id), onClose())} className="flex flex-col items-center gap-1.5 rounded-2xl bg-raised px-2 py-3 disabled:cursor-not-allowed">
+              <img src={art(GIFT_ART[gift.id]!)} alt="" className={`size-20 ${missing > 0 ? 'opacity-50 grayscale-50' : ''}`} /><span className="font-bold">{gift.name}</span><Price currency={gift.currency} amount={gift.amount} />
+              {missing > 0 && <span className="text-sm text-soft">ينقصك {missing.toLocaleString('en')}</span>}
             </button>
           )
         })}

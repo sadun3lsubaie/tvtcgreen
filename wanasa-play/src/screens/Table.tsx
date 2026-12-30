@@ -10,6 +10,8 @@ import { art, Avatar, Button, IconButton, Price, Sheet } from '../ui.tsx'
 
 const RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K']
 const SUITS = ['♠', '♥', '♦', '♣']
+/** The pictures on J, Q and K. */
+const COURT: Record<number, string> = { 11: 'saif', 12: 'reem', 13: 'sultan' }
 const ABOUT = ['', 'خرّج حجر، أو امش 1 أو 11', 'امش 2', 'امش 3', 'ارجع 4', 'امش 5، أو قدّم حجر لاعب آخر 5', 'امش 6', 'امش 7، أو قسمها على حجرين', 'امش 8', 'امش 9', 'امش 10، أو احرق ورقة للاعب بعدك', 'بدّل حجرك مع حجر لاعب آخر', 'امش 12', 'خرّج حجر، أو امش 13 وكل من في الطريق يرجع']
 const DID: Record<Move['kind'], string> = { out: 'خرّج حجر', walk: 'مشى', back: 'رجع 4', split: 'قسم السبعة', swap: 'بدّل حجرين', push: 'قدّم حجر 5', burn: 'حرق ورقة', discard: 'رمى ورقة' }
 const isRed = (card: number) => suit(card) === 1 || suit(card) === 2
@@ -21,7 +23,7 @@ export function Table() {
   if (!view) return <main role="status" className="grid min-h-dvh place-items-center text-soft">ندخل الطاولة</main>
   const playing = view.game && !view.result
   return (
-    <main className="mx-auto flex h-dvh max-w-md flex-col bg-linear-to-b from-[#6a43c4] via-[#4a2684] to-[#2f1758] pt-[env(safe-area-inset-top)] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+    <main className="mx-auto flex h-dvh max-w-md flex-col bg-linear-to-b from-violet-top via-violet to-violet-end pt-[env(safe-area-inset-top)] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <header className="flex items-center justify-between px-3">
         <IconButton label="اخرج من الطاولة" onClick={() => (playing ? setLeaving(true) : leaveTable())}><LogOut aria-hidden /></IconButton>
         <h1 className="font-bold">جاكارو<span className="font-normal text-soft">{view.mode === 'team' ? '، فريقين' : '، واحد ضد واحد'}</span></h1>
@@ -82,7 +84,7 @@ function Lobby({ view }: { view: TableView }) {
         {places.map((place) => {
           const seat = view.seats[place]
           return (
-            <li key={place} className="flex min-h-28 flex-col items-center justify-center gap-2 rounded-2xl bg-[#2c1658]/70 p-3" style={{ borderBottom: `4px solid ${SEAT_COLORS[place]}` }}>
+            <li key={place} className="flex min-h-28 flex-col items-center justify-center gap-2 rounded-2xl bg-violet-deep/70 p-3" style={{ borderBottom: `4px solid ${SEAT_COLORS[place]}` }}>
               {seat ? <><Avatar user={seat} /><span className="font-bold">{seat.name}</span></> : <span className="text-soft">مقعد فارغ</span>}
               {view.mode === 'team' && <span className="text-sm text-soft">الفريق {(place % 2) + 1}</span>}
             </li>
@@ -157,7 +159,7 @@ function Match({ view }: { view: TableView }) {
       </div>
       <div className="px-3">
         <p role="status" className={`flex min-h-10 items-center justify-center text-center font-bold ${mine ? 'text-brass' : 'text-soft'}`}>{hint}</p>
-        <div className="flex h-24 items-end justify-center gap-1.5">
+        <div className="flex h-26 items-end justify-center gap-1.5">
           {view.hand.map((value) => (
             <PlayingCard key={value} card={value} on={card === value} dim={!mine || !view.moves.some((move) => move.card === value)}
               onClick={() => mine && (clear(), setCard(card === value ? null : value))} />
@@ -193,10 +195,18 @@ function PlayingCard({ card, on, dim, onClick }: { card: number; on: boolean; di
       aria-pressed={on}
       onClick={onClick}
       dir="ltr"
-      className={`flex h-20 w-[3.6rem] flex-col justify-between rounded-md bg-ink p-1.5 text-start font-kufi leading-none font-bold shadow-[inset_0_0_0_2px_#f8efdf,inset_0_0_0_3px_#e2b769] transition-[translate,filter] ${isRed(card) ? 'text-[#a3172f]' : 'text-[#180b22]'} ${on ? '-translate-y-3 ring-3 ring-brass' : ''} ${dim ? 'brightness-60' : ''}`}
+      className={`relative h-22 w-16 overflow-hidden rounded-lg bg-card-face px-1.5 py-1 text-start font-kufi leading-none font-bold shadow-[inset_0_0_0_2px_#f8efdf,inset_0_0_0_3px_#e2b769] transition-[translate,filter] ${isRed(card) ? 'text-suit-red' : 'text-suit-black'} ${on ? '-translate-y-3 ring-3 ring-brass' : ''} ${dim ? 'brightness-60' : ''}`}
     >
-      <span className="text-2xl">{RANKS[rank(card)]}</span>
-      <span aria-hidden className="self-end text-2xl">{SUITS[suit(card)]}</span>
+      <span className="block text-[1.4rem]">{RANKS[rank(card)]}</span>
+      <span aria-hidden className="block text-base">{SUITS[suit(card)]}</span>
+      {COURT[rank(card)]
+        ? <img src={art(COURT[rank(card)]!)} alt="" className="absolute -end-1.5 bottom-[3px] size-13" />
+        : (
+          <svg aria-hidden viewBox="-20 -20 40 40" className="absolute end-0.5 bottom-1 size-10">
+            {rank(card) === 1 && <path d={starPath(0, 0, 19)} fill="#f6dc9d" stroke="#d09a3e" />}
+            <text y="9" textAnchor="middle" fontSize={rank(card) === 1 ? 22 : 30} fill="currentColor">{SUITS[suit(card)]}</text>
+          </svg>
+        )}
     </button>
   )
 }
@@ -315,7 +325,7 @@ function Marble({ place, p, marble, look, name, on, onPick }: {
   return (
     <motion.g initial={false} animate={{ x: way.map((point) => point.x), y: way.map((point) => point.y) }} transition={{ duration: walks ? Math.min(0.9, way.length * 0.09) : 0.4, ease: walks ? 'linear' : 'easeInOut' }}>
       <g {...act}>
-        {onPick && <><circle r="17" fill="transparent" /><circle r="12" fill="none" stroke="#fff" strokeWidth="2"><animate attributeName="r" values="10;13;10" dur="1.2s" repeatCount="indefinite" /></circle></>}
+        {onPick && <><circle r="17" fill="transparent" /><motion.circle r="12" fill="none" stroke="#fff" strokeWidth="2" animate={{ scale: [0.85, 1.1, 0.85] }} transition={{ duration: 1.2, repeat: Infinity }} /></>}
         <ellipse cx="1.5" cy="3" rx="8.5" ry="8" fillOpacity="0.4" />
         {on && <circle r="10.5" fill="none" stroke="#fff" strokeWidth="2.5" />}
         <image href={art(`marble${look}`)} x="-9.5" y="-9.5" width="19" height="19" />

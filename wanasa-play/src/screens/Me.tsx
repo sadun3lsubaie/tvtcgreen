@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useState } from 'react'
 import { type Currency, ITEMS, type ItemKind, levelStart } from '../../shared/catalog.ts'
 import { api, type Me, type Profile } from '../api.ts'
 import { setSound, soundOn } from '../sound.ts'
+import { SEAT_COLORS, starPath } from '../board.ts'
 import { useApp } from '../store.ts'
 import { art, Avatar, Button, Empty, FACES, Field, Price, Sheet, timeOf } from '../ui.tsx'
 import { Daily } from './Games.tsx'
@@ -30,7 +31,7 @@ export function MeScreen() {
         <span className="relative"><Avatar user={me} size={84} /><span className="absolute end-0 bottom-0 grid size-7 place-items-center rounded-full bg-pink"><Pencil size={14} aria-hidden /></span></span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-2xl font-bold">{me.name}</span>
-          <span className="mt-1 flex items-center gap-2 text-sm"><strong className="text-[#ffb3e2]">المستوى {me.level}</strong><progress aria-label="التقدم للمستوى التالي" value={me.xp - from} max={to - from} className="h-2 flex-1 overflow-hidden rounded-full [&::-moz-progress-bar]:bg-[#ff9ad8] [&::-webkit-progress-bar]:bg-black/30 [&::-webkit-progress-value]:bg-[#ff9ad8]" /><span className="tabular-nums">{me.xp - from}/{to - from}</span></span>
+          <span className="mt-1 flex items-center gap-2 text-sm"><strong className="text-level">المستوى {me.level}</strong><progress aria-label="التقدم للمستوى التالي" value={me.xp - from} max={to - from} className="h-2 flex-1 overflow-hidden rounded-full [&::-moz-progress-bar]:bg-level-bar [&::-webkit-progress-bar]:bg-black/30 [&::-webkit-progress-value]:bg-level-bar" /><span className="tabular-nums">{me.xp - from}/{to - from}</span></span>
         </span>
         <ChevronLeft aria-hidden />
       </button>
@@ -92,8 +93,8 @@ const Row = ({ picture, name, children, onClick }: { picture: string; name: stri
 )
 
 function Shop({ kind, title }: { kind: ItemKind; title: string }) {
-  const { me, run, busy, say } = useApp()
-  const update = (path: string, body: object, done: string) => void run(async () => (useApp.setState({ me: await api<Me>('POST', path, body) }), say(done)))
+  const { me, run, busy } = useApp()
+  const update = (path: string, body: object) => void run(async () => useApp.setState({ me: await api<Me>('POST', path, body) }))
   return (
     <div>
       <h3 className="mb-2 font-bold">{title}</h3>
@@ -101,15 +102,17 @@ function Shop({ kind, title }: { kind: ItemKind; title: string }) {
         {ITEMS.filter((item) => item.kind === kind).map((item) => {
           const owned = me!.items.includes(item.id)
           const worn = me![kind] === item.id
+          const missing = owned ? 0 : item.amount - me![item.currency]
           return (
             <li key={item.id} className="flex flex-col items-center gap-2 rounded-2xl bg-card p-3 text-center">
               {kind === 'frame' ? <span className="py-1.5"><Avatar user={{ avatar: me!.avatar, frame: item.id }} size={46} /></span>
-                : <span aria-hidden className="h-14 w-12 rounded-xl border-4 border-dotted border-white/60" style={{ background: item.color }} />}
+                : <MiniBoard color={item.color} />}
               <span className="text-sm font-bold">{item.name}</span>
-              <Button look={owned ? (worn ? 'line' : 'second') : 'main'} className="min-h-11 w-full px-1 text-sm" disabled={busy || (!owned && me![item.currency] < item.amount)}
-                onClick={() => (owned ? update('/wear', { kind, id: worn ? null : item.id }, worn ? 'شلناه.' : 'لبسناه لك.') : update('/buy', { id: item.id }, `صار عندك ${item.name}.`))}>
+              <Button look={owned ? (worn ? 'line' : 'second') : 'main'} className="min-h-11 w-full px-1 text-sm" disabled={busy || missing > 0}
+                onClick={() => (owned ? update('/wear', { kind, id: worn ? null : item.id }) : update('/buy', { id: item.id }))}>
                 {owned ? (worn ? 'شيله' : 'استخدمه') : <Price currency={item.currency} amount={item.amount} />}
               </Button>
+              {missing > 0 && <span className="text-sm text-soft">ينقصك {missing.toLocaleString('en')}</span>}
             </li>
           )
         })}
@@ -117,6 +120,19 @@ function Shop({ kind, title }: { kind: ItemKind; title: string }) {
     </div>
   )
 }
+
+/** A small board of Jackaroo in the color of the item. */
+const MiniBoard = ({ color }: { color: string }) => (
+  <svg aria-hidden viewBox="0 0 60 60" className="size-16">
+    <rect x="2" y="4" width="56" height="55" rx="15" fill="#2a1106" /><rect x="2" y="1" width="56" height="55" rx="15" fill="#5c3015" stroke="#e8bb62" /><rect x="5" y="4" width="50" height="49" rx="12" fill={color} />
+    {Array.from({ length: 24 }, (_, i) => {
+      const side = Math.floor(i / 6), at = 12 + (i % 6) * 6
+      return <circle key={i} r="1.7" fill="#160a08" stroke="#e2b769" strokeWidth="0.5" cx={[at, 48, 60 - at, 12][side]} cy={[10.5, at - 1.5, 46.5, 58.5 - at][side]} />
+    })}
+    <path d={starPath(30, 28.5, 11)} fill="#4a2070" stroke="#e8bb62" />
+    {SEAT_COLORS.map((seat, i) => <circle key={seat} cx={i % 2 ? 41 : 19} cy={i < 2 ? 18 : 39} r="3.2" fill={seat} />)}
+  </svg>
+)
 
 function Edit({ onClose }: { onClose: () => void }) {
   const { me, run, busy } = useApp()

@@ -108,14 +108,14 @@ function GameTile({ name, picture, color, soon, small, onClick }: { name: string
       <svg aria-hidden viewBox="0 0 100 120" className="absolute inset-0 size-full fill-white/35"><path d="M16 14l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1zM86 62l2.500 5.500 6 1-4.500 4 1 6-5-3-5 3 1-6-4.500-4 6-1z" /><circle cx="86" cy="16" r="2.500" /><circle cx="10" cy="66" r="2" /></svg>
       <img src={art(picture)} alt="" className="absolute inset-x-0 top-0 w-full scale-105" />
       <span className={`outlined relative text-center leading-tight ${small ? 'text-base' : name.length > 6 ? 'text-lg' : 'text-[1.5rem]'}`}>{name}</span>
-      {soon && <span className="absolute end-0 top-0 rounded-es-xl bg-[#46213f]/85 px-2 py-0.5 text-xs font-bold text-white">قريباً</span>}
+      {soon && <span className="absolute end-0 top-0 rounded-es-xl bg-plum-ink/85 px-2 py-0.5 text-xs font-bold text-white">قريباً</span>}
     </button>
   )
 }
 
 /** The check-in of 7 days. */
 export function Daily({ onClose }: { onClose: () => void }) {
-  const { me, run, say, busy } = useApp()
+  const { me, run, busy } = useApp()
   const { done, streak } = me!.checkin
   return (
     <Sheet title="مكافأة الحضور اليومي" onClose={onClose}>
@@ -126,10 +126,10 @@ export function Daily({ onClose }: { onClose: () => void }) {
           const next = day === streak && !done
           return (
             <li key={day} className={`relative flex flex-col items-center gap-1 overflow-hidden rounded-xl bg-raised/70 pt-7 pb-2 ${day === 6 ? 'col-span-3' : ''} ${next ? 'ring-2 ring-brass' : ''}`}>
-              <span className="absolute end-0 top-0 rounded-es-lg bg-[#f0c4e6] px-2 text-sm font-bold text-[#8a1f77]">يوم {day + 1}</span>
+              <span className="absolute end-0 top-0 rounded-es-lg bg-day px-2 text-sm font-bold text-day-ink">يوم {day + 1}</span>
               <span className="relative">
-                <img src={art('coin')} alt="" className={`${day === 6 ? 'size-20' : 'size-14'} ${got ? 'opacity-30' : ''}`} />
-                {got && <Check size={26} strokeWidth={3} aria-label="حضرت" className="absolute inset-0 m-auto rounded-full bg-white p-1 text-brass" />}
+                <Coins n={day + 1} dim={got} />
+                {got && <Check size={26} strokeWidth={3} aria-label="حضرت" className="absolute inset-x-0 bottom-2 mx-auto rounded-full bg-white p-1 text-brass" />}
               </span>
               <strong className="tabular-nums">{coins} عملة{day === 6 && ` و${CHECKIN_GEMS} جواهر`}</strong>
             </li>
@@ -138,14 +138,25 @@ export function Daily({ onClose }: { onClose: () => void }) {
       </ol>
       <Button className="mt-4 w-full" disabled={done || busy} onClick={() => void run(async () => {
         useApp.setState({ me: await api<Me>('POST', '/checkin') })
-        say('أخذت مكافأة اليوم.')
       })}>{done ? 'حضرت اليوم' : 'احضر'}</Button>
     </Sheet>
   )
 }
 
+/** The stack of coins grows each day. Day 7 also has a gem. */
+const Coins = ({ n, dim }: { n: number; dim: boolean }) => (
+  <span aria-hidden className={`relative block h-16 ${n === 7 ? 'w-44' : 'w-16'} ${dim ? 'opacity-35' : ''}`}>
+    {Array.from({ length: n }, (_, i) => {
+      const column = n === 7 ? Math.floor(i / 3) : n > 3 ? i % 2 : 0
+      const row = n === 7 ? i % 3 : n > 3 ? Math.floor(i / 2) : i
+      return <img key={i} src={art('coin')} alt="" className="absolute size-10" style={{ bottom: row * 9, left: n === 7 ? 8 + column * 34 : n > 3 ? column * 24 : 12 }} />
+    })}
+    {n === 7 && <img src={art('gem')} alt="" className="absolute right-0 bottom-1 size-14" />}
+  </span>
+)
+
 export function Challenges() {
-  const { me, run, say, busy } = useApp()
+  const { me, run, busy } = useApp()
   return (
     <ul className="divide-y divide-line/60 rounded-xl bg-card px-4">
       {CHALLENGES.map((challenge) => {
@@ -160,7 +171,6 @@ export function Challenges() {
             {claimed ? <span className="text-mint">أخذتها</span> : full && (
               <Button className="min-h-11" disabled={busy} onClick={() => void run(async () => {
                 useApp.setState({ me: await api<Me>('POST', '/challenge', { id: challenge.id }) })
-                say(`أخذت ${challenge.coins} عملة.`)
               })}>خذها</Button>
             )}
           </li>
