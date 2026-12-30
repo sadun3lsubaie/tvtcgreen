@@ -1,49 +1,99 @@
-import { Flame, Lock, Plus, Settings, Users } from 'lucide-react'
+import { ChevronLeft, Flame, HousePlus, Lock, Search, User } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { api, type RoomRow } from '../api.ts'
+import { MicIcon } from '../icons.tsx'
 import { useApp } from '../store.ts'
-import { Avatar, Button, Empty, Field, Sheet } from '../ui.tsx'
+import { art, Avatar, Button, Empty, Field, IconButton, Paper, PictureButton, Sheet, Top } from '../ui.tsx'
+import { Daily, type RankRow, Ranks } from './Games.tsx'
+
+type View = 'mine' | 'best' | 'all'
+const VIEWS: [View, string][] = [['mine', 'ارتباطاتي'], ['best', 'موصى بها'], ['all', 'اكتشاف']]
 
 export function Rooms() {
   const { run, joinVoice, busy, me } = useApp()
   const [rows, setRows] = useState<RoomRow[] | null>(null)
-  const [edit, setEdit] = useState(false)
+  const [friends, setFriends] = useState<Set<string>>(new Set())
+  const [best, setBest] = useState<RankRow[]>([])
+  const [view, setView] = useState<View>('best')
+  const [find, setFind] = useState<string | null>(null)
+  const [open, setOpen] = useState<'edit' | 'daily' | 'ranks' | null>(null)
   const [secret, setSecret] = useState<RoomRow | null>(null)
   useEffect(() => {
     void run(async () => setRows(await api('GET', '/rooms')))
+    void api<{ friends: { pid: string }[] }>('GET', '/friends').then((data) => setFriends(new Set(data.friends.map(({ pid }) => pid))), () => {})
+    void api<{ hearts: RankRow[] }>('GET', '/ranks').then(({ hearts }) => setBest(hearts.slice(0, 3)), () => {})
     const timer = setInterval(() => void api<RoomRow[]>('GET', '/rooms').then(setRows, () => {}), 10_000)
     return () => clearInterval(timer)
   }, [run])
+  const close = () => setOpen(null)
   const mine = rows?.find((row) => row.mine)
-  const others = rows?.filter((row) => !row.mine) ?? []
+  const others = (rows ?? []).filter((row) => !row.mine && (view !== 'mine' || friends.has(row.owner.pid)) && row.name.includes(find?.trim() ?? ''))
+  const enter = (row: RoomRow) => (row.secret ? setSecret(row) : void joinVoice(row.id))
   return (
-    <div className="flex flex-col gap-5">
-      <h1 className="font-kufi text-4xl leading-normal font-bold">الغرف الصوتية</h1>
-      {rows && (mine ? (
-        <div className="flex gap-2">
-          <Button className="flex-1" disabled={busy} onClick={() => void joinVoice(mine.id)}>ادخل غرفتك</Button>
-          <Button look="second" onClick={() => setEdit(true)}><Settings size={20} aria-hidden />عدّل</Button>
-        </div>
-      ) : <Button onClick={() => setEdit(true)}><Plus aria-hidden />افتح غرفتك</Button>)}
-      {rows && others.length === 0 && <Empty>ما فيه غرف ثانية الآن. افتح غرفتك وادعُ أصدقاءك.</Empty>}
-      <ul className="flex flex-col gap-3">
-        {others.map((row) => (
-          <li key={row.id}>
-            <button type="button" disabled={busy} onClick={() => (row.secret ? setSecret(row) : void joinVoice(row.id))} className="flex w-full items-center gap-3 rounded-2xl bg-card p-4 text-start active:bg-raised">
-              <Avatar user={row.owner} size={52} />
-              <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-1.5 font-bold"><span className="truncate">{row.name}</span>{row.secret && <Lock size={15} aria-label="برمز" className="shrink-0 text-soft" />}</span>
-                <span className="block truncate text-sm text-soft">{row.notice || `غرفة ${row.owner.name}`}</span>
-              </span>
-              <span className="flex flex-col items-end gap-1 text-sm tabular-nums">
-                <span className={`flex items-center gap-1 ${row.people ? 'text-mint' : 'text-soft'}`}><Users size={15} aria-label="الحضور" />{row.people}</span>
-                <span className="flex items-center gap-1 text-soft"><Flame size={15} aria-label="تفاعل الغرفة" />{row.heat}</span>
-              </span>
-            </button>
-          </li>
+    <>
+      <Top side={<>
+        <IconButton label="ابحث عن غرفة" aria-pressed={find !== null} onClick={() => setFind(find === null ? '' : null)}><Search aria-hidden /></IconButton>
+        <IconButton label={mine ? 'عدّل غرفتك' : 'افتح غرفتك'} onClick={() => setOpen('edit')}><HousePlus aria-hidden /></IconButton>
+        <PictureButton picture="calendar" label="الحضور اليومي" dot={!me!.checkin.done} onClick={() => setOpen('daily')} />
+      </>}>
+        <h1 className="sr-only">الغرف الصوتية</h1>
+        {VIEWS.map(([id, text]) => (
+          <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)} className={`min-h-11 whitespace-nowrap font-bold ${view === id ? 'text-lg' : 'text-white/70'}`}>{text}</button>
         ))}
-      </ul>
-      {edit && <EditRoom room={mine} name={me!.name} onClose={() => setEdit(false)} />}
+      </Top>
+      <Paper>
+        {find !== null && <input type="search" autoFocus aria-label="اسم الغرفة" placeholder="اكتب اسم الغرفة" value={find} onChange={(event) => setFind(event.target.value)} className="min-h-12 rounded-full bg-raised px-5 placeholder:text-soft" />}
+        {view === 'all' && (
+          <button type="button" onClick={() => setOpen('ranks')} className="flex min-h-16 items-center gap-3 rounded-xl bg-linear-to-l from-[#ffe2a0] to-[#fbcf7c] px-4 font-kufi text-lg font-bold text-[#7a4a00] shadow-[0_2px_0_#dfa850]">
+            <img src={art('trophy')} alt="" className="size-12" />قائمة الكرم
+            <span className="ms-auto flex">{best.map((row) => <span key={row.pid} className="-ms-3"><Avatar user={row} size={40} /></span>)}</span>
+          </button>
+        )}
+        {view !== 'all' && rows && (
+          <div className="flex items-center gap-3 rounded-xl bg-linear-to-l from-[#d9e8ff] to-[#bfd6fb] p-3 text-[#1f4f9e]">
+            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#3b72d6] text-white"><MicIcon /></span>
+            <span className="min-w-0 flex-1"><strong className="block truncate">{mine ? mine.name : 'غرفتي'}</strong><span className="block text-sm text-[#3b5a8c]">{mine ? `${mine.people} في الغرفة الآن` : 'افتح مجلسك وادعُ أصدقاءك'}</span></span>
+            <Button className="min-h-11" disabled={busy} onClick={() => (mine ? void joinVoice(mine.id) : setOpen('edit'))}>{mine ? 'ادخل غرفتك' : 'أنشئ غرفة'}</Button>
+          </div>
+        )}
+        {rows && (
+          <section>
+            <h2 className="mb-2 font-bold">{view === 'mine' ? 'غرف أصدقائك' : view === 'best' ? 'غرف تناسبك' : 'غرف الترند'}</h2>
+            {others.length === 0 && <Empty picture="tent">{view === 'mine' ? 'ما فيه غرفة لأصدقائك الآن.' : 'ما فيه غرف ثانية الآن. افتح غرفتك وادعُ أصدقاءك.'}</Empty>}
+            {view === 'best' ? (
+              <ul className="grid grid-cols-2 gap-2.5">
+                {others.map((row) => (
+                  <li key={row.id}>
+                    <button type="button" disabled={busy} onClick={() => enter(row)} className="flex w-full flex-col items-center gap-2 rounded-xl bg-card px-3 py-4 active:bg-raised">
+                      <Avatar user={row.owner} size={84} />
+                      <span className="flex max-w-full items-center gap-1 font-bold"><span className="truncate">{row.name}</span>{row.secret && <Lock size={14} aria-label="برمز" className="shrink-0 text-soft" />}</span>
+                      <People n={row.people} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <ul className="flex flex-col gap-2.5">
+                {others.map((row) => (
+                  <li key={row.id}>
+                    <button type="button" disabled={busy} onClick={() => enter(row)} className="flex w-full items-center gap-4 rounded-xl bg-card p-3 text-start active:bg-raised">
+                      <Avatar user={row.owner} size={64} />
+                      <span className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
+                        <span className="flex max-w-full items-center gap-1 font-bold"><span className="truncate">{row.name}</span>{row.secret && <Lock size={14} aria-label="برمز" className="shrink-0 text-soft" />}</span>
+                        <span className="flex gap-2"><People n={row.people} /><span className="flex items-center gap-1 rounded-full bg-[#ffecc0] px-2.5 text-sm font-bold text-[#8a5a00]"><Flame size={14} aria-label="تفاعل الغرفة" />{row.heat}</span></span>
+                      </span>
+                      <ChevronLeft size={18} aria-hidden className="text-soft" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
+      </Paper>
+      {open === 'edit' && <EditRoom room={mine} name={me!.name} onClose={close} />}
+      {open === 'daily' && <Daily onClose={close} />}
+      {open === 'ranks' && <Ranks first="hearts" onClose={close} />}
       {secret && (
         <Sheet title={secret.name} onClose={() => setSecret(null)}>
           <form className="flex flex-col gap-4" onSubmit={(event) => {
@@ -55,9 +105,10 @@ export function Rooms() {
           </form>
         </Sheet>
       )}
-    </div>
+    </>
   )
 }
+const People = ({ n }: { n: number }) => <span className="flex items-center gap-1 rounded-full bg-raised px-2.5 text-sm font-bold tabular-nums"><User size={14} aria-label="الحضور" />{n}</span>
 
 function EditRoom({ room, name, onClose }: { room?: RoomRow; name: string; onClose: () => void }) {
   const { run, joinVoice, busy } = useApp()

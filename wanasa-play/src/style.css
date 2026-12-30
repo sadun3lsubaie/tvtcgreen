@@ -1,38 +1,73 @@
 @import 'tailwindcss';
 
 @font-face {
+  font-family: 'Noto Kufi Arabic';
+  src: url('./fonts/NotoKufiArabic.ttf') format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
   font-family: 'Reem Kufi';
   src: url('./fonts/ReemKufi.ttf') format('truetype');
   font-weight: 400 700;
   font-display: swap;
 }
 
-/* Lavender from the spring desert, brass from the coffee pot, red and black from Sadu wool. */
+/* Plum screens. The class `paper` changes the same names to a light pink sheet. */
 @theme {
   --font-sans: 'Tajawal', sans-serif;
-  --font-kufi: 'Reem Kufi', 'Tajawal', sans-serif;
-  --color-night: #180b22;
-  --color-card: #2a1539;
-  --color-raised: #3f2453;
-  --color-line: #6a4a82;
-  --color-ink: #f8efdf;
-  --color-soft: #cdbbdc;
-  --color-lavender: #5b3478;
-  --color-brass: #e2b769;
-  --color-mint: #67d9a8;
+  --font-kufi: 'Noto Kufi Arabic', 'Tajawal', sans-serif;
+  --font-logo: 'Reem Kufi', 'Tajawal', sans-serif;
+  --color-night: #2f1a35;
+  --color-card: #5b2947;
+  --color-raised: #7a3d60;
+  --color-line: #9c6284;
+  --color-ink: #ffffff;
+  --color-soft: #ecd0e0;
+  --color-brass: #ffd37a;
+  --color-mint: #6fe3b4;
   --color-gold: #ffd37a;
-  --color-sky: #9fc4ff;
-  --color-bad: #ff9a94;
+  --color-sky: #a9ccff;
+  --color-bad: #ffa3a3;
+  --color-bar: #362442;
+  --color-pink: #b8408f;
+}
+@utility paper {
+  --color-night: #ffffff;
+  --color-card: #fdf8fd;
+  --color-raised: #ecdbe9;
+  --color-line: #dcc4d8;
+  --color-ink: #46213f;
+  --color-soft: #7b5b78;
+  --color-brass: #b0388a;
+  --color-mint: #0c7a55;
+  --color-gold: #9a5f00;
+  --color-sky: #2b62b8;
+  --color-bad: #bf2746;
+  background: #f5ebf5;
+  color: #46213f;
+}
+/* Words on a picture: white, with a thick line in the color of the tile. */
+@utility outlined {
+  font-family: var(--font-kufi);
+  font-weight: 800;
+  color: #fff;
+  -webkit-text-stroke: 6px var(--edge);
+  paint-order: stroke fill;
 }
 
 @layer base {
   html {
     color-scheme: dark;
+    background: #5f2a4a;
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior: none;
   }
   button:not(:disabled) {
     cursor: pointer;
+  }
+  .paper {
+    color-scheme: light;
   }
   :focus-visible {
     outline: 2px solid var(--color-brass);
@@ -40,14 +75,3 @@
   }
 }
 
-/* A band of Sadu weaving. */
-@utility sadu {
-  height: 20px;
-  background: url('./sadu.svg') center / 20px 20px repeat-x;
-}
-/* A stepped roof edge in the current text color. */
-@utility roof {
-  height: 10px;
-  background: currentColor;
-  mask: url('./roof.svg') center / 20px 10px repeat-x;
-}

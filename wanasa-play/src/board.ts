@@ -33,7 +33,7 @@ function along(distance: number): Point {
 
 export const CELLS = Array.from({ length: TRACK }, (_, cell) => along(((cell + 1) / TRACK) * LENGTH))
 const INWARD = [{ x: 0, y: -1 }, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }]
-const HOMES = [{ x: 82, y: H - 92 }, { x: 82, y: 84 }, { x: W - 82, y: 84 }, { x: W - 82, y: H - 92 }]
+const HOMES = [{ x: 78, y: H - 88 }, { x: 78, y: 96 }, { x: W - 78, y: 96 }, { x: W - 78, y: H - 88 }]
 export const homeOf = (place: number) => HOMES[place]!
 
 /** The position of a marble. `place` is the seat as this player sees it: 0 is always at the bottom. */
@@ -58,4 +58,4 @@ export const starPath = (cx: number, cy: number, r: number) =>
     return `${(cx + size * Math.sin(angle)).toFixed(2)} ${(cy - size * Math.cos(angle)).toFixed(2)}`
   }).join('L')}Z`
 
-export const SEAT_COLORS = ['#ff7d8f', '#54d8a0', '#ffc956', '#8fb8ff']
+export const SEAT_COLORS = ['#ff6f86', '#4fd89d', '#ffc23d', '#82b0ff']

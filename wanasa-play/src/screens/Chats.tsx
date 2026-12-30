@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { UserCard } from '../../shared/protocol.ts'
 import { api, type Chat, type ChatRow } from '../api.ts'
 import { useApp } from '../store.ts'
-import { Avatar, Button, Empty, Field, IconButton, Sheet, Tabs, timeOf } from '../ui.tsx'
+import { Avatar, Button, Empty, Field, IconButton, Paper, Sheet, Tabs, timeOf, Top } from '../ui.tsx'
 
 type Friends = { friends: (UserCard & { online: boolean })[]; requests: UserCard[] }
 const openChat = (id: number) => useApp.setState({ chat: id })
@@ -21,19 +21,17 @@ export function Chats() {
   const friends = people?.friends ?? []
   const requests = people?.requests ?? []
   return (
-    <div className="flex flex-col gap-4">
-      <header className="flex items-center justify-between">
-        <h1 className="font-kufi text-4xl leading-normal font-bold">الرسائل</h1>
-        <span className="flex">
-          <IconButton label="مجموعة جديدة" disabled={friends.length === 0} onClick={() => setGroup(true)}><Users aria-hidden /></IconButton>
-          <IconButton label="أضف صديق" onClick={() => setAdding(true)}><UserPlus aria-hidden /></IconButton>
-        </span>
-      </header>
+    <>
+      <Top side={<>
+        <IconButton label="مجموعة جديدة" disabled={friends.length === 0} onClick={() => setGroup(true)}><Users aria-hidden /></IconButton>
+        <IconButton label="أضف صديق" onClick={() => setAdding(true)}><UserPlus aria-hidden /></IconButton>
+      </>}><h1 className="text-xl font-bold">الرسائل</h1></Top>
+      <Paper>
       <Tabs label="القسم" value={tab} onChange={setTab} options={[['chats', 'المحادثات'], ['friends', requests.length ? `الأصدقاء (${requests.length} طلب)` : 'الأصدقاء']]} />
-      {tab === 'chats' && rows && (rows.length === 0 ? <Empty>ما عندك محادثات. أضف صديقاً وابدأ السوالف.</Empty> : (
-        <ul>{rows.map((row) => (
+      {tab === 'chats' && rows && (rows.length === 0 ? <Empty picture="datesCoffee">ما عندك محادثات. أضف صديقاً وابدأ السوالف.</Empty> : (
+        <ul className="flex flex-col gap-2">{rows.map((row) => (
           <li key={row.id}>
-            <button type="button" onClick={() => openChat(row.id)} className="flex min-h-18 w-full items-center gap-3 border-b border-line/50 py-3 text-start">
+            <button type="button" onClick={() => openChat(row.id)} className="flex min-h-18 w-full items-center gap-3 rounded-xl bg-card px-3 py-3 text-start active:bg-raised">
               {row.with ? <Avatar user={row.with} /> : <span className="grid size-11 place-items-center rounded-full bg-raised"><Users size={22} aria-hidden /></span>}
               <span className="min-w-0 flex-1"><span className="block truncate font-bold">{row.name}</span><span className="block truncate text-soft">{row.text ?? 'محادثة جديدة'}</span></span>
               <span className="flex flex-col items-end gap-1 text-sm text-soft">{row.at && timeOf(row.at)}{row.unread > 0 && <span className="min-w-6 rounded-full bg-brass px-1.5 text-center font-bold text-night">{row.unread}</span>}</span>
@@ -50,9 +48,9 @@ export function Chats() {
               <Button className="min-h-11" look="line" disabled={busy} onClick={() => void run(async () => (await api('POST', '/friends/remove', { pid: user.pid }), await loadFriends()))}>ارفض</Button>
             </div>
           ))}
-          {friends.length === 0 ? <Empty>ما عندك أصدقاء بعد. أضفهم برقم الحساب.</Empty> : (
-            <ul>{friends.map((user) => (
-              <li key={user.pid} className="flex min-h-16 items-center gap-3 border-b border-line/50">
+          {friends.length === 0 ? <Empty picture="camel">ما عندك أصدقاء بعد. أضفهم برقم الحساب.</Empty> : (
+            <ul className="flex flex-col gap-2">{friends.map((user) => (
+              <li key={user.pid} className="flex min-h-16 items-center gap-3 rounded-xl bg-card px-3 py-2">
                 <button type="button" className="flex min-w-0 flex-1 items-center gap-3 text-start" onClick={() => useApp.setState({ person: user.pid })}>
                   <Avatar user={user} /><span className="min-w-0"><span className="block truncate font-bold">{user.name}</span><span className={`text-sm ${user.online ? 'text-mint' : 'text-soft'}`}>{user.online ? 'متصل الآن' : 'غير متصل'}</span></span>
                 </button>
@@ -62,9 +60,10 @@ export function Chats() {
           )}
         </>
       )}
+      </Paper>
       {adding && <AddFriend onClose={() => setAdding(false)} />}
       {group && <NewGroup friends={friends} onClose={() => setGroup(false)} />}
-    </div>
+    </>
   )
 }
 
@@ -116,14 +115,15 @@ export function ChatScreen({ id }: { id: number }) {
   useEffect(() => void end.current?.scrollIntoView({ block: 'end' }), [chat?.messages.length])
   const other = chat && !chat.group ? chat.members.find((user) => user.pid !== useApp.getState().me!.pid) : undefined
   return (
-    <main className="mx-auto flex h-dvh max-w-md flex-col pt-[env(safe-area-inset-top)] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-      <header className="flex items-center gap-2 border-b border-line/60 px-2 py-1">
+    <main className="mx-auto flex h-dvh max-w-md flex-col bg-linear-to-b from-[#432347] to-[#752d4b] to-20% pt-[env(safe-area-inset-top)]">
+      <header className="flex items-center gap-2 px-2 py-1">
         <IconButton label="رجوع" onClick={back}><ArrowRight aria-hidden /></IconButton>
         <button type="button" disabled={!other} onClick={() => other && useApp.setState({ person: other.pid })} className="flex min-h-12 min-w-0 flex-1 items-center gap-3 text-start">
           {other && <Avatar user={other} size={38} />}<span className="truncate text-lg font-bold">{chat?.name}</span>{chat?.group && <span className="text-sm text-soft">{chat.members.length} أعضاء</span>}
         </button>
         {chat?.group && <IconButton label="اخرج من المجموعة" className="text-bad" disabled={busy} onClick={() => void run(async () => (await api('DELETE', `/chats/${id}`), back()))}><LogOut size={20} aria-hidden /></IconButton>}
       </header>
+      <div className="paper flex min-h-0 flex-1 flex-col rounded-t-3xl pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <div role="log" aria-label="الرسائل" tabIndex={0} className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 py-4">
         {chat?.messages.length === 0 && <p className="m-auto text-soft">اكتب أول رسالة.</p>}
         {chat?.messages.map((message) => (
@@ -139,9 +139,10 @@ export function ChatScreen({ id }: { id: number }) {
         event.preventDefault()
         if (text.trim()) void run(async () => (setChat(await api('POST', `/chats/${id}`, { text })), setText('')))
       }}>
-        <input aria-label="اكتب رسالة" placeholder="اكتب رسالة" value={text} maxLength={300} onChange={(event) => setText(event.target.value)} className="min-h-12 min-w-0 flex-1 rounded-xl bg-card px-4 placeholder:text-soft" />
-        <IconButton type="submit" label="أرسل" disabled={!text.trim() || busy} className="size-12 bg-brass text-night"><Send size={20} aria-hidden className="-scale-x-100" /></IconButton>
+        <input aria-label="اكتب رسالة" placeholder="اكتب رسالة" value={text} maxLength={300} onChange={(event) => setText(event.target.value)} className="min-h-12 min-w-0 flex-1 rounded-full bg-raised px-5 placeholder:text-soft" />
+        <IconButton type="submit" label="أرسل" disabled={!text.trim() || busy} className="size-12 rounded-full bg-brass text-night"><Send size={20} aria-hidden className="-scale-x-100" /></IconButton>
       </form>
+      </div>
     </main>
   )
 }

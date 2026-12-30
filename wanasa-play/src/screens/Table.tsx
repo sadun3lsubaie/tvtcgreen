@@ -5,9 +5,8 @@ import { ITEMS } from '../../shared/catalog.ts'
 import { DONE, HOME, type Move, rank, suit, TRACK } from '../../shared/jackaroo.ts'
 import { PHRASES, type TableView } from '../../shared/protocol.ts'
 import { CELLS, H, homeOf, SEAT_COLORS, spotAt, starPath, W } from '../board.ts'
-import sadu from '../sadu.svg?no-inline'
 import { useApp } from '../store.ts'
-import { Avatar, Button, IconButton, Price, Sheet } from '../ui.tsx'
+import { art, Avatar, Button, IconButton, Price, Sheet } from '../ui.tsx'
 
 const RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K']
 const SUITS = ['♠', '♥', '♦', '♣']
@@ -22,7 +21,7 @@ export function Table() {
   if (!view) return <main role="status" className="grid min-h-dvh place-items-center text-soft">ندخل الطاولة</main>
   const playing = view.game && !view.result
   return (
-    <main className="mx-auto flex h-dvh max-w-md flex-col pt-[env(safe-area-inset-top)] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+    <main className="mx-auto flex h-dvh max-w-md flex-col bg-linear-to-b from-[#6a43c4] via-[#4a2684] to-[#2f1758] pt-[env(safe-area-inset-top)] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <header className="flex items-center justify-between px-3">
         <IconButton label="اخرج من الطاولة" onClick={() => (playing ? setLeaving(true) : leaveTable())}><LogOut aria-hidden /></IconButton>
         <h1 className="font-bold">جاكارو<span className="font-normal text-soft">{view.mode === 'team' ? '، فريقين' : '، واحد ضد واحد'}</span></h1>
@@ -83,7 +82,7 @@ function Lobby({ view }: { view: TableView }) {
         {places.map((place) => {
           const seat = view.seats[place]
           return (
-            <li key={place} className="flex min-h-28 flex-col items-center justify-center gap-2 rounded-2xl bg-card p-3" style={{ borderBottom: `4px solid ${SEAT_COLORS[place]}` }}>
+            <li key={place} className="flex min-h-28 flex-col items-center justify-center gap-2 rounded-2xl bg-[#2c1658]/70 p-3" style={{ borderBottom: `4px solid ${SEAT_COLORS[place]}` }}>
               {seat ? <><Avatar user={seat} /><span className="font-bold">{seat.name}</span></> : <span className="text-soft">مقعد فارغ</span>}
               {view.mode === 'team' && <span className="text-sm text-soft">الفريق {(place % 2) + 1}</span>}
             </li>
@@ -208,22 +207,26 @@ function Board({ view, left, pick, picked, target, onPick }: {
   const { me, said } = useApp()
   const game = view.game!
   const placeOf = (seat: number) => (seat - view.me + 4) % 4
-  const surface = ITEMS.find((item) => item.id === me?.board)?.color ?? '#5b3478'
+  const surface = ITEMS.find((item) => item.id === me?.board)?.color
   const { last } = view
   return (
-    <svg viewBox={`0 -20 ${W} ${H + 40}`} className="mx-auto block h-full w-full" role="group" aria-label="لوح جاكارو">
+    <svg viewBox={`-11 -12 ${W + 22} ${H + 28}`} className="mx-auto block h-full w-full" role="group" aria-label="لوح جاكارو">
       <defs>
-        <pattern id="sadu" width="20" height="20" patternUnits="userSpaceOnUse"><image href={sadu} width="20" height="20" /></pattern>
-        <pattern id="sadu-end" y={H} width="20" height="20" patternUnits="userSpaceOnUse"><image href={sadu} width="20" height="20" /></pattern>
+        <radialGradient id="hole" cy="0.7"><stop offset="0.35" stopColor="#2a1208" /><stop offset="1" stopColor="#0c0403" /></radialGradient>
+        <linearGradient id="light" x2="0" y2="1"><stop stopColor="#fff" stopOpacity="0.16" /><stop offset="0.5" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity="0.22" /></linearGradient>
+        <clipPath id="edge"><rect x="-5" y="-5" width={W + 10} height={H + 10} rx="64" /></clipPath>
       </defs>
-      <rect y="-20" width={W} height="20" fill="url(#sadu)" />
-      <rect width={W} height={H} fill={surface} />
-      <rect y={H} width={W} height="20" fill="url(#sadu-end)" />
-      {[[14, 14], [W - 14, 14], [14, H - 14], [W - 14, H - 14]].map(([x, y]) => <path key={`${x}-${y}`} d={starPath(x!, y!, 10)} fill="#e2b769" />)}
-      <path d={starPath(W / 2, H / 2 - 4, 72)} fill="#180b22" fillOpacity="0.35" stroke="#e2b769" strokeWidth="1.5" />
+      {/* A thick wooden board, with a brass line. */}
+      <rect x="-9" y="-5" width={W + 18} height={H + 18} rx="68" fill="#2a1106" />
+      <rect x="-9" y="-9" width={W + 18} height={H + 18} rx="68" fill="#5c3015" stroke="#e8bb62" strokeWidth="1.5" />
+      <g clipPath="url(#edge)">
+        {surface ? <rect x="-5" y="-5" width={W + 10} height={H + 10} fill={surface} /> : <image href={art('plank')} x="-5" y="-5" width={W + 10} height={H + 10} preserveAspectRatio="none" />}
+        <rect x="-5" y="-5" width={W + 10} height={H + 10} fill="url(#light)" />
+      </g>
+      <path d={starPath(W / 2, H / 2 - 4, 72)} fill="#4a2070" stroke="#e8bb62" strokeWidth="2.5" />
       {CELLS.map(({ x, y }, cell) => {
         const start = cell % (TRACK / 4) === 0
-        return <circle key={cell} cx={x} cy={y} r={start ? 8.5 : 6.5} fill="#180b22" stroke={start ? SEAT_COLORS[(cell / (TRACK / 4) + view.me) % 4] : '#e2b76999'} strokeWidth={start ? 2.5 : 1} />
+        return <circle key={cell} cx={x} cy={y} r={start ? 8.5 : 6.5} fill="url(#hole)" stroke={start ? SEAT_COLORS[(cell / (TRACK / 4) + view.me) % 4] : '#e2b76999'} strokeWidth={start ? 2.5 : 1} />
       })}
       {view.seats.map((seat, index) => {
         if (!seat) return null
@@ -238,15 +241,16 @@ function Board({ view, left, pick, picked, target, onPick }: {
               const lane = spotAt(place, DONE + n, n)
               const home = spotAt(place, HOME, n)
               return (
-                <g key={n} fill="#180b22" stroke={color}>
+                <g key={n} fill="url(#hole)" stroke={color}>
                   <circle cx={lane.x} cy={lane.y} r="7.5" strokeWidth="1.5" />
                   <circle cx={home.x} cy={home.y} r="8.5" strokeOpacity="0.55" />
                 </g>
               )
             })}
+            <g transform={`translate(${x - 17} ${y - 63})`}><Avatar user={seat} size={34} /></g>
             {turn && <rect x={x - 26} y={y - 26} width="52" height="52" rx="18" fill="none" stroke={color} strokeWidth="2.5" />}
             <text x={x} y={y + 41} textAnchor="middle" fontSize="13" fontWeight="700" fill={turn ? color : '#f8efdf'}>{label.length > 15 ? `${label.slice(0, 14)}..` : label}</text>
-            <text x={x} y={y + 56} textAnchor="middle" fontSize="11.5" fill="#eadff2">
+            <text x={x} y={y + 56} textAnchor="middle" fontSize="11.5" fill="#ffeedd">
               {turn ? `${left} ث` : `${game.cards[index]} ورق`}{view.mode === 'team' && place === 2 ? '، شريكك' : ''}
             </text>
             {(seat.bot || !seat.online) && (seat.bot
@@ -272,7 +276,7 @@ function Board({ view, left, pick, picked, target, onPick }: {
       {game.marbles.map((row, seat) => view.seats[seat] && row.map((p, marble) => {
         const key = keyOf(seat, marble)
         return (
-          <Marble key={key} place={placeOf(seat)} p={p} marble={marble} color={SEAT_COLORS[seat]!} name={`حجر ${view.seats[seat]!.name}`}
+          <Marble key={key} place={placeOf(seat)} p={p} marble={marble} look={seat} name={`حجر ${view.seats[seat]!.name}`}
             on={picked.includes(key)} onPick={pick.has(key) ? () => onPick(key) : undefined} />
         )
       }))}
@@ -284,8 +288,8 @@ function Board({ view, left, pick, picked, target, onPick }: {
         const { x, y } = homeOf(placeOf(Number(seat)))
         return (
           <motion.g key={id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
-            <rect x={x - 52} y={y - 60} width="104" height="28" rx="14" fill="#e2b769" />
-            <text x={x} y={y - 41} textAnchor="middle" fontSize="14" fontWeight="700" fill="#180b22">{PHRASES[text]}</text>
+            <rect x={x - 52} y={y - 92} width="104" height="28" rx="14" fill="#e2b769" />
+            <text x={x} y={y - 73} textAnchor="middle" fontSize="14" fontWeight="700" fill="#180b22">{PHRASES[text]}</text>
           </motion.g>
         )
       })}
@@ -293,8 +297,8 @@ function Board({ view, left, pick, picked, target, onPick }: {
   )
 }
 
-function Marble({ place, p, marble, color, name, on, onPick }: {
-  place: number; p: number; marble: number; color: string; name: string; on: boolean; onPick?: () => void
+function Marble({ place, p, marble, look, name, on, onPick }: {
+  place: number; p: number; marble: number; look: number; name: string; on: boolean; onPick?: () => void
 }) {
   const before = useRef(p)
   const old = before.current
@@ -312,8 +316,9 @@ function Marble({ place, p, marble, color, name, on, onPick }: {
     <motion.g initial={false} animate={{ x: way.map((point) => point.x), y: way.map((point) => point.y) }} transition={{ duration: walks ? Math.min(0.9, way.length * 0.09) : 0.4, ease: walks ? 'linear' : 'easeInOut' }}>
       <g {...act}>
         {onPick && <><circle r="17" fill="transparent" /><circle r="12" fill="none" stroke="#fff" strokeWidth="2"><animate attributeName="r" values="10;13;10" dur="1.2s" repeatCount="indefinite" /></circle></>}
-        <circle r="8" fill={color} stroke={on ? '#fff' : '#180b22'} strokeWidth={on ? 3 : 1.5} />
-        <circle cx="-2.5" cy="-2.8" r="2.2" fill="#fff" fillOpacity="0.75" />
+        <ellipse cx="1.5" cy="3" rx="8.5" ry="8" fillOpacity="0.4" />
+        {on && <circle r="10.5" fill="none" stroke="#fff" strokeWidth="2.5" />}
+        <image href={art(`marble${look}`)} x="-9.5" y="-9.5" width="19" height="19" />
       </g>
     </motion.g>
   )

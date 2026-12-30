@@ -19,6 +19,7 @@ export class VoiceLink {
   private mic: MediaStream | null = null
   private micLevel: AnalyserNode | null = null
   private closed = false
+  private seated = false
   private readonly timer = setInterval(() => this.measure(), 200)
 
   constructor(room: Room, ice: RTCConfiguration) {
@@ -37,6 +38,8 @@ export class VoiceLink {
     this.mic = stream
     this.micLevel = this.meter(stream)
     this.sendTrack()
+    // The seat can go to another person first. Then the microphone must not stay open.
+    setTimeout(() => !this.seated && this.closeMic(), 5000)
   }
   /** Tries to play again after the phone blocked the sound. */
   unblock() {
@@ -48,7 +51,9 @@ export class VoiceLink {
     this.view = view
     const me = view.guests.find((guest) => guest.session === view.me)
     const seated = !!me && me.mic >= 0
-    if (!seated && this.mic) this.closeMic()
+    // A view from before the seat can come after `openMic`. Close the microphone only when the person leaves a seat.
+    if (!seated && this.seated) this.closeMic()
+    this.seated = seated
     for (const track of this.mic?.getTracks() ?? []) track.enabled = !!me && !me.muted && !me.silenced
     const wanted = new Set(view.guests.filter((guest) => guest.session !== view.me && (seated || guest.mic >= 0)).map((guest) => guest.session))
     for (const id of this.peers.keys()) if (!wanted.has(id)) this.drop(id)
@@ -81,7 +86,8 @@ export class VoiceLink {
   }
   private meter(stream: MediaStream) {
     const level = this.context.createAnalyser()
-    level.fftSize = 512
+    // About 170 ms of sound, so that no short word falls between 2 measurements.
+    level.fftSize = 8192
     this.context.createMediaStreamSource(stream).connect(level)
     return level
   }

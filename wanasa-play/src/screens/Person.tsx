@@ -40,7 +40,7 @@ export function Person({ pid }: { pid: string }) {
           <fieldset><legend className="font-medium">وش المشكلة؟</legend>
             {KINDS.map(([id, text]) => <label key={id} className="flex min-h-11 items-center gap-3"><input type="radio" name="kind" value={id} required className="size-5 accent-brass" />{text}</label>)}
           </fieldset>
-          <label className="font-medium">اشرح لنا<textarea name="note" maxLength={300} rows={3} className="mt-1 w-full rounded-xl border border-line bg-night p-3 font-normal" /></label>
+          <label className="font-medium">اشرح لنا<textarea name="note" maxLength={300} rows={3} className="mt-1 w-full rounded-xl border border-line bg-night p-3 font-normal text-ink" /></label>
           <p className="text-sm text-soft">إذا كنتم في غرفة صوتية، نرفق آخر رسائله المكتوبة فيها.</p>
           <Button type="submit" disabled={busy}>أرسل البلاغ</Button>
         </form>

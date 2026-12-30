@@ -2,12 +2,12 @@ import { useState } from 'react'
 import { MIN_AGE } from '../../shared/protocol.ts'
 import { api } from '../api.ts'
 import { useApp } from '../store.ts'
-import { Button, Field, Sheet, Tabs } from '../ui.tsx'
+import { art, Button, Field, Sheet, Tabs } from '../ui.tsx'
 import { Rules } from './Rules.tsx'
 
 export function Wordmark({ className = '' }: { className?: string }) {
   return (
-    <span className={`inline-flex items-baseline gap-[0.25em] font-kufi font-bold ${className}`}>
+    <span className={`inline-flex items-baseline gap-[0.25em] font-logo font-bold ${className}`}>
       <span className="sr-only">وناسة بلاي</span>
       <span aria-hidden dir="rtl"><bdi dir="ltr">WN</bdi>اسة</span>
       <span aria-hidden dir="ltr">PLAY</span>
@@ -20,13 +20,16 @@ export function Auth() {
   const [mode, setMode] = useState<'new' | 'old'>('new')
   const [rules, setRules] = useState(false)
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-6 px-5 py-8">
-      <header className="-mx-5 -mt-8 bg-lavender text-center">
-        <div aria-hidden className="sadu" />
-        <h1 className="pt-8 font-kufi text-6xl leading-tight font-bold">وناسة بلاي</h1>
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col">
+      <header className="pt-8 text-center">
+        <h1 className="outlined text-5xl leading-relaxed [--edge:#8a2f74]">وناسة بلاي</h1>
         <Wordmark className="text-2xl text-brass" />
-        <p className="mt-2 pb-8 text-lg">العب. تواصل. عِش الوناسة.</p>
+        <p className="mt-1 text-lg">العب. تواصل. عِش الوناسة.</p>
+        <p aria-hidden className="mt-4 flex justify-center">
+          {['hawk', 'reem', 'sultan', 'camel'].map((name) => <img key={name} src={art(name)} alt="" className="-mx-2 w-[27%] max-w-28 self-end" />)}
+        </p>
       </header>
+      <div className="paper flex flex-1 flex-col gap-5 rounded-t-3xl px-5 pt-5 pb-8">
       <Tabs label="الدخول" value={mode} onChange={setMode} options={[['new', 'حساب جديد'], ['old', 'عندي حساب']]} />
       <form
         key={mode}
@@ -57,6 +60,7 @@ export function Auth() {
         )}
         <Button type="submit" disabled={busy}>{mode === 'new' ? 'أنشئ حسابي' : 'ادخل'}</Button>
       </form>
+      </div>
       {rules && <Sheet title="القواعد والخصوصية" onClose={() => setRules(false)}><Rules /></Sheet>}
     </main>
   )

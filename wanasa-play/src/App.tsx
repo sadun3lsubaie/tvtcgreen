@@ -1,10 +1,12 @@
-import { Gamepad2, MessageCircle, Mic, PhoneOff, User } from 'lucide-react'
+import { PhoneOff } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect } from 'react'
 import { api, type ChatRow } from './api.ts'
+import { ChatsIcon, GamesIcon, MeIcon, RoomsIcon } from './icons.tsx'
 import { Auth } from './screens/Auth.tsx'
 import { Chats, ChatScreen } from './screens/Chats.tsx'
 import { Games } from './screens/Games.tsx'
+import { Lobby } from './screens/Lobby.tsx'
 import { MeScreen } from './screens/Me.tsx'
 import { Person } from './screens/Person.tsx'
 import { Rooms } from './screens/Rooms.tsx'
@@ -13,15 +15,15 @@ import { VoiceScreen } from './screens/Voice.tsx'
 import { type Tab, useApp } from './store.ts'
 import { IconButton } from './ui.tsx'
 
-const TABS: [Tab, string, typeof User][] = [
-  ['games', 'الألعاب', Gamepad2],
-  ['rooms', 'الغرف', Mic],
-  ['chats', 'الرسائل', MessageCircle],
-  ['me', 'حسابي', User],
+const TABS: [Tab, string, typeof GamesIcon][] = [
+  ['games', 'الألعاب', GamesIcon],
+  ['rooms', 'الغرف', RoomsIcon],
+  ['chats', 'الرسائل', ChatsIcon],
+  ['me', 'حسابي', MeIcon],
 ]
 
 export function App() {
-  const { ready, me, start, table, voiceOpen, voice, person, chat, tab, chatsTick } = useApp()
+  const { ready, me, start, table, voiceOpen, voice, person, chat, tab, chatsTick, lobby } = useApp()
   useEffect(() => void start(), [start])
   useEffect(() => {
     if (!me) return
@@ -36,9 +38,10 @@ export function App() {
     screen = table ? <Table />
       : voice && voiceOpen ? <VoiceScreen />
       : chat !== null ? <ChatScreen key={chat} id={chat} />
+      : lobby ? <Lobby />
       : (
-        <div className="mx-auto flex min-h-dvh max-w-md flex-col">
-          <main className="flex-1 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-6">
+        <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-linear-to-b from-[#432347] via-[#7c3553] via-40% to-[#67314b]">
+          <main className="flex flex-1 flex-col pt-[max(0.5rem,env(safe-area-inset-top))]">
             {tab === 'games' && <Games />}
             {tab === 'rooms' && <Rooms />}
             {tab === 'chats' && <Chats />}
@@ -69,8 +72,7 @@ function Nav() {
           <IconButton label="اخرج من الغرفة" className="text-night active:bg-black/10" onClick={leaveVoice}><PhoneOff size={20} aria-hidden /></IconButton>
         </div>
       )}
-      <div aria-hidden className="roof -mb-px text-card" />
-      <nav aria-label="الأقسام" className="flex bg-card px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
+      <nav aria-label="الأقسام" className="flex bg-bar px-2 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
         {TABS.map(([id, text, Icon]) => (
           <button
             key={id}
@@ -80,18 +82,20 @@ function Nav() {
               useApp.setState({ tab: id })
               scrollTo(0, 0)
             }}
-            className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-sm font-medium ${tab === id ? 'text-brass' : 'text-soft'}`}
+            className={`relative flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 font-logo text-sm font-bold ${tab === id ? 'text-white [text-shadow:0_0_10px_#7a8cff]' : 'text-[#d3a3d6]'}`}
           >
+            {/* A blue light behind the open section. */}
+            {tab === id && <span aria-hidden className="absolute inset-0 bg-linear-to-b from-[#3d55c4]/70 to-[#2f3f9a]/15 [clip-path:polygon(4%_0,96%_0,86%_100%,14%_100%)]" />}
             <span className="relative">
-              <Icon size={24} aria-hidden />
+              <span className={`block ${tab === id ? '[filter:drop-shadow(0_0_5px_#5f7bff)]' : ''}`}><Icon on={tab === id} /></span>
               {id === 'chats' && unread > 0 && (
-                <span className="absolute -end-3 -top-1.5 grid min-w-5 place-items-center rounded-full bg-brass px-1 text-xs font-bold text-night">
+                <span className="absolute -end-3 -top-1.5 grid min-w-5 place-items-center rounded-full bg-[#ff4d6d] px-1 font-sans text-xs font-bold text-white">
                   {unread > 99 ? 99 : unread}
                   <span className="sr-only"> رسالة جديدة</span>
                 </span>
               )}
             </span>
-            {text}
+            <span className="relative">{text}</span>
           </button>
         ))}
       </nav>

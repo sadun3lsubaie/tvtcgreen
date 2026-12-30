@@ -1,143 +1,153 @@
-import { Bot, Check, KeyRound, Trophy, Users } from 'lucide-react'
+import { Check, ChevronLeft, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { CHALLENGES, CHECKIN, CHECKIN_GEMS, WEEKLY_GEMS } from '../../shared/catalog.ts'
-import type { Mode } from '../../shared/jackaroo.ts'
 import type { UserCard } from '../../shared/protocol.ts'
-import { api, type Me, type Post } from '../api.ts'
-import { CELLS, H, SEAT_COLORS, W } from '../board.ts'
+import { api, type Me, type Post, type RoomRow } from '../api.ts'
 import { useApp } from '../store.ts'
-import { Avatar, Button, Empty, Field, Price, Section, Sheet, Tabs } from '../ui.tsx'
-import { Wordmark } from './Auth.tsx'
+import { art, Avatar, Button, Empty, PictureButton, Price, Section, Sheet, Tabs, type Tile, tileStyle, Top } from '../ui.tsx'
+
+/** Only Jackaroo is ready. The other games are in the plan, and the tile says so. */
+const GAMES: [name: string, picture: string, tile: Tile][] = [
+  ['جاكارو', 'jackarooGame', 'blue'], ['كيرم', 'carrom', 'gold'], ['لودو', 'ludo', 'green'], ['بلوت', 'baloot', 'orange'], ['ألوان', 'colors', 'pink'],
+  ['دومينو', 'domino', 'gold'], ['بلياردو', 'billiard', 'green'], ['سباق الهجن', 'camelRace', 'orange'], ['ألغاز', 'riddles', 'purple'], ['مين الجاسوس', 'spy', 'pink'],
+]
 
 export function Games() {
   const me = useApp((app) => app.me)!
+  const { say, run, busy, joinVoice } = useApp()
   const [posts, setPosts] = useState<Post[]>([])
-  const [ranks, setRanks] = useState(false)
-  useEffect(() => void api<Post[]>('GET', '/posts').then(setPosts, () => {}), [])
+  const [rooms, setRooms] = useState<RoomRow[]>([])
+  const [open, setOpen] = useState<'ranks' | 'daily' | 'challenges' | 'more' | null>(null)
+  useEffect(() => {
+    void api<Post[]>('GET', '/posts').then(setPosts, () => {})
+    void api<RoomRow[]>('GET', '/rooms').then(setRooms, () => {})
+  }, [])
+  const close = () => setOpen(null)
+  const ready = CHALLENGES.some((challenge) => { const state = me.challenges.find(({ id }) => id === challenge.id); return state && !state.claimed && state.n >= challenge.goal })
+  const tile = ([name, picture, color]: (typeof GAMES)[number], small = false) => (
+    <GameTile key={name} name={name} picture={picture} color={color} small={small} soon={name !== 'جاكارو'}
+      onClick={() => (name === 'جاكارو' ? (useApp.setState({ lobby: true }), scrollTo(0, 0)) : say(`${name} قريباً.`))} />
+  )
   return (
-    <div className="flex flex-col gap-7">
-      <header className="flex items-center justify-between gap-3">
-        <h1><Wordmark className="text-xl text-brass" /></h1>
-        <p className="flex gap-4"><Price currency="coins" amount={me.coins} /><Price currency="gems" amount={me.gems} /></p>
-      </header>
-      <Jackaroo />
-      <Daily />
-      <Section title="تحديات اليوم" side={<button type="button" className="flex min-h-11 items-center gap-1.5 font-bold text-brass" onClick={() => setRanks(true)}><Trophy size={18} aria-hidden />الترتيب</button>}>
-        <Challenges />
-      </Section>
-      <Section title="الأخبار والفعاليات">
-        {posts.length === 0 ? <Empty>ما فيه فعاليات الآن.</Empty> : (
+    <>
+      <Top side={<>
+        <PictureButton picture="giftBox" label="التحديات" dot={ready} onClick={() => setOpen('challenges')} />
+        <PictureButton picture="trophy" label="الترتيب" onClick={() => setOpen('ranks')} />
+        <PictureButton picture="calendar" label="الحضور اليومي" dot={!me.checkin.done} onClick={() => setOpen('daily')} />
+      </>}>
+        <h1 className="sr-only">وناسة بلاي</h1>
+        <Balance />
+      </Top>
+      <div className="flex flex-col gap-6 px-4 pt-3 pb-6">
+        <section aria-label="ألعاب">
+          <h2 className="mb-2 text-lg font-bold">ألعاب</h2>
+          <div className="grid grid-cols-3 gap-x-3 gap-y-4">
+            {GAMES.slice(0, 5).map((game) => tile(game))}
+            <button type="button" onClick={() => setOpen('more')} className="relative grid aspect-[5/6] content-end overflow-hidden rounded-2xl p-2 active:translate-y-0.5" style={tileStyle('purple')}>
+              <span aria-hidden className="absolute inset-x-2 top-2 grid grid-cols-2 place-items-center gap-1.5">
+                {['camelRace', 'spy', 'riddles', 'domino'].map((name) => <span key={name} className="grid size-10 place-items-center rounded-full bg-white/75"><img src={art(name)} alt="" className="size-9" /></span>)}
+              </span>
+              <span className="outlined relative text-center text-[1.35rem] leading-tight">المزيد</span>
+            </button>
+          </div>
+        </section>
+        <section>
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-bold">الدردشة واللعب</h2>
+            <button type="button" className="flex min-h-11 items-center text-soft" onClick={() => useApp.setState({ tab: 'rooms' })}>المزيد<ChevronLeft size={16} aria-hidden /></button>
+          </div>
+          {rooms.length === 0 && <p className="rounded-xl bg-black/15 px-4 py-5 text-center text-soft">ما فيه غرف الآن. افتح غرفتك من قسم الغرف.</p>}
           <ul className="flex flex-col gap-3">
-            {posts.map((post) => (
-              <li key={post.id} className="rounded-2xl bg-card p-4">
-                <p className="text-sm text-soft">{post.kind === 'event' ? 'فعالية' : 'خبر'}{post.ends && `، تنتهي ${new Date(post.ends).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long' })}`}</p>
-                <h3 className="font-bold">{post.title}</h3>
-                <p className="whitespace-pre-line text-soft">{post.body}</p>
+            {rooms.slice(0, 5).map((room) => (
+              <li key={room.id}>
+                <button type="button" disabled={busy} onClick={() => (room.secret && !room.mine ? useApp.setState({ tab: 'rooms' }) : void run(() => joinVoice(room.id)))}
+                  className="paper relative flex w-full items-center gap-4 rounded-xl px-4 py-3 text-start shadow-[0_3px_0_#8a5a80] active:translate-y-0.5">
+                  <Avatar user={room.owner} size={58} />
+                  <span className="min-w-0 flex-1"><span className="block truncate font-bold">{room.name}</span><span className="block truncate text-sm text-soft">تفاعل الغرفة: <strong className="text-brass">{room.heat}</strong></span></span>
+                  <span className="absolute end-0 top-0 flex items-center gap-1 rounded-ss-none rounded-se-xl rounded-es-xl bg-raised px-3 py-0.5 text-sm font-bold tabular-nums"><Users size={13} aria-label="الحضور" />{room.people}</span>
+                </button>
               </li>
             ))}
           </ul>
+        </section>
+        {posts.length > 0 && (
+          <Section title="الأخبار والفعاليات">
+            <ul className="flex flex-col gap-3">
+              {posts.map((post) => (
+                <li key={post.id} className="paper rounded-xl p-4">
+                  <p className="text-sm text-soft">{post.kind === 'event' ? 'فعالية' : 'خبر'}{post.ends && `، تنتهي ${new Date(post.ends).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long' })}`}</p>
+                  <h3 className="font-bold">{post.title}</h3>
+                  <p className="whitespace-pre-line text-soft">{post.body}</p>
+                </li>
+              ))}
+            </ul>
+          </Section>
         )}
-      </Section>
-      {ranks && <Ranks onClose={() => setRanks(false)} />}
-    </div>
-  )
-}
-
-function Jackaroo() {
-  const { joinTable, busy } = useApp()
-  const [mode, setMode] = useState<Mode>('team')
-  const [length, setLength] = useState<'quick' | 'full'>('quick')
-  const [code, setCode] = useState<string | null>(null)
-  const [help, setHelp] = useState(false)
-  const quick = length === 'quick'
-  return (
-    <section className="relative -mx-4 overflow-hidden bg-lavender">
-      <div aria-hidden className="sadu" />
-      <svg aria-hidden viewBox={`0 0 ${W} ${H}`} className="absolute -end-20 -top-10 w-64 -rotate-12">
-        {CELLS.map(({ x, y }, cell) => <circle key={cell} cx={x} cy={y} r="7" fill={cell % 5 === 0 ? SEAT_COLORS[(cell / 5) % 4] : '#2a1539'} />)}
-      </svg>
-      <div className="relative px-4 pt-6 pb-6">
-        <h2 className="font-kufi text-6xl leading-tight font-bold">جاكارو</h2>
-        <button type="button" className="min-h-11 font-bold text-brass underline underline-offset-4" onClick={() => setHelp(true)}>كيف ألعب؟</button>
-        <div className="mt-6 flex flex-col gap-2">
-          <Tabs label="عدد اللاعبين" value={mode} onChange={setMode} options={[['team', 'فريقين، 4'], ['solo', 'واحد ضد واحد']]} />
-          <Tabs label="طول المباراة" value={length} onChange={setLength} options={[['quick', 'سريعة'], ['full', 'كاملة']]} />
-        </div>
-        <Button className="mt-4 w-full text-lg" disabled={busy} onClick={() => void joinTable({ mode, quick, open: true })}>العب الآن</Button>
-        <div className="mt-2 grid grid-cols-3 gap-2">
-          <Button look="second" className="flex-col gap-1 px-1 py-2 text-sm" disabled={busy} onClick={() => void joinTable({ mode, quick, open: false })}><Users size={20} aria-hidden />مع أصدقاء</Button>
-          <Button look="second" className="flex-col gap-1 px-1 py-2 text-sm" disabled={busy} onClick={() => setCode('')}><KeyRound size={20} aria-hidden />عندي رمز</Button>
-          <Button look="second" className="flex-col gap-1 px-1 py-2 text-sm" disabled={busy} onClick={() => void joinTable({ mode, quick, open: false, bots: true })}><Bot size={20} aria-hidden />تدريب</Button>
-        </div>
       </div>
-      <div aria-hidden className="sadu" />
-      {code !== null && (
-        <Sheet title="ادخل برمز" onClose={() => setCode(null)}>
-          <form className="flex flex-col gap-4" onSubmit={(event) => (event.preventDefault(), void joinTable(code.trim()))}>
-            <Field label="رمز الطاولة" dir="ltr" autoCapitalize="none" autoCorrect="off" autoComplete="off" required maxLength={20} value={code} onChange={(event) => setCode(event.target.value)} />
-            <Button type="submit" disabled={busy}>ادخل</Button>
-          </form>
-        </Sheet>
-      )}
-      {help && <Sheet title="كيف ألعب جاكارو؟" onClose={() => setHelp(false)}><Help /></Sheet>}
-    </section>
+      {open === 'ranks' && <Ranks onClose={close} />}
+      {open === 'daily' && <Daily onClose={close} />}
+      {open === 'challenges' && <Sheet title="تحديات اليوم" onClose={close}><Challenges /></Sheet>}
+      {open === 'more' && <Sheet title="المزيد من الألعاب" onClose={close}><div className="grid grid-cols-3 gap-x-3 gap-y-4 pb-2">{GAMES.slice(5).map((game) => tile(game, true))}</div></Sheet>}
+    </>
   )
 }
 
-const CARDS = [
-  ['A', 'خرّج حجر، أو امش 1 أو 11'], ['K', 'خرّج حجر، أو امش 13. كل حجر في طريقه يرجع للبيت'], ['Q', 'امش 12'], ['J', 'بدّل حجرك مع حجر لاعب آخر'],
-  ['10', 'امش 10، أو احرق ورقة للاعب بعدك ويضيع دوره'], ['7', 'امش 7، أو قسمها على حجرين'], ['5', 'امش 5، أو قدّم حجر لاعب آخر 5'], ['4', 'ارجع 4'], ['غيرها', 'امش بعدد الورقة'],
-]
-function Help() {
+export function Balance() {
+  const me = useApp((app) => app.me)!
   return (
-    <div className="flex flex-col gap-4 leading-relaxed">
-      <p>وصّل كل أحجارك لممر الأمان قبل منافسك. في الفريقين، لازم أحجارك وأحجار شريكك.</p>
-      <dl className="flex flex-col divide-y divide-line">
-        {CARDS.map(([name, text]) => <div key={name} className="flex gap-4 py-2"><dt className="w-12 shrink-0 font-extrabold text-brass">{name}</dt><dd>{text}</dd></div>)}
-      </dl>
-      <ul className="flex list-disc flex-col gap-2 ps-5">
-        <li>إذا وقفت على حجر، يرجع لبيته.</li>
-        <li>الحجر على خانة بدايته محمي، وما أحد يعديه.</li>
-        <li>ما تقدر تعدي حجرك أنت.</li>
-        <li>الممر يحتاج العدد بالضبط.</li>
-        <li>إذا ما عندك أي حركة، ترمي ورقة.</li>
-        <li>إذا خلصت أحجارك، تلعب بأحجار شريكك.</li>
-        <li>في المباراة السريعة، حجران من أحجارك واصلين من البداية.</li>
-      </ul>
-    </div>
+    <p className="flex gap-2 text-sm">
+      <Price currency="coins" amount={me.coins} className="rounded-full bg-black/25 py-0.5 ps-1 pe-3" />
+      <Price currency="gems" amount={me.gems} className="rounded-full bg-black/25 py-0.5 ps-1 pe-3" />
+    </p>
   )
 }
 
-function Daily() {
+function GameTile({ name, picture, color, soon, small, onClick }: { name: string; picture: string; color: Tile; soon: boolean; small: boolean; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="relative grid aspect-[5/6] content-end overflow-hidden rounded-2xl p-1.5 active:translate-y-0.5" style={tileStyle(color)}>
+      <svg aria-hidden viewBox="0 0 100 120" className="absolute inset-0 size-full fill-white/35"><path d="M16 14l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1zM86 62l2.500 5.500 6 1-4.500 4 1 6-5-3-5 3 1-6-4.500-4 6-1z" /><circle cx="86" cy="16" r="2.500" /><circle cx="10" cy="66" r="2" /></svg>
+      <img src={art(picture)} alt="" className="absolute inset-x-0 top-0 w-full scale-105" />
+      <span className={`outlined relative text-center leading-tight ${small ? 'text-base' : name.length > 6 ? 'text-lg' : 'text-[1.5rem]'}`}>{name}</span>
+      {soon && <span className="absolute end-0 top-0 rounded-es-xl bg-[#46213f]/85 px-2 py-0.5 text-xs font-bold text-white">قريباً</span>}
+    </button>
+  )
+}
+
+/** The check-in of 7 days. */
+export function Daily({ onClose }: { onClose: () => void }) {
   const { me, run, say, busy } = useApp()
   const { done, streak } = me!.checkin
   return (
-    <Section title="حضورك اليومي" side={
-      <Button className="min-h-11" look={done ? 'line' : 'main'} disabled={done || busy} onClick={() => void run(async () => {
-        useApp.setState({ me: await api<Me>('POST', '/checkin') })
-        say('أخذت مكافأة اليوم.')
-      })}>{done ? 'حضرت اليوم' : 'احضر'}</Button>
-    }>
-      <ol className="grid grid-cols-7 gap-1.5">
+    <Sheet title="مكافأة الحضور اليومي" onClose={onClose}>
+      <p className="mb-3 text-soft">احضر 7 أيام متتالية. اليوم السابع معه {CHECKIN_GEMS} جواهر.</p>
+      <ol className="grid grid-cols-3 gap-2.5">
         {CHECKIN.map((coins, day) => {
           const got = day < streak
+          const next = day === streak && !done
           return (
-            <li key={day} className={`flex flex-col items-center gap-1 rounded-xl py-2 text-sm ${got ? 'bg-brass text-night' : day === streak && !done ? 'bg-raised ring-2 ring-brass' : 'bg-card'}`}>
-              <span>{day + 1}</span>
-              {got ? <Check size={18} aria-label="حضرت" /> : <strong className="tabular-nums">{coins}</strong>}
+            <li key={day} className={`relative flex flex-col items-center gap-1 overflow-hidden rounded-xl bg-raised/70 pt-7 pb-2 ${day === 6 ? 'col-span-3' : ''} ${next ? 'ring-2 ring-brass' : ''}`}>
+              <span className="absolute end-0 top-0 rounded-es-lg bg-[#f0c4e6] px-2 text-sm font-bold text-[#8a1f77]">يوم {day + 1}</span>
+              <span className="relative">
+                <img src={art('coin')} alt="" className={`${day === 6 ? 'size-20' : 'size-14'} ${got ? 'opacity-30' : ''}`} />
+                {got && <Check size={26} strokeWidth={3} aria-label="حضرت" className="absolute inset-0 m-auto rounded-full bg-white p-1 text-brass" />}
+              </span>
+              <strong className="tabular-nums">{coins} عملة{day === 6 && ` و${CHECKIN_GEMS} جواهر`}</strong>
             </li>
           )
         })}
       </ol>
-      <p className="mt-2 text-sm text-soft">اليوم السابع معه {CHECKIN_GEMS} جواهر.</p>
-    </Section>
+      <Button className="mt-4 w-full" disabled={done || busy} onClick={() => void run(async () => {
+        useApp.setState({ me: await api<Me>('POST', '/checkin') })
+        say('أخذت مكافأة اليوم.')
+      })}>{done ? 'حضرت اليوم' : 'احضر'}</Button>
+    </Sheet>
   )
 }
 
-function Challenges() {
+export function Challenges() {
   const { me, run, say, busy } = useApp()
   return (
-    <ul className="divide-y divide-line/60 rounded-2xl bg-card px-4">
+    <ul className="divide-y divide-line/60 rounded-xl bg-card px-4">
       {CHALLENGES.map((challenge) => {
         const { n, claimed } = me!.challenges.find((state) => state.id === challenge.id)!
         const full = n >= challenge.goal
@@ -160,11 +170,11 @@ function Challenges() {
   )
 }
 
-type Row = Omit<UserCard, 'level' | 'rank'> & { score: number }
-function Ranks({ onClose }: { onClose: () => void }) {
+export type RankRow = Omit<UserCard, 'level' | 'rank'> & { score: number }
+export function Ranks({ onClose, first = 'wins' }: { onClose: () => void; first?: 'wins' | 'hearts' }) {
   const { run, me } = useApp()
-  const [kind, setKind] = useState<'wins' | 'hearts'>('wins')
-  const [data, setData] = useState<Record<'wins' | 'hearts', Row[]> | null>(null)
+  const [kind, setKind] = useState<'wins' | 'hearts'>(first)
+  const [data, setData] = useState<Record<'wins' | 'hearts', RankRow[]> | null>(null)
   useEffect(() => void run(async () => setData(await api('GET', '/ranks'))), [run])
   return (
     <Sheet title="الترتيب" onClose={onClose}>

@@ -17,6 +17,8 @@ type App = {
   /** The profile sheet. */
   person: string | null
   chat: number | null
+  /** True while the page of the game is open. */
+  lobby: boolean
   /** Grows when the server says that a list changed. */
   chatsTick: number
   friendsTick: number
@@ -80,6 +82,7 @@ export const useApp = create<App>((set, get) => {
     toast: null,
     person: null,
     chat: null,
+    lobby: false,
     chatsTick: 0,
     friendsTick: 0,
     unread: 0,
@@ -118,7 +121,7 @@ export const useApp = create<App>((set, get) => {
       inbox = null
       old?.leave().catch(() => {})
       setToken(null)
-      set({ me: null, person: null, chat: null, unread: 0 })
+      set({ me: null, person: null, chat: null, lobby: false, unread: 0 })
     },
     say(text, bad = false) {
       const id = ++toastId

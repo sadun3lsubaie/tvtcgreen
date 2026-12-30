@@ -5,13 +5,13 @@ export type Price = { currency: Currency; amount: number }
 export const START_COINS = 500
 
 export const GIFTS = [
-  { id: 'dates', name: 'تمر وقهوة', icon: 'coffee', currency: 'coins', amount: 10 },
-  { id: 'rose', name: 'وردة طائفية', icon: 'flower', currency: 'coins', amount: 30 },
-  { id: 'oud', name: 'بخور عود', icon: 'flame', currency: 'coins', amount: 80 },
-  { id: 'falcon', name: 'صقر', icon: 'bird', currency: 'coins', amount: 250 },
-  { id: 'tent', name: 'خيمة', icon: 'tent', currency: 'gems', amount: 20 },
-  { id: 'palace', name: 'قصر', icon: 'castle', currency: 'gems', amount: 100 },
-] as const satisfies readonly ({ id: string; name: string; icon: string } & Price)[]
+  { id: 'dates', name: 'تمر وقهوة', currency: 'coins', amount: 10 },
+  { id: 'rose', name: 'وردة طائفية', currency: 'coins', amount: 30 },
+  { id: 'oud', name: 'بخور عود', currency: 'coins', amount: 80 },
+  { id: 'falcon', name: 'صقر', currency: 'coins', amount: 250 },
+  { id: 'tent', name: 'خيمة', currency: 'gems', amount: 20 },
+  { id: 'palace', name: 'قصر', currency: 'gems', amount: 100 },
+] as const satisfies readonly ({ id: string; name: string } & Price)[]
 
 export type ItemKind = 'frame' | 'board'
 export const ITEMS = [
