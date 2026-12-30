@@ -27,7 +27,7 @@ export function Person({ pid }: { pid: string }) {
       await load()
       useApp.setState({ friendsTick: useApp.getState().friendsTick + 1 })
     })
-  if (part === 'gift') return <GiftSheet to={user.name} onClose={() => setPart(null)} onSend={(gift) => void run(async () => (useApp.setState({ me: await api<Me>('POST', '/gift', { pid, gift }) }), say('وصلت هديتك.'), await load()))} />
+  if (part === 'gift') return <GiftSheet to={user.name} onClose={() => setPart(null)} onSend={(gift) => void run(async () => (useApp.setState({ me: await api<Me>('POST', '/gift', { pid, gift }) }), useApp.getState().showGift({ from: me!, to: user.name, toPid: pid, gift }), await load()))} />
   if (part === 'report') {
     return (
       <Sheet title={`بلاغ عن ${user.name}`} onClose={() => setPart(null)}>

@@ -2,17 +2,19 @@ import { ChevronDown, Gift, PhoneOff, Send, Users } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { GIFTS } from '../../shared/catalog.ts'
-import { MICS, type VoiceGuest, type VoiceMessage } from '../../shared/protocol.ts'
+import { MICS, REACTS, type VoiceGuest } from '../../shared/protocol.ts'
 import { GiftIcon, HouseIcon, LockIcon, MicIcon, SeatRing } from '../icons.tsx'
 import { useApp } from '../store.ts'
-import { Avatar, Button, art, GIFT_ART, IconButton, Price, Sheet } from '../ui.tsx'
+import { Avatar, Button, art, GIFT_ART, IconButton, Price, reactPhoto, Sheet } from '../ui.tsx'
 
 export function VoiceScreen() {
-  const { voice, voiceView: view, voiceChat, leaveVoice, link, say } = useApp()
+  const { voice, voiceView: view, voiceChat, leaveVoice, link, say, reacts } = useApp()
   const [speaking, setSpeaking] = useState(new Set<string>())
   const [blocked, setBlocked] = useState(false)
   const [guest, setGuest] = useState<string | null>(null)
   const [gift, setGift] = useState<string | null>(null)
+  /** The last gift, for the button that sends it again. */
+  const [again, setAgain] = useState<{ pid: string; gift: string; n: number } | null>(null)
   const [people, setPeople] = useState(false)
   const [text, setText] = useState('')
   const end = useRef<HTMLDivElement>(null)
@@ -25,6 +27,11 @@ export function VoiceScreen() {
     }
   }, [link])
   useEffect(() => void end.current?.scrollIntoView({ block: 'end' }), [voiceChat.length])
+  useEffect(() => {
+    if (!again) return
+    const timer = setTimeout(() => setAgain(null), 5000)
+    return () => clearTimeout(timer)
+  }, [again])
   if (!view || !voice) return <main role="status" className="grid min-h-dvh place-items-center text-soft">ندخل الغرفة</main>
 
   const me = view.guests.find((other) => other.session === view.me)
@@ -37,6 +44,10 @@ export function VoiceScreen() {
     } catch {
       say('اسمح بالمايك من إعدادات الجوال، ثم حاول مرة أخرى.', true)
     }
+  }
+  function give(pid: string, id: string) {
+    voice!.send('gift', { pid, gift: id })
+    setAgain((old) => ({ pid, gift: id, n: (old?.n ?? 0) + 1 }))
   }
   return (
     <main className="relative isolate mx-auto flex h-dvh max-w-md flex-col bg-room pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
@@ -60,10 +71,11 @@ export function VoiceScreen() {
           const seated = view.guests.find((other) => other.mic === mic)
           const shut = view.locked.includes(mic)
           return (
-            <li key={mic} className="flex flex-col items-center gap-1.5">
+            <li key={mic} data-seat={seated?.pid} className="relative flex flex-col items-center gap-1.5">
+              {seated && <Floating reacts={reacts.filter((item) => item.pid === seated.pid)} />}
               {seated ? (
                 <button type="button" onClick={() => setGuest(seated.pid)} className="flex flex-col items-center gap-1.5">
-                  <span className={`relative rounded-full transition-shadow ${speaking.has(seated.session) ? 'shadow-[0_0_0_4px_#67d9a8]' : ''}`}>
+                  <span className={`relative rounded-full transition-shadow ${speaking.has(seated.session) ? 'talking shadow-[0_0_0_4px_#67d9a8]' : ''}`}>
                     <Avatar user={seated} size={68} />
                     <span className={`absolute -end-1 -bottom-0.5 grid size-6 place-items-center rounded-full bg-mic/85 ${seated.muted || seated.silenced ? 'text-mic-off' : 'text-mic-on'}`}>
                       {seated.muted || seated.silenced ? <MicIcon off size={15} label="المايك مغلق" /> : <MicIcon size={15} label="المايك مفتوح" />}
@@ -100,7 +112,13 @@ export function VoiceScreen() {
         <div ref={end} />
       </div>
 
-      <form className="flex items-center gap-2 px-3 pt-2" onSubmit={(event) => {
+      <div className="relative flex justify-between px-3 pt-1.5" role="group" aria-label="تفاعل">
+        <Floating reacts={reacts.filter((item) => !view.guests.some((other) => other.pid === item.pid && other.mic >= 0))} />
+        {REACTS.map((react) => (
+          <motion.button key={react} type="button" aria-label={REACT_NAMES[react]} whileTap={{ scale: 1.45, rotate: -12 }} className="grid size-11 place-items-center" onClick={() => voice.send('react', { react })}><img src={reactPhoto(react)} alt="" className="size-8" /></motion.button>
+        ))}
+      </div>
+      <form className="flex items-center gap-2 px-3 pt-1" onSubmit={(event) => {
         event.preventDefault()
         if (!text.trim()) return
         voice.send('chat', { text })
@@ -119,7 +137,7 @@ export function VoiceScreen() {
           : <IconButton label="أرسل هدية" className="rounded-full bg-pink" onClick={() => setPeople(true)}><GiftIcon /></IconButton>}
       </form>
 
-      <GiftShow message={voiceChat.at(-1)} />
+      <AnimatePresence>{again && !gift && !people && view.guests.some((other) => other.pid === again.pid) && <Again gift={again.gift} n={again.n} onClick={() => give(again.pid, again.gift)} />}</AnimatePresence>
       {people && (
         <Sheet title="الحضور" onClose={() => setPeople(false)}>
           <ul>{view.guests.map((other) => (
@@ -134,32 +152,21 @@ export function VoiceScreen() {
       {chosen && chosen.session !== view.me && !gift && (
         <GuestSheet guest={chosen} owner={view.owner} onClose={() => setGuest(null)} onGift={() => (setGuest(null), setGift(chosen.pid))} />
       )}
-      {gift && <GiftSheet to={view.guests.find((other) => other.pid === gift)?.name ?? ''} onClose={() => setGift(null)} onSend={(id) => voice.send('gift', { pid: gift, gift: id })} />}
+      {gift && <GiftSheet to={view.guests.find((other) => other.pid === gift)?.name ?? ''} onClose={() => setGift(null)} onSend={(id) => give(gift, id)} />}
     </main>
   )
 }
 
-/** Shows a new gift large, for a short time. */
-function GiftShow({ message }: { message?: VoiceMessage }) {
-  const [shown, setShown] = useState<VoiceMessage | null>(null)
-  useEffect(() => {
-    if (message?.kind !== 'gift' || Date.now() - message.at > 5000) return
-    setShown(message)
-    const timer = setTimeout(() => setShown(null), 2600)
-    return () => clearTimeout(timer)
-  }, [message])
-  return (
-    <AnimatePresence>
-      {shown?.kind === 'gift' && (
-        <motion.div key={shown.at} aria-hidden className="pointer-events-none fixed inset-x-0 top-1/3 z-20 grid justify-items-center"
-          initial={{ opacity: 0, scale: 0.4, y: 80 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, y: -60 }} transition={{ type: 'spring', stiffness: 220, damping: 16 }}>
-          <img src={art(GIFT_ART[shown.gift]!)} alt="" className="size-64 drop-shadow-[0_12px_30px_#180b22]" />
-          <p className="rounded-xl bg-brass px-5 py-2 text-lg font-bold text-night">{shown.from.name} أهدى {shown.to}</p>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  )
-}
+const REACT_NAMES = { heart: 'قلب', fire: 'نار', clap: 'تصفيق', laugh: 'ضحك', wow: 'إعجاب', party: 'احتفال' }
+/** The quick pictures go up from the person who sent them. */
+const Floating = ({ reacts }: { reacts: { id: number; react: string }[] }) => (
+  <span aria-hidden className="pointer-events-none absolute inset-x-0 top-4 z-10 grid justify-items-center">
+    {reacts.map(({ id, react }) => (
+      <motion.img key={id} src={reactPhoto(react)} alt="" className="col-start-1 row-start-1 size-12"
+        initial={{ y: 0, scale: 0.2, opacity: 0 }} animate={{ y: [0, -40, -120], x: [0, (id % 5) * 9 - 18, (id % 3) * 16 - 16], scale: [0.2, 1.3, 0.9], opacity: [0, 1, 0], rotate: [0, (id % 2 ? 14 : -14), 0] }} transition={{ duration: 2.2, ease: 'easeOut' }} />
+    ))}
+  </span>
+)
 
 function GuestSheet({ guest, owner, onClose, onGift }: { guest: VoiceGuest; owner: boolean; onClose: () => void; onGift: () => void }) {
   const voice = useApp((app) => app.voice)!
@@ -179,22 +186,48 @@ function GuestSheet({ guest, owner, onClose, onGift }: { guest: VoiceGuest; owne
   )
 }
 
+/** What each gift does in its show. */
+const ABOUT_GIFT: Record<string, string> = {
+  dates: 'الدلة تصب القهوة قدام الجميع.', rose: 'تتمايل الوردة وينزل الورد.', oud: 'يطلع البخور ويعطر المجلس.',
+  falcon: 'وسام الصقر يطير ثم ينزل.', tent: 'تنصب الخيمة تحت النجوم.', palace: 'يطلع القصر من الرمل، ومعه ألعاب نارية.',
+}
+
+/** The person chooses a gift, looks at it, then sends it. */
 export function GiftSheet({ to, onClose, onSend }: { to: string; onClose: () => void; onSend: (gift: string) => void }) {
   const me = useApp((app) => app.me)!
+  const [id, setId] = useState<string>(GIFTS[1].id)
+  const chosen = GIFTS.find((gift) => gift.id === id)!
+  const missing = chosen.amount - me[chosen.currency]
   return (
     <Sheet title={`هدية إلى ${to}`} onClose={onClose}>
-      <p className="mb-3 flex gap-4 text-soft">رصيدك <Price currency="coins" amount={me.coins} /><Price currency="gems" amount={me.gems} /></p>
-      <div className="grid grid-cols-3 gap-2">
-        {GIFTS.map((gift) => {
-          const missing = gift.amount - me[gift.currency]
-          return (
-            <button key={gift.id} type="button" disabled={missing > 0} onClick={() => (onSend(gift.id), onClose())} className="flex flex-col items-center gap-1.5 rounded-2xl bg-raised px-2 py-3 disabled:cursor-not-allowed">
-              <img src={art(GIFT_ART[gift.id]!)} alt="" className={`size-20 ${missing > 0 ? 'opacity-50 grayscale-50' : ''}`} /><span className="font-bold">{gift.name}</span><Price currency={gift.currency} amount={gift.amount} />
-              {missing > 0 && <span className="text-sm text-soft">ينقصك {missing.toLocaleString('en')}</span>}
-            </button>
-          )
-        })}
+      <div className="relative -mx-5 -mt-1 mb-3 flex h-40 items-center gap-2 overflow-hidden bg-linear-to-l from-room to-violet-deep px-4 text-white">
+        <span aria-hidden className="rays absolute -end-16 -top-20 size-80" />
+        <motion.img key={id} src={art(GIFT_ART[id]!)} alt="" className="relative order-2 ms-auto size-36" initial={{ scale: 0.5, rotate: -18, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 14 }} />
+        <div className="relative min-w-0"><p className="text-xl font-extrabold">{chosen.name}</p><p className="text-pretty text-white/85">{ABOUT_GIFT[id]}</p></div>
+      </div>
+      <div className="grid grid-cols-3 gap-2" role="group" aria-label="الهدايا">
+        {GIFTS.map((gift) => (
+          <button key={gift.id} type="button" aria-pressed={gift.id === id} onClick={() => setId(gift.id)} className={`flex flex-col items-center gap-1 rounded-2xl bg-raised px-1 py-2 transition-[scale,box-shadow] active:scale-95 ${gift.id === id ? 'ring-3 ring-brass' : ''}`}>
+            <img src={art(GIFT_ART[gift.id]!)} alt="" className={`size-16 ${gift.id === id ? 'floaty' : ''}`} /><span className="text-sm font-bold">{gift.name}</span><Price currency={gift.currency} amount={gift.amount} />
+          </button>
+        ))}
+      </div>
+      <div className="mt-3 flex items-center justify-between gap-3">
+        <p className="flex flex-col text-sm text-soft">رصيدك<span className="flex gap-3 text-base text-ink"><Price currency="coins" amount={me.coins} /><Price currency="gems" amount={me.gems} /></span></p>
+        <Button className="min-w-44" disabled={missing > 0} onClick={() => (onSend(id), onClose())}>{missing > 0 ? `ينقصك ${missing.toLocaleString('en')}` : 'أرسل الهدية'}</Button>
       </div>
     </Sheet>
+  )
+}
+
+/** A large button that sends the same gift again. It goes away after 5 seconds. */
+function Again({ gift, n, onClick }: { gift: string; n: number; onClick: () => void }) {
+  return (
+    <motion.button type="button" aria-label={`كرر ${GIFTS.find((item) => item.id === gift)?.name}`} onClick={onClick} whileTap={{ scale: 0.86 }}
+      initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={{ type: 'spring', stiffness: 400, damping: 18 }}
+      className="absolute end-3 bottom-32 z-10 grid size-24 place-items-center rounded-full bg-pink shadow-[0_6px_24px_#0009]">
+      <svg key={n} aria-hidden viewBox="0 0 100 100" className="absolute inset-0 -rotate-90"><circle cx="50" cy="50" r="46" fill="none" stroke="#ffd37a" strokeWidth="6" pathLength="1" strokeDasharray="1" className="drain" /></svg>
+      <img src={art(GIFT_ART[gift]!)} alt="" className="size-12" /><span className="-mt-4 font-extrabold">كرر</span>
+    </motion.button>
   )
 }

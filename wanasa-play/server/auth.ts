@@ -1,5 +1,6 @@
 import { createHash, randomBytes, randomInt, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
+import { FACE_COUNT } from '../shared/protocol.ts'
 import { all, one, run, transaction } from './db.ts'
 import { credit } from './economy.ts'
 import { START_COINS } from '../shared/catalog.ts'
@@ -61,7 +62,7 @@ export async function register(input: { username: string; password: string; name
     const id = Number(
       run(
         'INSERT INTO users (pid, username, pass, name, born, avatar, created) VALUES (?, ?, ?, ?, ?, ?, ?)',
-        pid, input.username, pass, input.name, input.born, randomInt(8), Date.now(),
+        pid, input.username, pass, input.name, input.born, randomInt(FACE_COUNT), Date.now(),
       ).lastInsertRowid,
     )
     credit(id, 'coins', START_COINS, 'هدية البداية')

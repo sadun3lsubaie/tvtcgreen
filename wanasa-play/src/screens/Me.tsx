@@ -46,7 +46,7 @@ export function MeScreen() {
         ))}
       </ul>
       <Menu>
-        <Row picture={FACES[me.avatar]!.art} name="الصورة والاسم" onClick={() => setSheet('edit')} />
+        <Row picture={<Avatar user={me} size={36} />} name="الصورة والاسم" onClick={() => setSheet('edit')} />
         <Row picture="gem" name="محفظتي" onClick={() => setSheet('ledger')}><Price currency="coins" amount={me.coins} /><Price currency="gems" amount={me.gems} /></Row>
         <Row picture="giftBox" name="المتجر" onClick={() => setSheet('shop')} />
         <Row picture="calendar" name="مركز المكافآت" onClick={() => setSheet('daily')}>{me.checkin.done ? 'حضرت اليوم' : 'احضر الآن'}</Row>
@@ -85,9 +85,9 @@ export function MeScreen() {
 }
 
 const Menu = ({ children }: { children: ReactNode }) => <div className="paper flex flex-col rounded-2xl py-2">{children}</div>
-const Row = ({ picture, name, children, onClick }: { picture: string; name: string; children?: ReactNode; onClick: () => void }) => (
+const Row = ({ picture, name, children, onClick }: { picture: ReactNode; name: string; children?: ReactNode; onClick: () => void }) => (
   <button type="button" onClick={onClick} className="flex min-h-14 items-center gap-3 px-4 text-start active:bg-raised">
-    <img src={art(picture)} alt="" className="size-9" /><span className="flex-1 font-bold">{name}</span>
+    {typeof picture === 'string' ? <img src={art(picture)} alt="" className="size-9" /> : picture}<span className="flex-1 font-bold">{name}</span>
     <span className="flex gap-3 text-sm font-bold text-gold">{children}</span><ChevronLeft size={18} aria-hidden className="text-soft" />
   </button>
 )
@@ -145,8 +145,8 @@ function Edit({ onClose }: { onClose: () => void }) {
         void run(async () => (useApp.setState({ me: await api<Me>('POST', '/me', { name: form.get('name'), bio: form.get('bio'), avatar }) }), onClose()))
       }}>
         <div role="group" aria-label="الصورة" className="grid grid-cols-4 justify-items-center gap-3">
-          {FACES.map((face, index) => (
-            <button key={face.name} type="button" aria-label={face.name} aria-pressed={avatar === index} onClick={() => setAvatar(index)} className={`rounded-full p-1 ${avatar === index ? 'ring-3 ring-brass' : ''}`}><Avatar user={{ avatar: index, frame: null }} size={54} /></button>
+          {FACES.map((name, index) => ({ name, index })).sort((a, b) => Number(b.index > 15) - Number(a.index > 15)).map(({ name, index }) => (
+            <button key={name} type="button" aria-label={name} aria-pressed={avatar === index} onClick={() => setAvatar(index)} className={`rounded-full p-1 ${avatar === index ? 'ring-3 ring-brass' : ''}`}><Avatar user={{ avatar: index, frame: null }} size={62} /></button>
           ))}
         </div>
         <Field label="اسمك" name="name" required maxLength={20} defaultValue={me!.name} />

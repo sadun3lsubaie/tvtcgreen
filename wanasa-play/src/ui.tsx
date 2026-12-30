@@ -8,27 +8,27 @@ import type { UserCard } from '../shared/protocol.ts'
 const pictures = import.meta.glob<string>('./art/*.webp', { eager: true, import: 'default' })
 export const art = (name: string) => pictures[`./art/${name}.webp`]!
 
-export const FACES: { art: string; name: string; color: string }[] = [
-  { art: 'sultan', name: 'رجل بشماغ', color: '#17523c' },
-  { art: 'reem', name: 'بنت بحجاب خزامي', color: '#e2a93f' },
-  { art: 'saif', name: 'رجل بغترة بيضاء', color: '#8c1f33' },
-  { art: 'noura', name: 'بنت بحجاب أخضر', color: '#b86a86' },
-  { art: 'hawk', name: 'صقر', color: '#2f6f9f' },
-  { art: 'camel', name: 'ناقة', color: '#1f7d62' },
-  { art: 'cat', name: 'قطة', color: '#7a4fae' },
-  { art: 'oryx', name: 'مها', color: '#b5562f' },
-]
+const photos = import.meta.glob<string>('./art/faces/*.webp', { eager: true, import: 'default' })
+/** The real photo of a profile picture. The sources are in CREDITS.md. */
+export const facePhoto = (index: number) => photos[`./art/faces/${index}.webp`] ?? photos['./art/faces/0.webp']!
+/** The names of the profile pictures. The number of a picture is saved on the server, so add new ones at the end. */
+export const FACES = ['صقر', 'حصان عربي', 'أسد', 'الرياض ليلاً', 'هلال', 'وردة', 'قطة بيضاء', 'ناقة', 'قناع نيون', 'ظل رجل', 'وشاح في الصحراء', 'بشت وقت الغروب', 'رداء أحمر', 'ورد جوري', 'صقر حر', 'قطة مرقطة', 'ولد بشماغ', 'لاعب ورق']
+
+const cards = import.meta.glob<string>('./art/cards/*.webp', { eager: true, import: 'default' })
+/** The picture of a real playing card, for example cardPhoto('KH'). */
+export const cardPhoto = (id: string) => cards[`./art/cards/${id}.webp`]!
+const reacts = import.meta.glob<string>('./art/react/*.webp', { eager: true, import: 'default' })
+export const reactPhoto = (id: string) => reacts[`./art/react/${id}.webp`]!
+
 export const GIFT_ART: Record<string, string> = { dates: 'datesCoffee', rose: 'rose', oud: 'censer', falcon: 'falcon', tent: 'tent', palace: 'palace' }
 
 export function Avatar({ user, size = 44 }: { user: Pick<UserCard, 'avatar' | 'frame'>; size?: number }) {
-  const { art: face, color } = FACES[user.avatar] ?? FACES[0]!
   const ring = ITEMS.find((item) => item.id === user.frame)?.color ?? '#ffffff'
   return (
     <svg aria-hidden viewBox="0 0 48 48" width={size} height={size} className="shrink-0 overflow-visible">
       <clipPath id="bust"><circle cx="24" cy="24" r="21.5" /></clipPath>
       <circle cx="24" cy="24" r="24" fill={ring} />
-      <circle cx="24" cy="24" r="21.5" fill={color} />
-      <image href={art(face)} x="4" y="5" width="40" height="40" clipPath="url(#bust)" />
+      <image href={facePhoto(user.avatar)} x="2.5" y="2.5" width="43" height="43" clipPath="url(#bust)" />
     </svg>
   )
 }
@@ -169,7 +169,7 @@ export const Paper = ({ children }: { children: ReactNode }) => (
 export function PictureButton({ picture, label, onClick, dot }: { picture: string; label: string; onClick: () => void; dot?: boolean }) {
   return (
     <button type="button" aria-label={label} title={label} onClick={onClick} className="relative grid size-11 place-items-center transition-[scale] active:scale-90">
-      <img src={art(picture)} alt="" className="size-9" />
+      <img src={art(picture)} alt="" className={`size-9 ${dot ? 'ringing' : ''}`} />
       {dot && <span className="absolute end-1 top-1 size-2.5 rounded-full bg-alert ring-2 ring-bar" />}
     </button>
   )

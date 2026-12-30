@@ -6,6 +6,7 @@ import { ChatsIcon, GamesIcon, MeIcon, RoomsIcon } from './icons.tsx'
 import { Auth } from './screens/Auth.tsx'
 import { Chats, ChatScreen } from './screens/Chats.tsx'
 import { Games } from './screens/Games.tsx'
+import { GiftShow } from './screens/GiftShow.tsx'
 import { Lobby } from './screens/Lobby.tsx'
 import { MeScreen } from './screens/Me.tsx'
 import { Person } from './screens/Person.tsx'
@@ -42,10 +43,12 @@ export function App() {
       : (
         <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-linear-to-b from-plum-top via-plum via-40% to-plum-end">
           <main className="flex flex-1 flex-col pt-[max(0.5rem,env(safe-area-inset-top))]">
-            {tab === 'games' && <Games />}
-            {tab === 'rooms' && <Rooms />}
-            {tab === 'chats' && <Chats />}
-            {tab === 'me' && <MeScreen />}
+            <motion.div key={tab} className="flex flex-1 flex-col" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24, ease: [0.2, 0.8, 0.2, 1] }}>
+              {tab === 'games' && <Games />}
+              {tab === 'rooms' && <Rooms />}
+              {tab === 'chats' && <Chats />}
+              {tab === 'me' && <MeScreen />}
+            </motion.div>
           </main>
           <Nav />
         </div>
@@ -55,6 +58,7 @@ export function App() {
     <>
       {screen}
       {me && person && <Person key={person} pid={person} />}
+      {me && <GiftShow />}
       <Toast />
     </>
   )
@@ -87,7 +91,7 @@ function Nav() {
             {/* A blue light behind the open section. */}
             {tab === id && <span aria-hidden className="absolute inset-0 bg-linear-to-b from-glow/70 to-glow-end/15 [clip-path:polygon(4%_0,96%_0,86%_100%,14%_100%)]" />}
             <span className="relative">
-              <span className={`block ${tab === id ? '[filter:drop-shadow(0_0_5px_#5f7bff)]' : ''}`}><Icon on={tab === id} /></span>
+              <motion.span className={`block ${tab === id ? '[filter:drop-shadow(0_0_5px_#5f7bff)]' : ''}`} animate={{ scale: tab === id ? 1.12 : 1, y: tab === id ? -2 : 0 }} transition={{ type: 'spring', stiffness: 500, damping: 14 }}><Icon on={tab === id} /></motion.span>
               {id === 'chats' && unread > 0 && (
                 <span className="absolute -end-3 -top-1.5 grid min-w-5 place-items-center rounded-full bg-alert px-1 font-sans text-xs font-bold text-white">
                   {unread > 99 ? 99 : unread}

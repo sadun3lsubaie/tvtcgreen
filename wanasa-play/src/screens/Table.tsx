@@ -6,15 +6,13 @@ import { DONE, HOME, type Move, rank, suit, TRACK } from '../../shared/jackaroo.
 import { PHRASES, type TableView } from '../../shared/protocol.ts'
 import { CELLS, H, homeOf, SEAT_COLORS, spotAt, starPath, W } from '../board.ts'
 import { useApp } from '../store.ts'
-import { art, Avatar, Button, IconButton, Price, Sheet } from '../ui.tsx'
+import { art, Avatar, Button, cardPhoto, IconButton, Price, Sheet } from '../ui.tsx'
 
 const RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K']
-const SUITS = ['♠', '♥', '♦', '♣']
-/** The pictures on J, Q and K. */
-const COURT: Record<number, string> = { 11: 'saif', 12: 'reem', 13: 'sultan' }
+/** The file of a card in the deck, for example 'KH'. */
+const photoOf = (card: number) => cardPhoto(`${RANKS[rank(card)]}${'SHDC'[suit(card)]}`)
 const ABOUT = ['', 'خرّج حجر، أو امش 1 أو 11', 'امش 2', 'امش 3', 'ارجع 4', 'امش 5، أو قدّم حجر لاعب آخر 5', 'امش 6', 'امش 7، أو قسمها على حجرين', 'امش 8', 'امش 9', 'امش 10، أو احرق ورقة للاعب بعدك', 'بدّل حجرك مع حجر لاعب آخر', 'امش 12', 'خرّج حجر، أو امش 13 وكل من في الطريق يرجع']
 const DID: Record<Move['kind'], string> = { out: 'خرّج حجر', walk: 'مشى', back: 'رجع 4', split: 'قسم السبعة', swap: 'بدّل حجرين', push: 'قدّم حجر 5', burn: 'حرق ورقة', discard: 'رمى ورقة' }
-const isRed = (card: number) => suit(card) === 1 || suit(card) === 2
 const keyOf = (seat: number, marble: number) => `${seat}-${marble}`
 
 export function Table() {
@@ -159,9 +157,9 @@ function Match({ view }: { view: TableView }) {
       </div>
       <div className="px-3">
         <p role="status" className={`flex min-h-10 items-center justify-center text-center font-bold ${mine ? 'text-brass' : 'text-soft'}`}>{hint}</p>
-        <div className="flex h-26 items-end justify-center gap-1.5">
-          {view.hand.map((value) => (
-            <PlayingCard key={value} card={value} on={card === value} dim={!mine || !view.moves.some((move) => move.card === value)}
+        <div dir="ltr" className="flex h-33 items-end justify-center pb-1">
+          {view.hand.map((value, index) => (
+            <PlayingCard key={value} card={value} place={index - (view.hand.length - 1) / 2} on={card === value} dim={!mine || !view.moves.some((move) => move.card === value)}
               onClick={() => mine && (clear(), setCard(card === value ? null : value))} />
           ))}
         </div>
@@ -186,28 +184,25 @@ function nextOf(view: TableView, seat: number) {
   return places[(places.indexOf(seat) + 1) % places.length]!
 }
 
-function PlayingCard({ card, on, dim, onClick }: { card: number; on: boolean; dim: boolean; onClick: () => void }) {
+/** One card of the hand. `place` is its distance from the middle, so the hand opens like a fan. */
+function PlayingCard({ card, place, on, dim, onClick }: { card: number; place: number; on: boolean; dim: boolean; onClick: () => void }) {
   const name = `${RANKS[rank(card)]} ${['سبيت', 'هارت', 'ديمن', 'كلفس'][suit(card)]}`
   return (
-    <button
+    <motion.button
       type="button"
       aria-label={`${name}. ${ABOUT[rank(card)]}`}
       aria-pressed={on}
       onClick={onClick}
       dir="ltr"
-      className={`relative h-22 w-16 overflow-hidden rounded-lg bg-card-face px-1.5 py-1 text-start font-kufi leading-none font-bold shadow-[inset_0_0_0_2px_#f8efdf,inset_0_0_0_3px_#e2b769] transition-[translate,filter] ${isRed(card) ? 'text-suit-red' : 'text-suit-black'} ${on ? '-translate-y-3 ring-3 ring-brass' : ''} ${dim ? 'brightness-60' : ''}`}
+      layout="position"
+      initial={{ y: -260, rotate: -40, opacity: 0 }}
+      animate={{ y: on ? -14 : Math.abs(place) * 3, rotate: on ? 0 : place * 3, scale: on ? 1.06 : 1, opacity: 1 }}
+      transition={{ type: 'spring', stiffness: 320, damping: 26, delay: on ? 0 : (place + 2) * 0.05 }}
+      style={{ zIndex: on ? 1 : 0 }}
+      className={`relative -mx-0.5 aspect-[264/383] w-20 shrink-0 rounded-[5px] bg-white shadow-[0_3px_10px_#0007] transition-[filter] ${on ? 'ring-3 ring-brass' : ''} ${dim ? 'brightness-60' : ''}`}
     >
-      <span className="block text-[1.4rem]">{RANKS[rank(card)]}</span>
-      <span aria-hidden className="block text-base">{SUITS[suit(card)]}</span>
-      {COURT[rank(card)]
-        ? <img src={art(COURT[rank(card)]!)} alt="" className="absolute -end-1.5 bottom-[3px] size-13" />
-        : (
-          <svg aria-hidden viewBox="-20 -20 40 40" className="absolute end-0.5 bottom-1 size-10">
-            {rank(card) === 1 && <path d={starPath(0, 0, 19)} fill="#f6dc9d" stroke="#d09a3e" />}
-            <text y="9" textAnchor="middle" fontSize={rank(card) === 1 ? 22 : 30} fill="currentColor">{SUITS[suit(card)]}</text>
-          </svg>
-        )}
-    </button>
+      <img src={photoOf(card)} alt="" draggable={false} className="size-full" />
+    </motion.button>
   )
 }
 
@@ -272,12 +267,12 @@ function Board({ view, left, pick, picked, target, onPick }: {
 
       {last && (
         <g>
-          <motion.g key={last.id} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} style={{ transformOrigin: `${W / 2}px ${H / 2 - 10}px` }}>
-            <rect x={W / 2 - 24} y={H / 2 - 48} width="48" height="66" rx="7" fill="#f8efdf" stroke={SEAT_COLORS[last.seat]} strokeWidth="3" />
-            <text x={W / 2} y={H / 2 - 20} textAnchor="middle" fontSize="22" fontWeight="800" fill={isRed(last.move.card) ? '#a3172f' : '#180b22'}>{RANKS[rank(last.move.card)]}</text>
-            <text x={W / 2} y={H / 2 + 8} textAnchor="middle" fontSize="20" fill={isRed(last.move.card) ? '#a3172f' : '#180b22'}>{SUITS[suit(last.move.card)]}</text>
+          {/* The card flies from the player to the middle. */}
+          <motion.g key={last.id} initial={{ x: homeOf(placeOf(last.seat)).x - W / 2, y: homeOf(placeOf(last.seat)).y - H / 2, scale: 0.5, rotate: -160, opacity: 0 }} animate={{ x: 0, y: 0, scale: 1, rotate: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 170, damping: 20 }} style={{ transformOrigin: `${W / 2}px ${H / 2 - 12}px` }}>
+            <rect x={W / 2 - 27.5} y={H / 2 - 51.5} width="55" height="78" rx="5" fill={SEAT_COLORS[last.seat]} />
+            <image href={photoOf(last.move.card)} x={W / 2 - 25} y={H / 2 - 49} width="50" height="72.5" />
           </motion.g>
-          <text x={W / 2} y={H / 2 + 36} textAnchor="middle" fontSize="12.5" fontWeight="700" fill="#f8efdf">
+          <text x={W / 2} y={H / 2 + 42} textAnchor="middle" fontSize="12.5" fontWeight="700" fill="#f8efdf">
             {last.burned !== null ? `حرق ورقة ${RANKS[rank(last.burned)]}` : last.move.hits.length ? 'رجّع حجر للبيت' : last.move.kind === 'walk' ? `مشى ${last.move.steps?.[0] ?? ''}` : DID[last.move.kind]}
           </text>
         </g>

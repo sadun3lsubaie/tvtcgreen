@@ -4,7 +4,6 @@ import * as T from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import * as objects from './objects.js'
 import * as games from './games.js'
-import * as faces from './faces.js'
 const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })
 renderer.toneMapping = T.NeutralToneMapping
 renderer.toneMappingExposure = 0.92
@@ -21,7 +20,7 @@ window.draw = (name, width, height, { up = 0.28, turn = 0, crop = null, zoom = 1
   scene.environment = env
   const dim = view?.dim ?? 1
   scene.environmentIntensity = view ? 0.22 * dim : 0.4
-  const model = (objects[name] ?? games[name] ?? faces[name])()
+  const model = (objects[name] ?? games[name])()
   model.rotation.y += turn
   scene.add(model)
   model.updateMatrixWorld(true)

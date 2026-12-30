@@ -125,7 +125,7 @@ export function ChatScreen({ id }: { id: number }) {
       </header>
       <div className="paper flex min-h-0 flex-1 flex-col rounded-t-3xl pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <div role="log" aria-label="الرسائل" tabIndex={0} className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto stars px-4 py-4">
-        {chat?.messages.length === 0 && <div className="m-auto rounded-2xl bg-card px-6 py-4 text-center text-soft"><img src={art('dallah')} alt="" className="mx-auto size-24" />سلّم عليه، واكتب أول رسالة.</div>}
+        {chat?.messages.length === 0 && <div className="m-auto rounded-2xl bg-card px-6 py-4 text-center text-soft"><img src={art('datesCoffee')} alt="" className="mx-auto size-24" />سلّم عليه، واكتب أول رسالة.</div>}
         {chat?.messages.map((message) => (
           <div key={message.id} className={`max-w-[80%] rounded-2xl px-4 py-2 break-words ${message.mine ? 'self-start rounded-ss-sm bg-brass text-night' : 'self-end rounded-se-sm bg-card'}`}>
             {chat.group && !message.mine && <p className="text-sm font-bold text-brass">{message.from}</p>}

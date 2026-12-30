@@ -1,13 +1,16 @@
 import type { Room } from '@colyseus/sdk'
 import { create } from 'zustand'
 import type { Mode } from '../shared/jackaroo.ts'
-import { INBOX_ROOM, TABLE_ROOM, type TableView, VOICE_ROOM, type VoiceMessage, type VoiceView } from '../shared/protocol.ts'
+import { INBOX_ROOM, type React, TABLE_ROOM, type UserCard, type TableView, VOICE_ROOM, type VoiceMessage, type VoiceView } from '../shared/protocol.ts'
 import { api, ApiError, client, hasToken, type Me, setToken, textOf } from './api.ts'
 import { play } from './sound.ts'
 import { VoiceLink } from './voice.ts'
 
 export type Tab = 'games' | 'rooms' | 'chats' | 'me'
 type TableOptions = { mode: Mode; open: boolean; quick: boolean; bots?: boolean }
+
+export type Gifted = { from: UserCard; to: string; toPid: string; gift: string }
+export type Show = Gifted & { id: number; count: number }
 
 type App = {
   ready: boolean
@@ -36,10 +39,14 @@ type App = {
   voiceOpen: boolean
   voiceChat: VoiceMessage[]
   link: VoiceLink | null
+  /** The gifts that wait for their show. The first one plays now. */
+  shows: Show[]
+  reacts: { id: number; pid: string; react: React }[]
 
   start: () => Promise<void>
   signIn: (token: string) => Promise<void>
   signOut: () => void
+  showGift: (gift: Gifted) => void
   say: (text: string, bad?: boolean) => void
   /** Runs a request, and shows its error. Returns undefined after an error. */
   run: <T>(work: () => Promise<T>) => Promise<T | undefined>
@@ -96,6 +103,8 @@ export const useApp = create<App>((set, get) => {
     voiceOpen: false,
     voiceChat: [],
     link: null,
+    shows: [],
+    reacts: [],
 
     async start() {
       if (hasToken()) {
@@ -146,6 +155,16 @@ export const useApp = create<App>((set, get) => {
       } catch {
         // The next refresh gets the numbers.
       }
+    },
+
+    /** The same gift again makes the number of its show grow. */
+    showGift({ from, to, toPid, gift }) {
+      play('gift')
+      navigator.vibrate?.(gift === 'palace' ? [40, 60, 80] : 30)
+      const { shows } = get()
+      const same = shows.find((show) => show.from.pid === from.pid && show.toPid === toPid && show.gift === gift)
+      if (same) set({ shows: shows.map((show) => (show === same ? { ...show, count: show.count + 1 } : show)) })
+      else if (shows.length < 6) set({ shows: [...shows, { from, to, toPid, gift, id: ++toastId, count: 1 }] })
     },
 
     async joinTable(how) {
@@ -201,7 +220,12 @@ export const useApp = create<App>((set, get) => {
         })
         room.onMessage('chat', (message: VoiceMessage) => {
           set({ voiceChat: [...get().voiceChat.slice(-99), message] })
-          if (message.kind === 'gift') play('gift')
+          if (message.kind === 'gift') get().showGift(message)
+        })
+        room.onMessage('react', ({ pid, react }: { pid: string; react: React }) => {
+          const id = ++toastId
+          set({ reacts: [...get().reacts.slice(-24), { id, pid, react }] })
+          setTimeout(() => set({ reacts: get().reacts.filter((other) => other.id !== id) }), 2600)
         })
         room.onMessage('problem', ({ text }: { text: string }) => get().say(text, true))
         room.onLeave((code) => {

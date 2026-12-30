@@ -1,6 +1,6 @@
 import express, { type Request, type Response, Router } from 'express'
 import { z } from 'zod'
-import { MIN_AGE } from '../shared/protocol.ts'
+import { FACE_COUNT, MIN_AGE } from '../shared/protocol.ts'
 import { checkPassword, closeSession, hashPassword, login, register, type User, userOf } from './auth.ts'
 import { all, one, run } from './db.ts'
 import {
@@ -76,7 +76,7 @@ export function api() {
   route('post', '/logout', (_me, req) => void closeSession(tokenOf(req)!))
   route('get', '/me', (me) => wallet(me.id))
   route('post', '/me', (me, req) => {
-    const body = z.object({ name: publicName, bio: publicText(100), avatar: z.int().min(0).max(7) }).parse(req.body)
+    const body = z.object({ name: publicName, bio: publicText(100), avatar: z.int().min(0).max(FACE_COUNT - 1) }).parse(req.body)
     run('UPDATE users SET name = ?, bio = ?, avatar = ? WHERE id = ?', body.name, body.bio, body.avatar, me.id)
     return wallet(me.id)
   })

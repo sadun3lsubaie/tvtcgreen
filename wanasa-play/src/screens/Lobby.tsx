@@ -42,9 +42,9 @@ export function Lobby() {
       <div className="relative flex flex-col gap-2.5 px-4 [--color-night:#2c1658] [--color-raised:#6b46c1]">
         <Tabs label="طول المباراة" value={length} onChange={setLength} options={[['quick', 'سريعة'], ['full', 'كاملة']]} />
         <div className="grid h-52 grid-cols-2 grid-rows-2 gap-3">
-          <ModeTile tile="gold" title="العب الآن" note="2 ضد 2" picture="team" tall disabled={busy} onClick={start('team', true)} />
+          <ModeTile tile="purple" title="العب الآن" note="2 ضد 2" picture="heroes" tall disabled={busy} onClick={start('team', true)} />
           <ModeTile tile="green" title="تحدي" note="1 ضد 1" picture="duel" disabled={busy} onClick={start('solo', true)} />
-          <ModeTile tile="blue" title="مع أصدقاء" note="2 ضد 2" picture="jackarooGame" disabled={busy} onClick={start('team', false)} />
+          <ModeTile tile="blue" title="مع أصدقاء" note="2 ضد 2" picture="team" disabled={busy} onClick={start('team', false)} />
         </div>
         <div className="mt-1 grid grid-cols-2 gap-3">
           <Button look="second" disabled={busy} onClick={() => setOpen('code')}><KeyRound size={20} aria-hidden />عندي رمز</Button>
@@ -70,7 +70,8 @@ function ModeTile({ tile, title, note, picture, tall = false, disabled, onClick 
   return (
     <button type="button" aria-label={`${title}، ${note}`} disabled={disabled} onClick={onClick} style={tileStyle(tile)}
       className={`relative flex flex-col overflow-hidden rounded-2xl p-2.5 text-start active:translate-y-0.5 disabled:opacity-60 ${tall ? 'row-span-2 justify-end' : ''}`}>
-      <img src={art(picture)} alt="" className={tall ? 'absolute inset-x-0 top-3 w-full scale-110' : 'absolute -end-2 bottom-0 w-3/5'} />
+      <img src={art(picture)} alt="" className={`${tall ? '' : 'floaty'} ${tall ? 'absolute inset-0 size-full object-cover object-[50%_30%]' : 'absolute -end-1 bottom-0 w-[58%]'}`} />
+      <span aria-hidden className="shine" />
       <span className={`outlined relative leading-tight ${tall ? 'text-center text-[1.7rem]' : 'text-lg'}`}>{title}</span>
       <span className={`relative rounded-md bg-(--edge) px-3 font-kufi text-sm font-extrabold text-white ${tall ? 'mx-auto mt-2' : 'mt-auto w-fit'}`}>{note}</span>
     </button>

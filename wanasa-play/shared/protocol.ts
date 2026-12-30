@@ -18,6 +18,12 @@ export const voiceOptions = z.object({ room: z.int().positive(), pass: z.string(
 
 export const PHRASES = ['يا سلام!', 'لعبة قوية', 'لا تكفى!', 'الحظ معك', 'بسرعة شوي', 'هههههه', 'كفو', 'مباراة ثانية؟']
 
+/** Quick pictures that a person sends in a voice room. */
+export const REACTS = ['heart', 'fire', 'clap', 'laugh', 'wow', 'party'] as const
+export type React = (typeof REACTS)[number]
+/** The number of ready profile pictures. */
+export const FACE_COUNT = 18
+
 export type UserCard = { pid: string; name: string; avatar: number; frame: string | null; level: number; rank: string }
 export type TableView = {
   mode: Mode
@@ -49,5 +55,5 @@ export type VoiceView = {
 }
 export type VoiceMessage = { from: UserCard; at: number } & (
   | { kind: 'text'; text: string }
-  | { kind: 'gift'; to: string; gift: string }
+  | { kind: 'gift'; to: string; toPid: string; gift: string }
 )

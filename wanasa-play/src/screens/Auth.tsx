@@ -1,3 +1,4 @@
+import { motion } from 'motion/react'
 import { useState } from 'react'
 import { MIN_AGE } from '../../shared/protocol.ts'
 import { api } from '../api.ts'
@@ -21,15 +22,15 @@ export function Auth() {
   const [rules, setRules] = useState(false)
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col">
-      <header className="pt-4 text-center">
+      <header className="relative isolate overflow-hidden bg-hero pt-4 text-center">
         <h1 className="outlined text-[2.6rem] leading-normal [--edge:#8a2f74]">وناسة بلاي</h1>
-        <Wordmark className="text-2xl text-brass" />
+        <Wordmark className="text-2xl text-gilt-end" />
         <p className="text-base">العب. تواصل. عِش الوناسة.</p>
-        <p aria-hidden className="mt-2 flex justify-center">
-          {['hawk', 'reem', 'sultan', 'camel'].map((name) => <img key={name} src={art(name)} alt="" className="-mx-1.5 w-[21%] max-w-24 self-end" />)}
-        </p>
+        <motion.img src={art('heroes')} alt="" className="-mt-12 -mb-9 w-full max-w-none -z-10 relative [mask-image:linear-gradient(transparent,#000_22%)]"
+          initial={{ y: 60, scale: 0.94, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 120, damping: 14 }} />
+        <span aria-hidden className="shine" />
       </header>
-      <div className="paper flex flex-1 flex-col gap-5 rounded-t-3xl px-5 pt-4 pb-4">
+      <div className="paper relative flex flex-1 flex-col gap-5 rounded-t-3xl px-5 pt-4 pb-4">
       <Tabs label="الدخول" value={mode} onChange={setMode} options={[['new', 'حساب جديد'], ['old', 'عندي حساب']]} />
       <form
         key={mode}

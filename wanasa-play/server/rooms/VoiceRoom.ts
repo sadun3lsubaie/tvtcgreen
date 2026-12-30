@@ -1,6 +1,6 @@
 import { type AuthContext, type Client, Room, validate } from '@colyseus/core'
 import { z } from 'zod'
-import { MICS, type VoiceView, voiceOptions } from '../../shared/protocol.ts'
+import { MICS, REACTS, type VoiceView, voiceOptions } from '../../shared/protocol.ts'
 import { checkPassword, type User } from '../auth.ts'
 import { one, run } from '../db.ts'
 import { count, sendGift } from '../economy.ts'
@@ -11,7 +11,7 @@ import { chatText, maskText } from '../text.ts'
 import { asServerError, joinUser } from './auth.ts'
 
 type RoomRow = { id: number; owner: number; name: string; notice: string; pass: string | null; closed: number; xp: number }
-type Guest = { id: number; card: ReturnType<typeof cardOf>; mic: number; muted: boolean; silenced: boolean }
+type Guest = { id: number; card: ReturnType<typeof cardOf>; mic: number; muted: boolean; silenced: boolean; reacted: number }
 
 const roomRow = (id: number) => one<RoomRow>('SELECT * FROM rooms WHERE id = ?', id)
 /** Users that the owner removed. The list is empty again when the room closes. */
@@ -64,10 +64,16 @@ export class VoiceRoom extends Room {
         if (!target) throw new Fail(404, 'خرج هذا العضو من الغرفة.')
         if (isBlocked(sender.id, target.id)) throw new Fail(403, 'ما تقدر ترسل هدية لهذا العضو.')
         sendGift(sender.id, target.id, message.gift, this.rowId)
-        this.broadcast('chat', { kind: 'gift', from: sender.card, to: target.card.name, gift: message.gift, at: Date.now() })
+        this.broadcast('chat', { kind: 'gift', from: sender.card, to: target.card.name, toPid: target.card.pid, gift: message.gift, at: Date.now() })
         for (const id of [sender.id, target.id]) notify(id, 'wallet')
         this.sendAll()
       })
+    }),
+    react: validate(z.object({ react: z.enum(REACTS) }), (client: Client, { react }) => {
+      const guest = this.guests.get(client.sessionId)!
+      if (Date.now() - guest.reacted < 250) return
+      guest.reacted = Date.now()
+      this.broadcast('react', { pid: guest.card.pid, react })
     }),
     lockMic: this.ownerOnly(z.object({ mic: z.int().min(0).max(MICS - 1) }), ({ mic }) => {
       if (!this.lockedMics.delete(mic)) this.lockedMics.add(mic)
@@ -108,7 +114,7 @@ export class VoiceRoom extends Room {
   onJoin(client: Client, _options: unknown, user: User) {
     // The same account on a new device replaces the old one.
     for (const other of this.clients) if (other !== client && this.guests.get(other.sessionId)?.id === user.id) other.leave(4409)
-    this.guests.set(client.sessionId, { id: user.id, card: cardOf(user), mic: -1, muted: false, silenced: false })
+    this.guests.set(client.sessionId, { id: user.id, card: cardOf(user), mic: -1, muted: false, silenced: false, reacted: 0 })
     connect(user.id, client)
     count(user.id, 'room')
     this.sendAll()

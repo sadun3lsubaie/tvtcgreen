@@ -96,11 +96,3 @@ export function sadu(ctx, x, y, k) {
   fill('#f2e6cf', [[0, 14], [6, 20], [0, 26]]), fill('#f2e6cf', [[40, 14], [34, 20], [40, 26]])
 }
 export const saduMap = (n) => paint(256, 256, (ctx) => sadu(ctx, 0, 0, 6.4), [n, 1])
-/** Red and white head cloth. */
-export const shemagh = (n = 9) => paint(128, 128, (ctx) => {
-  ctx.fillStyle = '#fff6ee'
-  ctx.fillRect(0, 0, 128, 128)
-  ctx.fillStyle = '#c3202f'
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2 === 0) ctx.fillRect(i * 32 + 3, j * 32 + 3, 27, 27)
-  ctx.fillRect(0, 60, 128, 5), ctx.fillRect(60, 0, 5, 128)
-}, [n, n * 0.6])

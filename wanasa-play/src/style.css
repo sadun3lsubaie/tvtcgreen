@@ -55,6 +55,7 @@
   --color-day: #f0c4e6;
   --color-day-ink: #8a1f77;
   --color-room: #1b0d24;
+  --color-hero: #29086f;
   --color-mic: #1c1420;
   --color-mic-off: #c9bcc9;
   --color-mic-on: #45f04b;
@@ -71,9 +72,6 @@
   --color-heat-ink: #8a5a00;
   --color-violet-top: #6a43c4;
   --color-violet-end: #2f1758;
-  --color-card-face: #fff8ea;
-  --color-suit-red: #a3172f;
-  --color-suit-black: #180b22;
 }
 @utility paper {
   --color-night: #ffffff;
@@ -105,7 +103,66 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' fill='none' stroke='%23a32a7d' stroke-opacity='.13'%3E%3Cpath d='M36 14 42.4 20.6 51.6 20.4 51.4 29.6 58 36 51.4 42.4 51.6 51.6 42.4 51.4 36 58 29.6 51.4 20.4 51.6 20.6 42.4 14 36 20.6 29.6 20.4 20.4 29.6 20.6ZM36 0v14M36 58v14M0 36h14M58 36h14M28 36l8-8 8 8-8 8Z'/%3E%3C/svg%3E");
 }
 
+/* Motion. All of it stops when the phone asks for less motion. */
+@keyframes float {
+  50% { transform: translateY(-4%) rotate(1.5deg); }
+}
+@utility floaty {
+  animation: float 4.2s ease-in-out infinite;
+}
+@keyframes ring {
+  0%, 70%, 100% { transform: rotate(0); }
+  75%, 85% { transform: rotate(-12deg); }
+  80%, 90% { transform: rotate(12deg); }
+}
+@utility ringing {
+  animation: ring 2.6s ease-in-out infinite;
+}
+@keyframes sweep {
+  0%, 72% { transform: translateX(160%) skewX(-18deg); }
+  100% { transform: translateX(-260%) skewX(-18deg); }
+}
+/* A light that goes across a tile. */
+@utility shine {
+  position: absolute;
+  inset-block: 0;
+  width: 45%;
+  left: 0;
+  background: linear-gradient(90deg, transparent, #ffffff70, transparent);
+  animation: sweep 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes turn {
+  to { rotate: 1turn; }
+}
+@utility rays {
+  background: repeating-conic-gradient(#ffd37a30 0 9deg, transparent 9deg 24deg);
+  mask-image: radial-gradient(circle, #000 10%, transparent 68%);
+  animation: turn 26s linear infinite;
+}
+@keyframes drain {
+  to { stroke-dashoffset: 1; }
+}
+@utility drain {
+  animation: drain 5s linear forwards;
+}
+@keyframes talk {
+  from { box-shadow: 0 0 0 4px #67d9a8, 0 0 0 4px #67d9a899; }
+  to { box-shadow: 0 0 0 4px #67d9a8, 0 0 0 16px #67d9a800; }
+}
+@utility talking {
+  animation: talk 1.1s ease-out infinite;
+}
+
 @layer base {
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation: none !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
   html,
   body {
     overflow-x: clip;

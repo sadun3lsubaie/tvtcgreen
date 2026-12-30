@@ -106,7 +106,8 @@ function GameTile({ name, picture, color, soon, small, onClick }: { name: string
   return (
     <button type="button" onClick={onClick} className="relative grid aspect-[5/6] content-end overflow-hidden rounded-2xl p-1.5 active:translate-y-0.5" style={tileStyle(color)}>
       <svg aria-hidden viewBox="0 0 100 120" className="absolute inset-0 size-full fill-white/35"><path d="M16 14l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1zM86 62l2.500 5.500 6 1-4.500 4 1 6-5-3-5 3 1-6-4.500-4 6-1z" /><circle cx="86" cy="16" r="2.500" /><circle cx="10" cy="66" r="2" /></svg>
-      <img src={art(picture)} alt="" className="absolute inset-x-0 top-0 w-full scale-105" />
+      <span aria-hidden className="shine" />
+      <img src={art(picture)} alt="" className="floaty absolute inset-x-0 top-0 w-full" style={{ animationDelay: `${name.length * -0.6}s` }} />
       <span className={`outlined relative text-center leading-tight ${small ? 'text-base' : name.length > 6 ? 'text-lg' : 'text-[1.5rem]'}`}>{name}</span>
       {soon && <span className="absolute end-0 top-0 rounded-es-xl bg-plum-ink/85 px-2 py-0.5 text-xs font-bold text-white">قريباً</span>}
     </button>
