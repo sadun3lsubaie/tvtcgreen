@@ -1,0 +1,16 @@
+// The studio: her picture becomes the cover of a magazine. The picture is not changed. The cover stays on her phone.
+import { el, own, wrap, keeper } from './kit.js';
+
+export function cover(box, { gift: { cover: w }, ding }) {
+  const PHOTOS = ['p5', 'p2', 'p3', 'p1', 'p4', 'p6']; let photo = 0, head = 0, turn = 0; const out = el('img', { class: 'postcard magazine', id: 'magazine', alt: 'غلاف سيمو' }), note = el('p', { class: 'small', 'aria-live': 'polite' }), k = keeper(out, note), change = (what) => { if (what) { photo = (photo + 1) % PHOTOS.length; head = 0; } else head = (head + 1) % w.heads[PHOTOS[photo]].length; ding(photo + head); make(); };
+  box.append(el('p', { class: 'say' }, w.start), out, el('div', { class: 'row' }, el('button', { type: 'button', class: 'plain', id: 'cover-photo', on: { click: () => change(true) } }, 'صورة ثانية'), el('button', { type: 'button', class: 'plain', id: 'cover-line', on: { click: () => change(false) } }, 'عناوين ثانية')), el('button', { type: 'button', class: 'btn', id: 'cover-keep', on: { click: () => k.keep() } }, 'احفظي الغلاف'), note, el('p', { class: 'small' }, w.note));
+  async function make() {
+    const mine = ++turn, im = new Image(); try { im.src = await own(PHOTOS[photo]); await im.decode(); await document.fonts.load('700 40px Messiri', w.mast); await document.fonts.load('600 40px Plex', w.issue); } catch { note.textContent = 'الصورة ما وصلت. جربي غيرها.'; return; } if (mine !== turn) return;
+    const W = 1080, H = 1620, top = 150, c = el('canvas', { width: W, height: H }), x = c.getContext('2d'), z = W / im.width, h = im.height * z, small = el('canvas', { width: 12, height: 18 }); small.getContext('2d').drawImage(im, 0, 0, 12, 18); x.imageSmoothingQuality = 'high'; x.drawImage(small, 0, 0, W, H);
+    // The top edge of the picture fades into its own colours, so the big name has a place.
+    const layer = el('canvas', { width: W, height: H }), y = layer.getContext('2d'); y.drawImage(im, 0, top, W, h); y.globalCompositeOperation = 'destination-in'; let g = y.createLinearGradient(0, top, 0, top + 170); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000'); y.fillStyle = g; y.fillRect(0, 0, W, H); x.drawImage(layer, 0, 0);
+    g = x.createLinearGradient(0, 0, 0, 330); g.addColorStop(0, 'rgba(60,8,30,.62)'); g.addColorStop(1, 'rgba(60,8,30,0)'); x.fillStyle = g; x.fillRect(0, 0, W, 330); g = x.createLinearGradient(0, H * 0.6, 0, H); g.addColorStop(0, 'rgba(38,4,20,0)'); g.addColorStop(0.5, 'rgba(38,4,20,.7)'); g.addColorStop(1, 'rgba(38,4,20,.94)'); x.fillStyle = g; x.fillRect(0, H * 0.6, W, H * 0.4);
+    x.direction = 'rtl'; x.textAlign = 'center'; x.shadowColor = 'rgba(30,0,14,.55)'; x.shadowBlur = 22; x.fillStyle = '#ffe3a8'; x.font = '700 262px Messiri, sans-serif'; x.fillText(w.mast, W / 2, 246); const [a, b, d] = w.heads[PHOTOS[photo]][head]; out.alt = `غلاف سيمو: ${a}. ${b}. ${d}`; x.textAlign = 'right'; x.fillStyle = '#fff'; x.font = '700 112px Messiri, sans-serif'; x.fillText(a, W - 70, H - 290); x.font = '600 46px Plex, sans-serif'; wrap(x, b, 900).slice(0, 1).forEach((r) => x.fillText(r, W - 70, H - 205)); x.fillStyle = '#ffd27a'; x.fillText(d, W - 70, H - 132); x.fillStyle = '#ffffffcc'; x.font = '400 36px Plex, sans-serif'; x.fillText(w.issue, W - 70, H - 62); k.set(c);
+  }
+  make();
+}

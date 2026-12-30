@@ -1,0 +1,4 @@
+# The words for Simo, and all her films and pictures, stay out of the repository. content.enc is the locked copy of the words.
+content/content.json
+content/own/
+node_modules/
