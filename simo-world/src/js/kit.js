@@ -51,7 +51,7 @@ export function own(name) {
   return opened.get(name);
 }
 /** An image element of hers. */
-export const face = (name, props = {}) => { const im = el('img', { alt: 'سيمو', ...props }); own(name).then((u) => { im.src = u; }).catch(() => { im.alt = 'الصورة ما وصلت'; }); return im; };
+export const face = (name, props = {}) => { const im = el('img', { alt: 'نجمة الليلة', ...props }); own(name).then((u) => { im.src = u; }).catch(() => { im.alt = 'الصورة ما وصلت'; }); return im; };
 export const pop = (n) => { n.classList.remove('pop'); void n.offsetWidth; n.classList.add('pop'); };
 /** The real time that is left until 2027, on the clock of her phone. Returns a function that stops it. */
 export function countdown(box, words) {
