@@ -1,18 +1,28 @@
 @import 'tailwindcss';
 
+@font-face {
+  font-family: 'Reem Kufi';
+  src: url('./fonts/ReemKufi.ttf') format('truetype');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/* Lavender from the spring desert, brass from the coffee pot, red and black from Sadu wool. */
 @theme {
   --font-sans: 'Tajawal', sans-serif;
-  --color-night: #0d0a12;
-  --color-card: #21182b;
-  --color-raised: #30243e;
-  --color-line: #46365a;
-  --color-ink: #faf5fb;
-  --color-soft: #b9abc6;
-  --color-pink: #f0b6d8;
-  --color-mint: #5ee6b8;
-  --color-gold: #ffc65c;
-  --color-sky: #7cc0ff;
-  --color-bad: #ff9c9c;
+  --font-kufi: 'Reem Kufi', 'Tajawal', sans-serif;
+  --color-night: #180b22;
+  --color-card: #2a1539;
+  --color-raised: #3f2453;
+  --color-line: #6a4a82;
+  --color-ink: #f8efdf;
+  --color-soft: #cdbbdc;
+  --color-lavender: #5b3478;
+  --color-brass: #e2b769;
+  --color-mint: #67d9a8;
+  --color-gold: #ffd37a;
+  --color-sky: #9fc4ff;
+  --color-bad: #ff9a94;
 }
 
 @layer base {
@@ -25,7 +35,19 @@
     cursor: pointer;
   }
   :focus-visible {
-    outline: 2px solid var(--color-pink);
+    outline: 2px solid var(--color-brass);
     outline-offset: 2px;
   }
+}
+
+/* A band of Sadu weaving. */
+@utility sadu {
+  height: 20px;
+  background: url('./sadu.svg') center / 20px 20px repeat-x;
+}
+/* A stepped roof edge in the current text color. */
+@utility roof {
+  height: 10px;
+  background: currentColor;
+  mask: url('./roof.svg') center / 20px 10px repeat-x;
 }

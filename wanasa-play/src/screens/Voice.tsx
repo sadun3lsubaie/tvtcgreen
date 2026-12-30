@@ -46,7 +46,8 @@ export function VoiceScreen() {
       {view.notice && <p className="px-5 text-soft">{view.notice}</p>}
       {blocked && <Button look="second" className="mx-4 mt-2" onClick={() => (link?.unblock(), setBlocked(false))}>اضغط لتشغيل الصوت</Button>}
 
-      <ul className="grid grid-cols-4 gap-x-2 gap-y-4 px-4 py-5">
+      <div aria-hidden className="sadu mt-2" />
+      <ul className="grid grid-cols-4 gap-x-2 gap-y-4 bg-lavender px-4 py-5">
         {Array.from({ length: MICS }, (_, mic) => {
           const seated = view.guests.find((other) => other.mic === mic)
           const shut = view.locked.includes(mic)
@@ -54,7 +55,7 @@ export function VoiceScreen() {
             <li key={mic} className="flex flex-col items-center gap-1.5">
               {seated ? (
                 <button type="button" onClick={() => setGuest(seated.pid)} className="flex flex-col items-center gap-1.5">
-                  <span className={`relative rounded-full transition-shadow ${speaking.has(seated.session) ? 'shadow-[0_0_0_4px_#5ee6b8]' : ''}`}>
+                  <span className={`relative rounded-full transition-shadow ${speaking.has(seated.session) ? 'shadow-[0_0_0_4px_#67d9a8]' : ''}`}>
                     <Avatar user={seated} size={58} />
                     {(seated.muted || seated.silenced) && <span className="absolute -end-1 -bottom-1 rounded-full bg-night p-1"><MicOff size={14} aria-label="المايك مغلق" className="text-bad" /></span>}
                   </span>
@@ -67,21 +68,22 @@ export function VoiceScreen() {
                     aria-label={shut ? `مقعد ${mic + 1} مقفل` : `اجلس على مقعد ${mic + 1}`}
                     disabled={shut && !view.owner}
                     onClick={() => (view.owner && (shut || me?.mic !== -1) ? voice.send('lockMic', { mic }) : void sit(mic))}
-                    className="grid size-[58px] place-items-center rounded-full border-2 border-dashed border-line text-soft"
+                    className="grid size-[58px] place-items-center rounded-full border-2 border-dashed border-ink/50 text-ink"
                   >{shut ? <Lock size={20} aria-hidden /> : <Plus aria-hidden />}</button>
-                  <span className="text-sm text-soft">{shut ? 'مقفل' : mic + 1}</span>
+                  <span className="text-sm">{shut ? 'مقفل' : mic + 1}</span>
                 </>
               )}
             </li>
           )
         })}
       </ul>
+      <div aria-hidden className="sadu mb-3" />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4" role="log" aria-label="دردشة الغرفة" tabIndex={0}>
         <p className="mb-2 text-sm text-soft">الصوت مباشر ولا يُسجَّل. احترم الموجودين، وبلّغ عن أي مخالفة.</p>
         {voiceChat.map((message, index) => (
           <p key={index} className={`mb-1.5 break-words ${message.kind === 'gift' ? 'font-bold text-gold' : ''}`}>
-            <button type="button" className="font-bold text-pink" onClick={() => setGuest(message.from.pid)}>{message.from.name}</button>
+            <button type="button" className="font-bold text-brass" onClick={() => setGuest(message.from.pid)}>{message.from.name}</button>
             {message.kind === 'gift' ? ` أهدى ${message.to} ${GIFTS.find((item) => item.id === message.gift)?.name}` : `: ${message.text}`}
           </p>
         ))}
@@ -103,7 +105,7 @@ export function VoiceScreen() {
           </>
         ) : null}
         <input aria-label="اكتب رسالة" placeholder="اكتب رسالة" value={text} maxLength={300} onChange={(event) => setText(event.target.value)} className="min-h-11 min-w-0 flex-1 rounded-xl bg-card px-4 placeholder:text-soft" />
-        {text.trim() ? <IconButton type="submit" label="أرسل" className="bg-pink text-night"><Send size={20} aria-hidden className="-scale-x-100" /></IconButton>
+        {text.trim() ? <IconButton type="submit" label="أرسل" className="bg-brass text-night"><Send size={20} aria-hidden className="-scale-x-100" /></IconButton>
           : <IconButton label="أرسل هدية" className="bg-raised text-gold" onClick={() => setPeople(true)}><Gift aria-hidden /></IconButton>}
       </form>
 
@@ -154,7 +156,7 @@ export function GiftSheet({ to, onClose, onSend }: { to: string; onClose: () => 
           const Icon = GIFT_ICONS[gift.icon]!
           return (
             <button key={gift.id} type="button" disabled={me[gift.currency] < gift.amount} onClick={() => (onSend(gift.id), onClose())} className="flex flex-col items-center gap-1.5 rounded-2xl bg-raised p-3 disabled:opacity-45">
-              <Icon size={34} aria-hidden className={gift.currency === 'coins' ? 'text-pink' : 'text-sky'} /><span className="font-bold">{gift.name}</span><Price currency={gift.currency} amount={gift.amount} />
+              <Icon size={34} aria-hidden className={gift.currency === 'coins' ? 'text-brass' : 'text-sky'} /><span className="font-bold">{gift.name}</span><Price currency={gift.currency} amount={gift.amount} />
             </button>
           )
         })}

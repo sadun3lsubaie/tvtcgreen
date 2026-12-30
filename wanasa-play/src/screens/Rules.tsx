@@ -19,12 +19,12 @@ const PRIVACY = [
 export function Rules() {
   return (
     <div className="flex flex-col gap-4 leading-relaxed">
-      <h3 className="text-lg font-bold text-pink">القواعد</h3>
+      <h3 className="text-lg font-bold text-brass">القواعد</h3>
       <ul className="flex list-disc flex-col gap-2 ps-5">
         <li>التطبيق لعمر {MIN_AGE} سنة أو أكثر.</li>
         {RULES.map((rule) => <li key={rule}>{rule}</li>)}
       </ul>
-      <h3 className="text-lg font-bold text-pink">الخصوصية</h3>
+      <h3 className="text-lg font-bold text-brass">الخصوصية</h3>
       <ul className="flex list-disc flex-col gap-2 ps-5">{PRIVACY.map((line) => <li key={line}>{line}</li>)}</ul>
     </div>
   )

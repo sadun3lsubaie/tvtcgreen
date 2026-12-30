@@ -7,7 +7,7 @@ import { Rules } from './Rules.tsx'
 
 export function Wordmark({ className = '' }: { className?: string }) {
   return (
-    <span className={`inline-flex items-baseline gap-[0.25em] font-extrabold ${className}`}>
+    <span className={`inline-flex items-baseline gap-[0.25em] font-kufi font-bold ${className}`}>
       <span className="sr-only">وناسة بلاي</span>
       <span aria-hidden dir="rtl"><bdi dir="ltr">WN</bdi>اسة</span>
       <span aria-hidden dir="ltr">PLAY</span>
@@ -20,11 +20,12 @@ export function Auth() {
   const [mode, setMode] = useState<'new' | 'old'>('new')
   const [rules, setRules] = useState(false)
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-5 py-8">
-      <header>
-        <h1 className="text-5xl leading-tight font-extrabold">وناسة بلاي</h1>
-        <Wordmark className="text-2xl text-pink" />
-        <p className="mt-2 text-lg text-soft">العب. تواصل. عِش الوناسة.</p>
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-6 px-5 py-8">
+      <header className="-mx-5 -mt-8 bg-lavender text-center">
+        <div aria-hidden className="sadu" />
+        <h1 className="pt-8 font-kufi text-6xl leading-tight font-bold">وناسة بلاي</h1>
+        <Wordmark className="text-2xl text-brass" />
+        <p className="mt-2 pb-8 text-lg">العب. تواصل. عِش الوناسة.</p>
       </header>
       <Tabs label="الدخول" value={mode} onChange={setMode} options={[['new', 'حساب جديد'], ['old', 'عندي حساب']]} />
       <form
@@ -48,9 +49,9 @@ export function Auth() {
             <Field label="اسمك في التطبيق" name="name" required maxLength={20} autoComplete="nickname" />
             <Field label="تاريخ ميلادك" name="born" type="date" required hint={`التطبيق لعمر ${MIN_AGE} سنة أو أكثر.`} />
             <div className="flex items-center gap-3">
-              <input id="agree" name="agree" type="checkbox" required className="size-6 shrink-0 accent-pink" />
+              <input id="agree" name="agree" type="checkbox" required className="size-6 shrink-0 accent-brass" />
               <label htmlFor="agree" className="py-2">أوافق على القواعد والخصوصية.</label>
-              <button type="button" className="min-h-11 font-bold text-pink underline underline-offset-4" onClick={() => setRules(true)}>اقرأها</button>
+              <button type="button" className="min-h-11 font-bold text-brass underline underline-offset-4" onClick={() => setRules(true)}>اقرأها</button>
             </div>
           </>
         )}

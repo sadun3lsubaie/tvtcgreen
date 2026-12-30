@@ -15,12 +15,12 @@ export const GIFTS = [
 
 export type ItemKind = 'frame' | 'board'
 export const ITEMS = [
-  { id: 'frame-rose', kind: 'frame', name: 'إطار وردي', color: '#f3a8d0', currency: 'coins', amount: 300 },
+  { id: 'frame-rose', kind: 'frame', name: 'إطار وردي', color: '#f2a3bd', currency: 'coins', amount: 300 },
   { id: 'frame-mint', kind: 'frame', name: 'إطار نعناعي', color: '#5ee6b8', currency: 'coins', amount: 600 },
   { id: 'frame-gold', kind: 'frame', name: 'إطار ذهبي', color: '#ffc65c', currency: 'gems', amount: 60 },
-  { id: 'board-night', kind: 'board', name: 'لوح الليل', color: '#1d2b53', currency: 'coins', amount: 400 },
-  { id: 'board-palm', kind: 'board', name: 'لوح النخيل', color: '#14432f', currency: 'coins', amount: 800 },
-  { id: 'board-dune', kind: 'board', name: 'لوح الكثبان', color: '#6b4423', currency: 'gems', amount: 40 },
+  { id: 'board-night', kind: 'board', name: 'لوح الليل', color: '#22305f', currency: 'coins', amount: 400 },
+  { id: 'board-palm', kind: 'board', name: 'لوح النخيل', color: '#17523c', currency: 'coins', amount: 800 },
+  { id: 'board-dune', kind: 'board', name: 'لوح الكثبان', color: '#7a4c26', currency: 'gems', amount: 40 },
 ] as const satisfies readonly ({ id: string; kind: ItemKind; name: string; color: string } & Price)[]
 
 /** Day 7 also gives gems. After day 7, the count starts again. */

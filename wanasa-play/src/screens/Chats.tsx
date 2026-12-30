@@ -23,7 +23,7 @@ export function Chats() {
   return (
     <div className="flex flex-col gap-4">
       <header className="flex items-center justify-between">
-        <h1 className="text-3xl font-extrabold">الرسائل</h1>
+        <h1 className="font-kufi text-4xl leading-normal font-bold">الرسائل</h1>
         <span className="flex">
           <IconButton label="مجموعة جديدة" disabled={friends.length === 0} onClick={() => setGroup(true)}><Users aria-hidden /></IconButton>
           <IconButton label="أضف صديق" onClick={() => setAdding(true)}><UserPlus aria-hidden /></IconButton>
@@ -36,7 +36,7 @@ export function Chats() {
             <button type="button" onClick={() => openChat(row.id)} className="flex min-h-18 w-full items-center gap-3 border-b border-line/50 py-3 text-start">
               {row.with ? <Avatar user={row.with} /> : <span className="grid size-11 place-items-center rounded-full bg-raised"><Users size={22} aria-hidden /></span>}
               <span className="min-w-0 flex-1"><span className="block truncate font-bold">{row.name}</span><span className="block truncate text-soft">{row.text ?? 'محادثة جديدة'}</span></span>
-              <span className="flex flex-col items-end gap-1 text-sm text-soft">{row.at && timeOf(row.at)}{row.unread > 0 && <span className="min-w-6 rounded-full bg-pink px-1.5 text-center font-bold text-night">{row.unread}</span>}</span>
+              <span className="flex flex-col items-end gap-1 text-sm text-soft">{row.at && timeOf(row.at)}{row.unread > 0 && <span className="min-w-6 rounded-full bg-brass px-1.5 text-center font-bold text-night">{row.unread}</span>}</span>
             </button>
           </li>
         ))}</ul>
@@ -98,7 +98,7 @@ function NewGroup({ friends, onClose }: { friends: UserCard[]; onClose: () => vo
       }}>
         <Field label="اسم المجموعة" name="name" required maxLength={20} />
         <fieldset><legend className="font-medium">الأعضاء</legend>
-          {friends.map((user) => <label key={user.pid} className="flex min-h-14 items-center gap-3"><input type="checkbox" name="pids" value={user.pid} className="size-6 accent-pink" /><Avatar user={user} size={36} />{user.name}</label>)}
+          {friends.map((user) => <label key={user.pid} className="flex min-h-14 items-center gap-3"><input type="checkbox" name="pids" value={user.pid} className="size-6 accent-brass" /><Avatar user={user} size={36} />{user.name}</label>)}
         </fieldset>
         <Button type="submit" disabled={busy}>أنشئ المجموعة</Button>
       </form>
@@ -127,8 +127,8 @@ export function ChatScreen({ id }: { id: number }) {
       <div role="log" aria-label="الرسائل" tabIndex={0} className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-4 py-4">
         {chat?.messages.length === 0 && <p className="m-auto text-soft">اكتب أول رسالة.</p>}
         {chat?.messages.map((message) => (
-          <div key={message.id} className={`max-w-[80%] rounded-2xl px-4 py-2 break-words ${message.mine ? 'self-start rounded-ss-sm bg-pink text-night' : 'self-end rounded-se-sm bg-card'}`}>
-            {chat.group && !message.mine && <p className="text-sm font-bold text-pink">{message.from}</p>}
+          <div key={message.id} className={`max-w-[80%] rounded-2xl px-4 py-2 break-words ${message.mine ? 'self-start rounded-ss-sm bg-brass text-night' : 'self-end rounded-se-sm bg-card'}`}>
+            {chat.group && !message.mine && <p className="text-sm font-bold text-brass">{message.from}</p>}
             <p className="whitespace-pre-line">{message.text}</p>
             <p className={`text-xs ${message.mine ? 'text-night/70' : 'text-soft'}`}>{timeOf(message.at)}</p>
           </div>
@@ -140,7 +140,7 @@ export function ChatScreen({ id }: { id: number }) {
         if (text.trim()) void run(async () => (setChat(await api('POST', `/chats/${id}`, { text })), setText('')))
       }}>
         <input aria-label="اكتب رسالة" placeholder="اكتب رسالة" value={text} maxLength={300} onChange={(event) => setText(event.target.value)} className="min-h-12 min-w-0 flex-1 rounded-xl bg-card px-4 placeholder:text-soft" />
-        <IconButton type="submit" label="أرسل" disabled={!text.trim() || busy} className="size-12 bg-pink text-night"><Send size={20} aria-hidden className="-scale-x-100" /></IconButton>
+        <IconButton type="submit" label="أرسل" disabled={!text.trim() || busy} className="size-12 bg-brass text-night"><Send size={20} aria-hidden className="-scale-x-100" /></IconButton>
       </form>
     </main>
   )

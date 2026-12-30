@@ -17,12 +17,12 @@ export function Games() {
   return (
     <div className="flex flex-col gap-7">
       <header className="flex items-center justify-between gap-3">
-        <h1><Wordmark className="text-xl text-pink" /></h1>
+        <h1><Wordmark className="text-xl text-brass" /></h1>
         <p className="flex gap-4"><Price currency="coins" amount={me.coins} /><Price currency="gems" amount={me.gems} /></p>
       </header>
       <Jackaroo />
       <Daily />
-      <Section title="تحديات اليوم" side={<button type="button" className="flex min-h-11 items-center gap-1.5 font-bold text-pink" onClick={() => setRanks(true)}><Trophy size={18} aria-hidden />الترتيب</button>}>
+      <Section title="تحديات اليوم" side={<button type="button" className="flex min-h-11 items-center gap-1.5 font-bold text-brass" onClick={() => setRanks(true)}><Trophy size={18} aria-hidden />الترتيب</button>}>
         <Challenges />
       </Section>
       <Section title="الأخبار والفعاليات">
@@ -51,13 +51,14 @@ function Jackaroo() {
   const [help, setHelp] = useState(false)
   const quick = length === 'quick'
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-card p-5">
-      <svg aria-hidden viewBox={`0 0 ${W} ${H}`} className="absolute -end-16 -top-14 w-56 -rotate-12">
-        {CELLS.map(({ x, y }, cell) => <circle key={cell} cx={x} cy={y} r="7" fill={cell % 5 === 0 ? SEAT_COLORS[(cell / 5) % 4] : '#46365a'} />)}
+    <section className="relative -mx-4 overflow-hidden bg-lavender">
+      <div aria-hidden className="sadu" />
+      <svg aria-hidden viewBox={`0 0 ${W} ${H}`} className="absolute -end-20 -top-10 w-64 -rotate-12">
+        {CELLS.map(({ x, y }, cell) => <circle key={cell} cx={x} cy={y} r="7" fill={cell % 5 === 0 ? SEAT_COLORS[(cell / 5) % 4] : '#2a1539'} />)}
       </svg>
-      <div className="relative">
-        <h2 className="text-4xl font-extrabold">جاكارو</h2>
-        <button type="button" className="min-h-11 font-bold text-pink underline underline-offset-4" onClick={() => setHelp(true)}>كيف ألعب؟</button>
+      <div className="relative px-4 pt-6 pb-6">
+        <h2 className="font-kufi text-6xl leading-tight font-bold">جاكارو</h2>
+        <button type="button" className="min-h-11 font-bold text-brass underline underline-offset-4" onClick={() => setHelp(true)}>كيف ألعب؟</button>
         <div className="mt-6 flex flex-col gap-2">
           <Tabs label="عدد اللاعبين" value={mode} onChange={setMode} options={[['team', 'فريقين، 4'], ['solo', 'واحد ضد واحد']]} />
           <Tabs label="طول المباراة" value={length} onChange={setLength} options={[['quick', 'سريعة'], ['full', 'كاملة']]} />
@@ -69,6 +70,7 @@ function Jackaroo() {
           <Button look="second" className="flex-col gap-1 px-1 py-2 text-sm" disabled={busy} onClick={() => void joinTable({ mode, quick, open: false, bots: true })}><Bot size={20} aria-hidden />تدريب</Button>
         </div>
       </div>
+      <div aria-hidden className="sadu" />
       {code !== null && (
         <Sheet title="ادخل برمز" onClose={() => setCode(null)}>
           <form className="flex flex-col gap-4" onSubmit={(event) => (event.preventDefault(), void joinTable(code.trim()))}>
@@ -91,7 +93,7 @@ function Help() {
     <div className="flex flex-col gap-4 leading-relaxed">
       <p>وصّل كل أحجارك لممر الأمان قبل منافسك. في الفريقين، لازم أحجارك وأحجار شريكك.</p>
       <dl className="flex flex-col divide-y divide-line">
-        {CARDS.map(([name, text]) => <div key={name} className="flex gap-4 py-2"><dt className="w-12 shrink-0 font-extrabold text-pink">{name}</dt><dd>{text}</dd></div>)}
+        {CARDS.map(([name, text]) => <div key={name} className="flex gap-4 py-2"><dt className="w-12 shrink-0 font-extrabold text-brass">{name}</dt><dd>{text}</dd></div>)}
       </dl>
       <ul className="flex list-disc flex-col gap-2 ps-5">
         <li>إذا وقفت على حجر، يرجع لبيته.</li>
@@ -120,7 +122,7 @@ function Daily() {
         {CHECKIN.map((coins, day) => {
           const got = day < streak
           return (
-            <li key={day} className={`flex flex-col items-center gap-1 rounded-xl py-2 text-sm ${got ? 'bg-mint text-night' : day === streak && !done ? 'bg-raised ring-2 ring-pink' : 'bg-card'}`}>
+            <li key={day} className={`flex flex-col items-center gap-1 rounded-xl py-2 text-sm ${got ? 'bg-brass text-night' : day === streak && !done ? 'bg-raised ring-2 ring-brass' : 'bg-card'}`}>
               <span>{day + 1}</span>
               {got ? <Check size={18} aria-label="حضرت" /> : <strong className="tabular-nums">{coins}</strong>}
             </li>

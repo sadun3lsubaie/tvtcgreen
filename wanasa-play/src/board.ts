@@ -50,4 +50,12 @@ export function spotAt(place: number, p: number, marble: number): Point {
   return CELLS[cellOf(place, p)]!
 }
 
-export const SEAT_COLORS = ['#f58ac1', '#5ee6b8', '#ffc65c', '#7cc0ff']
+/** The outline of an 8-point star: 2 squares, one turned by 45 degrees. */
+export const starPath = (cx: number, cy: number, r: number) =>
+  `M${Array.from({ length: 16 }, (_, i) => {
+    const angle = (i * Math.PI) / 8
+    const size = i % 2 ? r * 0.7654 : r
+    return `${(cx + size * Math.sin(angle)).toFixed(2)} ${(cy - size * Math.cos(angle)).toFixed(2)}`
+  }).join('L')}Z`
+
+export const SEAT_COLORS = ['#ff7d8f', '#54d8a0', '#ffc956', '#8fb8ff']

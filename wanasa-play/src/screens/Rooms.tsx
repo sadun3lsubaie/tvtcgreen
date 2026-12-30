@@ -18,7 +18,7 @@ export function Rooms() {
   const others = rows?.filter((row) => !row.mine) ?? []
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-3xl font-extrabold">الغرف الصوتية</h1>
+      <h1 className="font-kufi text-4xl leading-normal font-bold">الغرف الصوتية</h1>
       {rows && (mine ? (
         <div className="flex gap-2">
           <Button className="flex-1" disabled={busy} onClick={() => void joinVoice(mine.id)}>ادخل غرفتك</Button>
@@ -75,7 +75,7 @@ function EditRoom({ room, name, onClose }: { room?: RoomRow; name: string; onClo
       }}>
         <Field label="اسم الغرفة" name="name" required maxLength={30} defaultValue={room?.name ?? `مجلس ${name}`} />
         <Field label="رسالة الترحيب" name="notice" maxLength={120} defaultValue={room?.notice} />
-        <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className="size-6 accent-pink" checked={secret} onChange={(event) => setSecret(event.target.checked)} />غرفة خاصة برمز</label>
+        <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className="size-6 accent-brass" checked={secret} onChange={(event) => setSecret(event.target.checked)} />غرفة خاصة برمز</label>
         {secret && <Field label="الرمز" name="pass" inputMode="numeric" pattern="\d{4,8}" dir="ltr" required autoComplete="off" hint="من 4 إلى 8 أرقام." />}
         <Button type="submit" disabled={busy}>{room ? 'احفظ وادخل' : 'افتح'}</Button>
       </form>

@@ -33,8 +33,8 @@ export function MeScreen() {
       </div>
       <div className="flex items-center justify-between rounded-2xl bg-card px-4 py-3">
         <Price currency="coins" amount={me.coins} className="text-lg" /><Price currency="gems" amount={me.gems} className="text-lg" />
-        <span className="flex items-center gap-1 text-lg font-bold"><Heart size={16} className="text-pink" aria-label="قلوب" />{me.hearts}</span>
-        <button type="button" className="min-h-11 font-bold text-pink" onClick={() => setSheet('ledger')}>السجل</button>
+        <span className="flex items-center gap-1 text-lg font-bold"><Heart size={16} className="text-brass" aria-label="قلوب" />{me.hearts}</span>
+        <button type="button" className="min-h-11 font-bold text-brass" onClick={() => setSheet('ledger')}>السجل</button>
       </div>
       <Section title="المتجر">
         <p className="mb-3 text-sm text-soft">العملات من اللعب والحضور. الجواهر من حضور الأسبوع وترتيب الأسبوع. ما فيه شراء بفلوس حقيقية.</p>
@@ -42,7 +42,7 @@ export function MeScreen() {
       </Section>
       <Section title="الإعدادات">
         <div className="flex flex-col divide-y divide-line/60 rounded-2xl bg-card px-4 [&>*]:min-h-13 [&>*]:text-start">
-          <label className="flex items-center justify-between">أصوات اللعب<input type="checkbox" className="size-6 accent-pink" checked={sound} onChange={(event) => (setSound(event.target.checked), setSoundState(event.target.checked))} /></label>
+          <label className="flex items-center justify-between">أصوات اللعب<input type="checkbox" className="size-6 accent-brass" checked={sound} onChange={(event) => (setSound(event.target.checked), setSoundState(event.target.checked))} /></label>
           <button type="button" onClick={() => setSheet('rules')}>القواعد والخصوصية</button>
           <button type="button" onClick={() => void run(() => api('POST', '/logout')).then(signOut)}>سجّل الخروج</button>
           <button type="button" className="text-bad" onClick={() => setSheet('delete')}>احذف حسابي</button>
@@ -107,7 +107,7 @@ function Edit({ onClose }: { onClose: () => void }) {
       }}>
         <div role="group" aria-label="الصورة" className="grid grid-cols-4 justify-items-center gap-3">
           {FACES.map((face, index) => (
-            <button key={face.name} type="button" aria-label={face.name} aria-pressed={avatar === index} onClick={() => setAvatar(index)} className={`rounded-full p-1 ${avatar === index ? 'ring-3 ring-pink' : ''}`}><Avatar user={{ avatar: index, frame: null }} size={54} /></button>
+            <button key={face.name} type="button" aria-label={face.name} aria-pressed={avatar === index} onClick={() => setAvatar(index)} className={`rounded-full p-1 ${avatar === index ? 'ring-3 ring-brass' : ''}`}><Avatar user={{ avatar: index, frame: null }} size={54} /></button>
           ))}
         </div>
         <Field label="اسمك" name="name" required maxLength={20} defaultValue={me!.name} />

@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import { ITEMS } from '../../shared/catalog.ts'
 import { DONE, HOME, type Move, rank, suit, TRACK } from '../../shared/jackaroo.ts'
 import { PHRASES, type TableView } from '../../shared/protocol.ts'
-import { CELLS, H, homeOf, SEAT_COLORS, spotAt, W } from '../board.ts'
+import { CELLS, H, homeOf, SEAT_COLORS, spotAt, starPath, W } from '../board.ts'
+import sadu from '../sadu.svg?no-inline'
 import { useApp } from '../store.ts'
 import { Avatar, Button, IconButton, Price, Sheet } from '../ui.tsx'
 
@@ -72,7 +73,7 @@ function Lobby({ view }: { view: TableView }) {
       ) : (
         <div className="text-center">
           <p className="text-soft">أرسل هذا الرمز لأصدقائك</p>
-          <p dir="ltr" className="my-1 text-3xl font-extrabold tracking-wider text-pink select-all">{view.code}</p>
+          <p dir="ltr" className="my-1 text-3xl font-extrabold tracking-wider text-brass select-all">{view.code}</p>
           <Button look="line" className="mx-auto" onClick={() => void navigator.clipboard.writeText(view.code).then(() => say('نسخنا الرمز.'), () => say('ما قدرنا ننسخ. اضغط مطولاً على الرمز.', true))}>
             <Copy size={18} aria-hidden />انسخ الرمز
           </Button>
@@ -156,7 +157,7 @@ function Match({ view }: { view: TableView }) {
         />
       </div>
       <div className="px-3">
-        <p role="status" className={`flex min-h-10 items-center justify-center text-center font-bold ${mine ? 'text-pink' : 'text-soft'}`}>{hint}</p>
+        <p role="status" className={`flex min-h-10 items-center justify-center text-center font-bold ${mine ? 'text-brass' : 'text-soft'}`}>{hint}</p>
         <div className="flex h-24 items-end justify-center gap-1.5">
           {view.hand.map((value) => (
             <PlayingCard key={value} card={value} on={card === value} dim={!mine || !view.moves.some((move) => move.card === value)}
@@ -193,7 +194,7 @@ function PlayingCard({ card, on, dim, onClick }: { card: number; on: boolean; di
       aria-pressed={on}
       onClick={onClick}
       dir="ltr"
-      className={`flex h-20 w-[3.6rem] flex-col justify-between rounded-lg bg-ink p-1.5 text-start leading-none font-extrabold transition-[translate,filter] ${isRed(card) ? 'text-[#c2185b]' : 'text-[#21182b]'} ${on ? '-translate-y-3 ring-3 ring-pink' : ''} ${dim ? 'brightness-60' : ''}`}
+      className={`flex h-20 w-[3.6rem] flex-col justify-between rounded-md bg-ink p-1.5 text-start font-kufi leading-none font-bold shadow-[inset_0_0_0_2px_#f8efdf,inset_0_0_0_3px_#e2b769] transition-[translate,filter] ${isRed(card) ? 'text-[#a3172f]' : 'text-[#180b22]'} ${on ? '-translate-y-3 ring-3 ring-brass' : ''} ${dim ? 'brightness-60' : ''}`}
     >
       <span className="text-2xl">{RANKS[rank(card)]}</span>
       <span aria-hidden className="self-end text-2xl">{SUITS[suit(card)]}</span>
@@ -207,14 +208,22 @@ function Board({ view, left, pick, picked, target, onPick }: {
   const { me, said } = useApp()
   const game = view.game!
   const placeOf = (seat: number) => (seat - view.me + 4) % 4
-  const surface = ITEMS.find((item) => item.id === me?.board)?.color ?? '#21182b'
+  const surface = ITEMS.find((item) => item.id === me?.board)?.color ?? '#5b3478'
   const { last } = view
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="mx-auto block h-full w-full" role="group" aria-label="لوح جاكارو">
-      <rect x="1" y="1" width={W - 2} height={H - 2} rx="74" fill={surface} />
+    <svg viewBox={`0 -20 ${W} ${H + 40}`} className="mx-auto block h-full w-full" role="group" aria-label="لوح جاكارو">
+      <defs>
+        <pattern id="sadu" width="20" height="20" patternUnits="userSpaceOnUse"><image href={sadu} width="20" height="20" /></pattern>
+        <pattern id="sadu-end" y={H} width="20" height="20" patternUnits="userSpaceOnUse"><image href={sadu} width="20" height="20" /></pattern>
+      </defs>
+      <rect y="-20" width={W} height="20" fill="url(#sadu)" />
+      <rect width={W} height={H} fill={surface} />
+      <rect y={H} width={W} height="20" fill="url(#sadu-end)" />
+      {[[14, 14], [W - 14, 14], [14, H - 14], [W - 14, H - 14]].map(([x, y]) => <path key={`${x}-${y}`} d={starPath(x!, y!, 10)} fill="#e2b769" />)}
+      <path d={starPath(W / 2, H / 2 - 4, 72)} fill="#180b22" fillOpacity="0.35" stroke="#e2b769" strokeWidth="1.5" />
       {CELLS.map(({ x, y }, cell) => {
         const start = cell % (TRACK / 4) === 0
-        return <circle key={cell} cx={x} cy={y} r={start ? 8.5 : 6.5} fill="#0d0a12" stroke={start ? SEAT_COLORS[(cell / (TRACK / 4) + view.me) % 4] : '#ffffff40'} strokeWidth={start ? 2.5 : 1} />
+        return <circle key={cell} cx={x} cy={y} r={start ? 8.5 : 6.5} fill="#180b22" stroke={start ? SEAT_COLORS[(cell / (TRACK / 4) + view.me) % 4] : '#e2b76999'} strokeWidth={start ? 2.5 : 1} />
       })}
       {view.seats.map((seat, index) => {
         if (!seat) return null
@@ -229,19 +238,19 @@ function Board({ view, left, pick, picked, target, onPick }: {
               const lane = spotAt(place, DONE + n, n)
               const home = spotAt(place, HOME, n)
               return (
-                <g key={n} fill="#0d0a12" stroke={color}>
+                <g key={n} fill="#180b22" stroke={color}>
                   <circle cx={lane.x} cy={lane.y} r="7.5" strokeWidth="1.5" />
                   <circle cx={home.x} cy={home.y} r="8.5" strokeOpacity="0.55" />
                 </g>
               )
             })}
             {turn && <rect x={x - 26} y={y - 26} width="52" height="52" rx="18" fill="none" stroke={color} strokeWidth="2.5" />}
-            <text x={x} y={y + 41} textAnchor="middle" fontSize="13" fontWeight="700" fill={turn ? color : '#faf5fb'}>{label.length > 15 ? `${label.slice(0, 14)}..` : label}</text>
-            <text x={x} y={y + 56} textAnchor="middle" fontSize="11.5" fill="#d6cbdf">
+            <text x={x} y={y + 41} textAnchor="middle" fontSize="13" fontWeight="700" fill={turn ? color : '#f8efdf'}>{label.length > 15 ? `${label.slice(0, 14)}..` : label}</text>
+            <text x={x} y={y + 56} textAnchor="middle" fontSize="11.5" fill="#eadff2">
               {turn ? `${left} ث` : `${game.cards[index]} ورق`}{view.mode === 'team' && place === 2 ? '، شريكك' : ''}
             </text>
             {(seat.bot || !seat.online) && (seat.bot
-              ? <Bot x={x + 28} y={y - 26} size={15} color="#d6cbdf" aria-label="روبوت" />
+              ? <Bot x={x + 28} y={y - 26} size={15} color="#eadff2" aria-label="روبوت" />
               : <WifiOff x={x + 28} y={y - 26} size={15} color="#ff9c9c" aria-label="غير متصل" />)}
           </g>
         )
@@ -250,14 +259,13 @@ function Board({ view, left, pick, picked, target, onPick }: {
       {last && (
         <g>
           <motion.g key={last.id} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} style={{ transformOrigin: `${W / 2}px ${H / 2 - 10}px` }}>
-            <rect x={W / 2 - 24} y={H / 2 - 48} width="48" height="66" rx="7" fill="#faf5fb" stroke={SEAT_COLORS[last.seat]} strokeWidth="3" />
-            <text x={W / 2} y={H / 2 - 20} textAnchor="middle" fontSize="22" fontWeight="800" fill={isRed(last.move.card) ? '#c2185b' : '#21182b'}>{RANKS[rank(last.move.card)]}</text>
-            <text x={W / 2} y={H / 2 + 8} textAnchor="middle" fontSize="20" fill={isRed(last.move.card) ? '#c2185b' : '#21182b'}>{SUITS[suit(last.move.card)]}</text>
+            <rect x={W / 2 - 24} y={H / 2 - 48} width="48" height="66" rx="7" fill="#f8efdf" stroke={SEAT_COLORS[last.seat]} strokeWidth="3" />
+            <text x={W / 2} y={H / 2 - 20} textAnchor="middle" fontSize="22" fontWeight="800" fill={isRed(last.move.card) ? '#a3172f' : '#180b22'}>{RANKS[rank(last.move.card)]}</text>
+            <text x={W / 2} y={H / 2 + 8} textAnchor="middle" fontSize="20" fill={isRed(last.move.card) ? '#a3172f' : '#180b22'}>{SUITS[suit(last.move.card)]}</text>
           </motion.g>
-          <text x={W / 2} y={H / 2 + 36} textAnchor="middle" fontSize="12.5" fontWeight="700" fill="#faf5fb">
-            {last.move.hits.length ? 'رجّع حجر للبيت' : last.move.kind === 'walk' ? `مشى ${last.move.steps?.[0] ?? ''}` : DID[last.move.kind]}
+          <text x={W / 2} y={H / 2 + 36} textAnchor="middle" fontSize="12.5" fontWeight="700" fill="#f8efdf">
+            {last.burned !== null ? `حرق ورقة ${RANKS[rank(last.burned)]}` : last.move.hits.length ? 'رجّع حجر للبيت' : last.move.kind === 'walk' ? `مشى ${last.move.steps?.[0] ?? ''}` : DID[last.move.kind]}
           </text>
-          {last.burned !== null && <text x={W / 2} y={H / 2 + 51} textAnchor="middle" fontSize="12" fill="#ffc65c">الورقة المحروقة {RANKS[rank(last.burned)]}</text>}
         </g>
       )}
 
@@ -276,8 +284,8 @@ function Board({ view, left, pick, picked, target, onPick }: {
         const { x, y } = homeOf(placeOf(Number(seat)))
         return (
           <motion.g key={id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
-            <rect x={x - 52} y={y - 60} width="104" height="28" rx="14" fill="#f0b6d8" />
-            <text x={x} y={y - 41} textAnchor="middle" fontSize="14" fontWeight="700" fill="#0d0a12">{PHRASES[text]}</text>
+            <rect x={x - 52} y={y - 60} width="104" height="28" rx="14" fill="#e2b769" />
+            <text x={x} y={y - 41} textAnchor="middle" fontSize="14" fontWeight="700" fill="#180b22">{PHRASES[text]}</text>
           </motion.g>
         )
       })}
@@ -304,7 +312,7 @@ function Marble({ place, p, marble, color, name, on, onPick }: {
     <motion.g initial={false} animate={{ x: way.map((point) => point.x), y: way.map((point) => point.y) }} transition={{ duration: walks ? Math.min(0.9, way.length * 0.09) : 0.4, ease: walks ? 'linear' : 'easeInOut' }}>
       <g {...act}>
         {onPick && <><circle r="17" fill="transparent" /><circle r="12" fill="none" stroke="#fff" strokeWidth="2"><animate attributeName="r" values="10;13;10" dur="1.2s" repeatCount="indefinite" /></circle></>}
-        <circle r="8" fill={color} stroke={on ? '#fff' : '#0d0a12'} strokeWidth={on ? 3 : 1.5} />
+        <circle r="8" fill={color} stroke={on ? '#fff' : '#180b22'} strokeWidth={on ? 3 : 1.5} />
         <circle cx="-2.5" cy="-2.8" r="2.2" fill="#fff" fillOpacity="0.75" />
       </g>
     </motion.g>

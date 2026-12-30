@@ -1,18 +1,19 @@
-import { Bird, Cat, Castle, Coffee, Coins, Flame, Flower, Gem, type LucideIcon, Moon, Rocket, Star, Tent, TreePalm, X } from 'lucide-react'
+import { Bird, Castle, Coffee, Coins, Flame, Flower, Gem, type LucideIcon, Moon, Star, Tent, TreePalm, X } from 'lucide-react'
 import { motion } from 'motion/react'
 import { type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, useEffect, useId, useRef } from 'react'
 import { type Currency, ITEMS } from '../shared/catalog.ts'
+import { starPath } from './board.ts'
 import type { UserCard } from '../shared/protocol.ts'
 
 export const FACES: { icon: LucideIcon; name: string; color: string }[] = [
-  { icon: Moon, name: 'قمر', color: '#7cc0ff' },
-  { icon: Cat, name: 'قط', color: '#ffb48a' },
-  { icon: TreePalm, name: 'نخلة', color: '#5ee6b8' },
-  { icon: Star, name: 'نجمة', color: '#ffc65c' },
-  { icon: Rocket, name: 'صاروخ', color: '#b8a1ff' },
-  { icon: Flame, name: 'شعلة', color: '#ff9c9c' },
-  { icon: Bird, name: 'طائر', color: '#8fe3f0' },
-  { icon: Flower, name: 'وردة', color: '#f0b6d8' },
+  { icon: Moon, name: 'قمر', color: '#26407a' },
+  { icon: Coffee, name: 'قهوة', color: '#7a4a22' },
+  { icon: TreePalm, name: 'نخلة', color: '#14604a' },
+  { icon: Star, name: 'نجمة', color: '#8a6414' },
+  { icon: Tent, name: 'خيمة', color: '#5a1f3a' },
+  { icon: Flame, name: 'شبة نار', color: '#96301f' },
+  { icon: Bird, name: 'صقر', color: '#3b4a57' },
+  { icon: Flower, name: 'خزامى', color: '#6b46a0' },
 ]
 export const GIFT_ICONS: Record<string, LucideIcon> = { coffee: Coffee, flower: Flower, flame: Flame, bird: Bird, tent: Tent, castle: Castle }
 
@@ -20,18 +21,16 @@ export function Avatar({ user, size = 44 }: { user: Pick<UserCard, 'avatar' | 'f
   const { icon: Icon, color } = FACES[user.avatar] ?? FACES[0]!
   const ring = ITEMS.find((item) => item.id === user.frame)?.color
   return (
-    <span
-      aria-hidden
-      className="grid shrink-0 place-items-center rounded-full"
-      style={{ width: size, height: size, background: color, color: '#21182b', boxShadow: ring && `0 0 0 2px #0d0a12, 0 0 0 5px ${ring}` }}
-    >
-      <Icon size={size * 0.55} strokeWidth={2.2} />
-    </span>
+    <svg aria-hidden viewBox="0 0 48 48" width={size} height={size} className="shrink-0 overflow-visible">
+      {ring && <path d={starPath(24, 24, 27)} fill={ring} />}
+      <path d={starPath(24, 24, 23.5)} fill={color} stroke={ring ? '#180b22' : '#e2b769'} strokeWidth="1.5" />
+      <Icon x={13} y={13} size={22} color="#f8efdf" strokeWidth={2} />
+    </svg>
   )
 }
 
 const looks = {
-  main: 'bg-pink text-night',
+  main: 'bg-brass text-night shadow-[inset_0_0_0_2px_#e2b769,inset_0_0_0_3px_#180b2255]',
   second: 'bg-raised text-ink',
   line: 'border border-line text-ink',
   bad: 'border border-bad/60 text-bad',
@@ -114,7 +113,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
         initial={{ y: 80, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
-        className="max-h-[88dvh] overflow-y-auto rounded-t-3xl bg-card px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+        className="max-h-[88dvh] overflow-y-auto border-t-2 border-brass bg-card px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
       >
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-xl font-bold">{title}</h2>

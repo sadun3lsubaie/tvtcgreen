@@ -60,7 +60,7 @@ export function App() {
 function Nav() {
   const { tab, unread, voiceView, leaveVoice } = useApp()
   return (
-    <div className="sticky bottom-0 z-10 bg-night">
+    <div className="sticky bottom-0 z-10">
       {voiceView && (
         <div className="mx-3 mb-2 flex items-center gap-2 rounded-xl bg-mint ps-4 text-night">
           <button type="button" className="min-h-12 flex-1 truncate text-start font-bold" onClick={() => useApp.setState({ voiceOpen: true })}>
@@ -69,7 +69,8 @@ function Nav() {
           <IconButton label="اخرج من الغرفة" className="text-night active:bg-black/10" onClick={leaveVoice}><PhoneOff size={20} aria-hidden /></IconButton>
         </div>
       )}
-      <nav aria-label="الأقسام" className="flex border-t border-line/60 px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
+      <div aria-hidden className="roof -mb-px text-card" />
+      <nav aria-label="الأقسام" className="flex bg-card px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
         {TABS.map(([id, text, Icon]) => (
           <button
             key={id}
@@ -79,12 +80,12 @@ function Nav() {
               useApp.setState({ tab: id })
               scrollTo(0, 0)
             }}
-            className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-sm font-medium ${tab === id ? 'text-pink' : 'text-soft'}`}
+            className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-sm font-medium ${tab === id ? 'text-brass' : 'text-soft'}`}
           >
             <span className="relative">
               <Icon size={24} aria-hidden />
               {id === 'chats' && unread > 0 && (
-                <span className="absolute -end-3 -top-1.5 grid min-w-5 place-items-center rounded-full bg-pink px-1 text-xs font-bold text-night">
+                <span className="absolute -end-3 -top-1.5 grid min-w-5 place-items-center rounded-full bg-brass px-1 text-xs font-bold text-night">
                   {unread > 99 ? 99 : unread}
                   <span className="sr-only"> رسالة جديدة</span>
                 </span>

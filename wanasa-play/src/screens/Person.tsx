@@ -38,7 +38,7 @@ export function Person({ pid }: { pid: string }) {
           void run(async () => (await api('POST', '/report', { pid, kind: form.get('kind'), note: form.get('note'), evidence }), say('وصل بلاغك للإدارة.'), close()))
         }}>
           <fieldset><legend className="font-medium">وش المشكلة؟</legend>
-            {KINDS.map(([id, text]) => <label key={id} className="flex min-h-11 items-center gap-3"><input type="radio" name="kind" value={id} required className="size-5 accent-pink" />{text}</label>)}
+            {KINDS.map(([id, text]) => <label key={id} className="flex min-h-11 items-center gap-3"><input type="radio" name="kind" value={id} required className="size-5 accent-brass" />{text}</label>)}
           </fieldset>
           <label className="font-medium">اشرح لنا<textarea name="note" maxLength={300} rows={3} className="mt-1 w-full rounded-xl border border-line bg-night p-3 font-normal" /></label>
           <p className="text-sm text-soft">إذا كنتم في غرفة صوتية، نرفق آخر رسائله المكتوبة فيها.</p>
@@ -55,7 +55,7 @@ export function Person({ pid }: { pid: string }) {
         <div className="min-w-0"><p className="truncate text-xl font-bold">{user.name}</p><p className="text-soft">المستوى {user.level}، {user.rank}</p><p className="text-sm text-soft">رقم الحساب <span className="select-all">{user.pid}</span></p></div>
       </div>
       {user.bio && <p className="mt-3">{user.bio}</p>}
-      <p className="my-4 flex gap-6"><span className="flex items-center gap-1.5"><Heart size={18} aria-hidden className="text-pink" /><strong className="tabular-nums">{user.hearts}</strong> قلب</span><span><strong className="tabular-nums">{user.wins}</strong> فوز</span></p>
+      <p className="my-4 flex gap-6"><span className="flex items-center gap-1.5"><Heart size={18} aria-hidden className="text-brass" /><strong className="tabular-nums">{user.hearts}</strong> قلب</span><span><strong className="tabular-nums">{user.wins}</strong> فوز</span></p>
       {user.gifts.length > 0 && <p className="mb-4 text-soft">هداياه: {user.gifts.map((row) => `${GIFTS.find((gift) => gift.id === row.gift)?.name} ×${row.n}`).join('، ')}</p>}
       {!mine && (
         <div className="flex flex-col gap-2">
