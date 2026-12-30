@@ -1,0 +1,223 @@
+import type { Room } from '@colyseus/sdk'
+import { create } from 'zustand'
+import type { Mode } from '../shared/jackaroo.ts'
+import { INBOX_ROOM, TABLE_ROOM, type TableView, VOICE_ROOM, type VoiceMessage, type VoiceView } from '../shared/protocol.ts'
+import { api, ApiError, client, hasToken, type Me, setToken, textOf } from './api.ts'
+import { play } from './sound.ts'
+import { VoiceLink } from './voice.ts'
+
+export type Tab = 'games' | 'rooms' | 'chats' | 'me'
+type TableOptions = { mode: Mode; open: boolean; quick: boolean; bots?: boolean }
+
+type App = {
+  ready: boolean
+  me: Me | null
+  tab: Tab
+  toast: { text: string; bad: boolean; id: number } | null
+  /** The profile sheet. */
+  person: string | null
+  chat: number | null
+  /** Grows when the server says that a list changed. */
+  chatsTick: number
+  friendsTick: number
+  unread: number
+  busy: boolean
+
+  table: Room | null
+  tableView: TableView | null
+  /** Difference between the clock of the server and of this phone. */
+  skew: number
+  said: Record<number, { text: number; id: number }>
+
+  voice: Room | null
+  voiceView: VoiceView | null
+  voiceOpen: boolean
+  voiceChat: VoiceMessage[]
+  link: VoiceLink | null
+
+  start: () => Promise<void>
+  signIn: (token: string) => Promise<void>
+  signOut: () => void
+  say: (text: string, bad?: boolean) => void
+  /** Runs a request, and shows its error. Returns undefined after an error. */
+  run: <T>(work: () => Promise<T>) => Promise<T | undefined>
+  refresh: () => Promise<void>
+  joinTable: (how: TableOptions | string) => Promise<void>
+  leaveTable: () => void
+  joinVoice: (room: number, pass?: string) => Promise<boolean>
+  leaveVoice: () => void
+}
+
+let inbox: Room | null = null
+let toastId = 0
+const LEFT_BY_USER = 4000
+
+export const useApp = create<App>((set, get) => {
+  function lost(code: number) {
+    if (code === 4403) get().say('أخرجتك الإدارة من هنا.', true)
+    else if (code === 4409) get().say('دخلت من جهاز ثاني.', true)
+    else if (code !== LEFT_BY_USER) get().say('انقطع الاتصال.', true)
+  }
+  async function openInbox() {
+    inbox?.leave().catch(() => {})
+    const room = await client.joinOrCreate(INBOX_ROOM)
+    inbox = room
+    room.onMessage('chat', () => set({ chatsTick: get().chatsTick + 1 }))
+    room.onMessage('friends', () => set({ friendsTick: get().friendsTick + 1 }))
+    room.onMessage('wallet', () => void get().refresh())
+    room.onLeave((code) => {
+      if (inbox !== room) return
+      inbox = null
+      if (code === 4403) return void get().start()
+      setTimeout(() => get().me && !inbox && void openInbox().catch(() => {}), 5000)
+    })
+  }
+
+  return {
+    ready: false,
+    me: null,
+    tab: 'games',
+    toast: null,
+    person: null,
+    chat: null,
+    chatsTick: 0,
+    friendsTick: 0,
+    unread: 0,
+    busy: false,
+    table: null,
+    tableView: null,
+    skew: 0,
+    said: {},
+    voice: null,
+    voiceView: null,
+    voiceOpen: false,
+    voiceChat: [],
+    link: null,
+
+    async start() {
+      if (hasToken()) {
+        try {
+          set({ me: await api<Me>('GET', '/me') })
+          void openInbox().catch(() => {})
+        } catch (error) {
+          get().say(textOf(error), true)
+          if (error instanceof ApiError && (error.status === 401 || error.status === 403)) get().signOut()
+        }
+      }
+      set({ ready: true })
+    },
+    async signIn(token) {
+      setToken(token)
+      set({ tab: 'games' })
+      await get().start()
+    },
+    signOut() {
+      get().leaveTable()
+      get().leaveVoice()
+      const old = inbox
+      inbox = null
+      old?.leave().catch(() => {})
+      setToken(null)
+      set({ me: null, person: null, chat: null, unread: 0 })
+    },
+    say(text, bad = false) {
+      const id = ++toastId
+      set({ toast: { text, bad, id } })
+      setTimeout(() => get().toast?.id === id && set({ toast: null }), 3500)
+    },
+    async run(work) {
+      set({ busy: true })
+      try {
+        return await work()
+      } catch (error) {
+        get().say(textOf(error), true)
+        if (error instanceof ApiError && error.status === 401) get().signOut()
+        return undefined
+      } finally {
+        set({ busy: false })
+      }
+    },
+    async refresh() {
+      try {
+        set({ me: await api<Me>('GET', '/me') })
+      } catch {
+        // The next refresh gets the numbers.
+      }
+    },
+
+    async joinTable(how) {
+      await get().run(async () => {
+        const room =
+          typeof how === 'string' ? await client.joinById(how, {})
+          : how.open ? await client.joinOrCreate(TABLE_ROOM, how)
+          : await client.create(TABLE_ROOM, how)
+        room.onMessage('view', (view: TableView) => {
+          const old = get().tableView
+          if (view.last && view.last.id !== old?.last?.id) play(view.last.move.hits.length ? 'hit' : 'move')
+          if (view.result && !old?.result) play(view.result.winners.includes(view.me) ? 'win' : 'lose')
+          else if (view.game?.turn === view.me && old?.game?.turn !== view.me) play('turn')
+          set({ tableView: view, skew: view.now - Date.now() })
+        })
+        room.onMessage('say', ({ seat, phrase }: { seat: number; phrase: number }) => {
+          const id = ++toastId
+          set({ said: { ...get().said, [seat]: { text: phrase, id } } })
+          setTimeout(() => {
+            if (get().said[seat]?.id !== id) return
+            const { [seat]: _old, ...rest } = get().said
+            set({ said: rest })
+          }, 3000)
+        })
+        room.onLeave((code) => {
+          if (get().table !== room) return
+          set({ table: null, tableView: null })
+          lost(code)
+        })
+        room.send('sync')
+        set({ table: room, tableView: null, said: {} })
+      })
+    },
+    leaveTable() {
+      const { table } = get()
+      set({ table: null, tableView: null })
+      table?.leave().catch(() => {})
+    },
+
+    async joinVoice(id, pass) {
+      if (get().voiceView?.id === id) {
+        set({ voiceOpen: true })
+        return true
+      }
+      get().leaveVoice()
+      const done = await get().run(async () => {
+        const ice = await api<RTCConfiguration>('GET', '/ice')
+        const room = await client.joinOrCreate(VOICE_ROOM, { room: id, ...(pass && { pass }) })
+        const link = new VoiceLink(room, ice)
+        room.onMessage('view', (view: VoiceView) => {
+          set({ voiceView: view })
+          link.sync(view)
+        })
+        room.onMessage('chat', (message: VoiceMessage) => {
+          set({ voiceChat: [...get().voiceChat.slice(-99), message] })
+          if (message.kind === 'gift') play('gift')
+        })
+        room.onMessage('problem', ({ text }: { text: string }) => get().say(text, true))
+        room.onLeave((code) => {
+          link.close()
+          if (get().voice !== room) return
+          set({ voice: null, voiceView: null, link: null, voiceOpen: false })
+          lost(code)
+        })
+        room.send('sync')
+        set({ voice: room, voiceView: null, voiceChat: [], voiceOpen: true, link })
+        return true
+      })
+      return done === true
+    },
+    leaveVoice() {
+      const { voice, link } = get()
+      set({ voice: null, voiceView: null, link: null, voiceOpen: false })
+      link?.close()
+      voice?.leave().catch(() => {})
+    },
+  }
+})

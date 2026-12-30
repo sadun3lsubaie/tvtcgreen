@@ -1,0 +1,62 @@
+import { useState } from 'react'
+import { MIN_AGE } from '../../shared/protocol.ts'
+import { api } from '../api.ts'
+import { useApp } from '../store.ts'
+import { Button, Field, Sheet, Tabs } from '../ui.tsx'
+import { Rules } from './Rules.tsx'
+
+export function Wordmark({ className = '' }: { className?: string }) {
+  return (
+    <span className={`inline-flex items-baseline gap-[0.25em] font-extrabold ${className}`}>
+      <span className="sr-only">وناسة بلاي</span>
+      <span aria-hidden dir="rtl"><bdi dir="ltr">WN</bdi>اسة</span>
+      <span aria-hidden dir="ltr">PLAY</span>
+    </span>
+  )
+}
+
+export function Auth() {
+  const { signIn, run, busy } = useApp()
+  const [mode, setMode] = useState<'new' | 'old'>('new')
+  const [rules, setRules] = useState(false)
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-5 py-8">
+      <header>
+        <h1 className="text-5xl leading-tight font-extrabold">وناسة بلاي</h1>
+        <Wordmark className="text-2xl text-pink" />
+        <p className="mt-2 text-lg text-soft">العب. تواصل. عِش الوناسة.</p>
+      </header>
+      <Tabs label="الدخول" value={mode} onChange={setMode} options={[['new', 'حساب جديد'], ['old', 'عندي حساب']]} />
+      <form
+        key={mode}
+        className="flex flex-col gap-4"
+        onSubmit={(event) => {
+          event.preventDefault()
+          const { agree, ...data } = Object.fromEntries(new FormData(event.currentTarget))
+          void run(async () => {
+            const { token } = await api<{ token: string }>('POST', mode === 'new' ? '/register' : '/login', mode === 'new' ? { ...data, agree: agree === 'on' } : data)
+            await signIn(token)
+          })
+        }}
+      >
+        <Field label="اسم الدخول" name="username" dir="ltr" autoCapitalize="none" autoCorrect="off" autoComplete="username" required
+          hint={mode === 'new' ? 'حروف إنجليزية وأرقام. لا يظهر لأحد غيرك.' : undefined} />
+        <Field label="كلمة المرور" name="password" type="password" dir="ltr" required minLength={mode === 'new' ? 8 : undefined}
+          autoComplete={mode === 'new' ? 'new-password' : 'current-password'} hint={mode === 'new' ? '8 أحرف على الأقل. احفظها، ما فيه استعادة حالياً.' : undefined} />
+        {mode === 'new' && (
+          <>
+            <Field label="اسمك في التطبيق" name="name" required maxLength={20} autoComplete="nickname" />
+            <Field label="تاريخ ميلادك" name="born" type="date" required hint={`التطبيق لعمر ${MIN_AGE} سنة أو أكثر.`} />
+            <div className="flex items-center gap-3">
+              <input id="agree" name="agree" type="checkbox" required className="size-6 shrink-0 accent-pink" />
+              <label htmlFor="agree" className="py-2">أوافق على القواعد والخصوصية.</label>
+              <button type="button" className="min-h-11 font-bold text-pink underline underline-offset-4" onClick={() => setRules(true)}>اقرأها</button>
+            </div>
+          </>
+        )}
+        <Button type="submit" disabled={busy}>{mode === 'new' ? 'أنشئ حسابي' : 'ادخل'}</Button>
+      </form>
+      {rules && <Sheet title="القواعد والخصوصية" onClose={() => setRules(false)}><Rules /></Sheet>}
+    </main>
+  )
+}

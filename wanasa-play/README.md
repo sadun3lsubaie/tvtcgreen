@@ -1,0 +1,49 @@
+# وناسة بلاي (Wanasa Play)
+
+A social game app for phones: games, voice rooms, chat, gifts and events. It has a separate web panel for the staff.
+The app has its own brand and design. `../SAWA_PLAY_COMPLETE_RESEARCH` is only a reference for functions.
+
+## Run
+
+Install the packages from the lock file first. Then:
+
+```bash
+npm run build
+npm run staff:owner -- boss                      # makes the owner of the panel, and shows the password one time
+ALLOWED_ORIGINS=http://127.0.0.1:2567 npm start  # app on port 2567, panel on port 2568
+npm run check                                    # types, tests and build
+```
+
+To develop, run `npm run dev:server`, `npm run dev:client` (port 5173) and `npm run dev:admin` (port 5174).
+
+## Parts
+
+| Folder | Content |
+| --- | --- |
+| `shared/` | Jackaroo rules, prices and rewards, message formats |
+| `server/` | Accounts, money, chat, game tables, voice rooms, staff panel API. SQLite is the database |
+| `src/` | The app |
+| `admin/` | The staff panel |
+| `tests/` | Rules (600 full games) and server tests |
+
+## Settings
+
+| Variable | Use |
+| --- | --- |
+| `ALLOWED_ORIGINS` | Addresses of the pages that can connect, with commas between them |
+| `HOST`, `PORT` | Address of the app. The default is this machine only, port 2567 |
+| `ADMIN_HOST`, `ADMIN_PORT` | Address of the panel. Keep it on a private network or behind a VPN |
+| `DB_PATH` | Database file. The default is `data/wanasa.db`. Make a backup of it |
+| `ICE_SERVERS` | JSON list of STUN and TURN servers. Without it, voice works only on one local network |
+| `ICE_RELAY_ONLY` | `1` sends all voice through TURN, so that users do not see the IP address of others |
+| `VOICE_ROOM_SIZE` | People in one voice room. The default is 16 |
+| `VITE_SERVER_URL` | Address of the server, when you build the phone app |
+
+## Limits of this version
+
+- The server is one process. Rooms, rate limits and online states are in its memory.
+- Voice is a direct connection between phones. A room for hundreds of people needs a media server.
+- `node:sqlite` is still experimental in Node 22. Move to PostgreSQL before a large launch.
+- There is no real payment, no phone or email check, no password recovery and no push notification.
+- The proxy of the host must use HTTPS and must overwrite `x-forwarded-for`. The microphone needs HTTPS.
+- The rules follow the common version of Jackaroo. Compare them with your local rules before a launch.
