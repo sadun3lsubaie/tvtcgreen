@@ -7,6 +7,9 @@ import { GiftIcon, HouseIcon, LockIcon, MicIcon, SeatRing } from '../icons.tsx'
 import { useApp } from '../store.ts'
 import { Avatar, Button, art, GIFT_ART, IconButton, Price, reactPhoto, Sheet } from '../ui.tsx'
 
+/** The place of each lantern in the picture of the room, in percent. */
+const LANTERNS = [[10.8, 54.2], [35.7, 54.6], [83.4, 54.2]]
+
 export function VoiceScreen() {
   const { voice, voiceView: view, voiceChat, leaveVoice, link, say, reacts } = useApp()
   const [speaking, setSpeaking] = useState(new Set<string>())
@@ -51,8 +54,14 @@ export function VoiceScreen() {
   }
   return (
     <main className="relative isolate mx-auto flex h-dvh max-w-md flex-col bg-room pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-      <img src={art('night')} alt="" className="pointer-events-none absolute inset-0 -z-10 size-full object-cover" />
-      <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-b from-black/25 via-black/35 to-black/70" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        {/* The box keeps the shape of the picture, so each light stays on its lantern. */}
+        <div className="absolute bottom-0 left-1/2 aspect-9/16 h-full min-w-full -translate-x-1/2">
+          <img src={art('room')} alt="" className="size-full object-cover" />
+          {LANTERNS.map(([left, top], index) => <span key={left} className="lantern absolute" style={{ left: `${left}%`, top: `${top}%`, animationDelay: `${index * -1.3}s` }} />)}
+        </div>
+        <div className="absolute inset-0 bg-linear-to-b from-black/50 via-black/10 to-black/55" />
+      </div>
       <header className="flex items-center gap-2 px-3">
         <div className="flex min-w-0 items-center gap-2 rounded-full bg-black/40 py-1 ps-1 pe-4">
           {host ? <Avatar user={host} size={40} /> : <span className="grid size-10 shrink-0 place-items-center rounded-full bg-pink"><MicIcon size={20} /></span>}

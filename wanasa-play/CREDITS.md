@@ -1,12 +1,12 @@
 # Sources of the pictures
 
-The night, the board and the icon are our own 3D models, in `art/`. The other files:
+The board and the icon are our own 3D models, in `art/`. The other files:
 
 | Files | Source | License |
 |---|---|---|
 | `src/art/cards/` | [Vector Playing Cards](https://github.com/notpeter/Vector-Playing-Cards), first made by Byron Knoll | Public domain (or WTFPL) |
 | `src/art/react/` | [Fluent Emoji](https://github.com/microsoft/fluentui-emoji), Copyright (c) Microsoft Corporation | MIT |
-| `src/art/*.webp`, `faces/16`, `faces/17`. Not `night` and `plank`: these are our own 3D models | Given by the owner of the project | The owner confirmed the right to commercial use (2026-12-31) |
+| `src/art/*.webp`, `faces/16`, `faces/17`. Not `plank`: this is our own 3D model | Given by the owner of the project | The owner confirmed the right to commercial use (2026-12-31) |
 | `src/art/faces/0` to `15` | Photos from Pexels, see the list | [Pexels License](https://www.pexels.com/license/) |
 
 The profile pictures do not show a person that you can recognize. Keep this rule for new pictures.
@@ -53,3 +53,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE
+
+## The voice room
+
+`src/art/room.webp` is a picture of an empty majlis. The owner of the app made it with Gemini and sent it on 2026-12-31. No person is in it.

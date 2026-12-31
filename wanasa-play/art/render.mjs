@@ -9,7 +9,7 @@ const { chromium } = createRequire(import.meta.url)('playwright')
 const root = fileURLToPath(new URL('..', import.meta.url))
 const PICTURES = {
   icon: [512, 512, { up: 0.2 }],
-  night: [720, 1280, { view: { look: [0, 2.6, 0], from: [0, 3.6, 30], dim: 0.28 }, samples: 40 }], plank: [540, 636, { up: 0, zoom: 1.02, samples: 4 }],
+  plank: [540, 636, { up: 0, zoom: 1.02, samples: 4 }],
 }
 const types = { '.html': 'text/html', '.js': 'text/javascript' }
 const server = createServer(async (req, res) => {

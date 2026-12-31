@@ -6,7 +6,8 @@ import { DONE, HOME, type Move, rank, suit, TRACK } from '../../shared/jackaroo.
 import { PHRASES, type TableView } from '../../shared/protocol.ts'
 import { CELLS, H, homeOf, SEAT_COLORS, spotAt, starPath, W } from '../board.ts'
 import { useApp } from '../store.ts'
-import { art, Avatar, Button, cardPhoto, IconButton, Price, Sheet } from '../ui.tsx'
+import { art, Avatar, Button, cardPhoto, IconButton, Sheet } from '../ui.tsx'
+import { Result } from './Result.tsx'
 
 const RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K']
 /** The file of a card in the deck, for example 'KH'. */
@@ -326,28 +327,5 @@ function Marble({ place, p, marble, look, name, on, onPick }: {
         <image href={art(`marble${look}`)} x="-9.5" y="-9.5" width="19" height="19" />
       </g>
     </motion.g>
-  )
-}
-
-function Result({ view }: { view: TableView }) {
-  const { table, leaveTable, joinTable } = useApp()
-  const { winners, rewards } = view.result!
-  const won = winners.includes(view.me)
-  const reward = rewards[view.me]
-  return (
-    <Sheet title={won ? 'فزت! كفو' : 'خسرت هذه المرة'} onClose={leaveTable}>
-      <p className="text-soft">الفائز: {winners.map((seat) => view.seats[seat]?.name).filter(Boolean).join(' و') || 'روبوت'}</p>
-      {reward && (reward.coins || reward.xp)
-        ? <p className="my-5 flex items-center justify-center gap-6 text-2xl"><Price currency="coins" amount={reward.coins} /><strong>{reward.xp} خبرة</strong></p>
-        : <p className="my-5 text-center">ما فيه جائزة لهذه المباراة.</p>}
-      <div className="flex gap-3">
-        {view.open
-          ? <Button className="flex-1" onClick={() => (leaveTable(), void joinTable({ mode: view.mode, quick: view.quick, open: true }))}>مباراة جديدة</Button>
-          : view.host
-            ? <Button className="flex-1" onClick={() => table?.send('again')}>نعيدها</Button>
-            : <p className="flex flex-1 items-center text-soft">ننتظر صاحب الطاولة.</p>}
-        <Button className="flex-1" look="line" onClick={leaveTable}>الرئيسية</Button>
-      </div>
-    </Sheet>
   )
 }

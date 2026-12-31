@@ -23,7 +23,7 @@ To develop, run `npm run dev:server`, `npm run dev:client` (port 5173) and `npm 
 | `shared/` | Jackaroo rules, prices and rewards, message formats |
 | `server/` | Accounts, money, chat, game tables, voice rooms, staff panel API. SQLite is the database |
 | `src/` | The app |
-| `art/` | The live gift shows (`show.js`), and the 3D models of the icon, the night and the board. `node art/render.mjs [name ...]` draws the models with three.js and Playwright. `CREDITS.md` lists the source of each other picture |
+| `art/` | The live gift shows (`show.js`), and the 3D models of the icon and the board. `node art/render.mjs [name ...]` draws the models with three.js and Playwright. `CREDITS.md` lists the source of each other picture |
 | `admin/` | The staff panel |
 | `tests/` | Rules (600 full games) and server tests |
 
