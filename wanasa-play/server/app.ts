@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { matchMaker, Server } from '@colyseus/core'
+import { ErrorCode, matchMaker, Server, ServerError } from '@colyseus/core'
 import { WebSocketTransport } from '@colyseus/ws-transport'
 import express from 'express'
 import helmet from 'helmet'
@@ -9,7 +9,8 @@ import { api } from './api.ts'
 import { InboxRoom } from './rooms/InboxRoom.ts'
 import { TableRoom } from './rooms/TableRoom.ts'
 import { VoiceRoom } from './rooms/VoiceRoom.ts'
-import { isAllowedOrigin, onError } from './security.ts'
+import { asServerError } from './rooms/auth.ts'
+import { checkCodes, countWrongCode, isAllowedOrigin, onError } from './security.ts'
 
 const dist = fileURLToPath(new URL('../dist', import.meta.url))
 
@@ -19,6 +20,21 @@ export function createServer() {
     return {
       'Access-Control-Allow-Origin': origin && isAllowedOrigin(origin) ? origin : 'null',
       Vary: 'Origin',
+    }
+  }
+
+  const invoke = matchMaker.controller.invokeMethod.bind(matchMaker.controller)
+  // The search for a code runs before the check of the account, so the limit must be here.
+  matchMaker.controller.invokeMethod = async (method, name, options, context) => {
+    if (method !== 'joinById') return invoke(method, name, options, context)
+    const address = String(context?.ip)
+    await asServerError(() => checkCodes(address))
+    try {
+      return await invoke(method, name, options, context)
+    } catch (error) {
+      if (!(error instanceof ServerError) || error.code !== ErrorCode.MATCHMAKE_INVALID_ROOM_ID) throw error
+      countWrongCode(address)
+      throw new ServerError(404, 'ما لقينا طاولة مفتوحة بهذا الرمز.')
     }
   }
 

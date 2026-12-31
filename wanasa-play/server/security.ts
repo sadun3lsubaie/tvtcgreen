@@ -40,6 +40,13 @@ export const limitLogins = limiter(10, 15 * 60)
 export const limitAccounts = limiter(Number(process.env.ACCOUNTS_PER_HOUR ?? 5), 3600)
 export const limitChat = limiter(12, 10)
 
+/** Only a wrong table code counts here, so nobody can try all the codes. */
+const wrongCodes = new RateLimiterMemory({ points: 20, duration: 600 })
+export async function checkCodes(address: string) {
+  if (((await wrongCodes.get(address))?.consumedPoints ?? 0) >= 20) throw new Fail(429, 'رموز غلط كثيرة. انتظر 10 دقائق ثم حاول.')
+}
+export const countWrongCode = (address: string) => void wrongCodes.penalty(address)
+
 export const addressOf = (req: Request) =>
   req.header('x-forwarded-for')?.split(',')[0]!.trim() || req.socket.remoteAddress || 'unknown'
 

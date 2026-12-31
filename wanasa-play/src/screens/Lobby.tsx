@@ -48,8 +48,8 @@ export function Lobby() {
       </div>
       {open === 'code' && (
         <Sheet title="ادخل برمز" onClose={close}>
-          <form className="flex flex-col gap-4" onSubmit={(event) => (event.preventDefault(), void joinTable(String(new FormData(event.currentTarget).get('code')).trim()))}>
-            <Field label="رمز الطاولة" name="code" dir="ltr" autoCapitalize="none" autoCorrect="off" autoComplete="off" required maxLength={20} />
+          <form className="flex flex-col gap-4" onSubmit={(event) => (event.preventDefault(), void joinTable(latin(String(new FormData(event.currentTarget).get('code')))))}>
+            <Field label="رمز الطاولة" name="code" dir="ltr" inputMode="numeric" autoComplete="off" required maxLength={12} placeholder="123456" hint="6 أرقام من صديقك." />
             <Button type="submit" disabled={busy}>ادخل</Button>
           </form>
         </Sheet>
@@ -60,6 +60,9 @@ export function Lobby() {
     </main>
   )
 }
+
+/** The numbers of a code. It accepts Arabic numbers and spaces. */
+const latin = (code: string) => code.replace(/[٠-٩]/g, (n) => String(n.charCodeAt(0) - 0x660)).replace(/\D/g, '')
 
 function ModeTile({ tile, title, note, picture, tall = false, disabled, onClick }: { tile: Tile; title: string; note: string; picture: string; tall?: boolean; disabled: boolean; onClick: () => void }) {
   return (

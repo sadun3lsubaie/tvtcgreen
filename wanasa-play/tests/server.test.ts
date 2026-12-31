@@ -225,6 +225,17 @@ test('table: a bot takes the free place after the wait, and plays for a person w
   await vi.waitFor(() => expect(a.view.seats.filter((seat) => seat?.bot)).toHaveLength(3))
 })
 
+test('table: a code has 6 numbers, and nobody can try many codes', async () => {
+  const [sara, nora] = [await person(), await person('نورة')]
+  const a = follow<TableView>(await sara.client.create('table', { mode: 'solo', open: false, quick: false }))
+  await vi.waitFor(() => expect(a.view?.code).toMatch(/^[1-9]\d{5}$/))
+  for (let i = 0; i < 20; i++) await expect(nora.client.joinById('000000', {})).rejects.toThrow('ما لقينا طاولة')
+  await expect(nora.client.joinById(a.view.code, {})).rejects.toThrow('رموز غلط كثيرة')
+  // Another address still works.
+  const fahad = await person('فهد')
+  follow<TableView>(await fahad.client.joinById(a.view.code, {}))
+})
+
 test('voice room: seats, code, gifts, and the tools of the owner', async () => {
   const [sara, nora, fahad] = [await person(), await person('نورة'), await person('فهد')]
   const { id } = (await sara.api('POST', '/rooms', { name: 'مجلس سارة', notice: '', pass: '1234' })).body

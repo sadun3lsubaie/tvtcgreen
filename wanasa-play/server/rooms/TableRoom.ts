@@ -1,5 +1,5 @@
 import { randomInt } from 'node:crypto'
-import { type AuthContext, type Client, Room, validate } from '@colyseus/core'
+import { type AuthContext, type Client, matchMaker, Room, validate } from '@colyseus/core'
 import { z } from 'zod'
 import { botMove, type Game, legalMoves, type Mode, newGame, play } from '../../shared/jackaroo.ts'
 import { PHRASES, type TableView, tableOptions } from '../../shared/protocol.ts'
@@ -72,7 +72,12 @@ export class TableRoom extends Room {
     this.open = options.open
     this.quick = options.quick
     this.maxClients = this.places().length
-    if (!this.open) await this.setPrivate(true)
+    if (!this.open) {
+      // 6 numbers are easy to read and to say.
+      do this.roomId = String(randomInt(100_000, 1_000_000))
+      while ((await matchMaker.query({ roomId: this.roomId })).length)
+      await this.setPrivate(true)
+    }
     else this.wait(WAIT, () => this.begin())
   }
 

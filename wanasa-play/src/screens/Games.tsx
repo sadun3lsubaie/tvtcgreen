@@ -17,12 +17,16 @@ export function Games() {
   const { say, run, busy, joinVoice } = useApp()
   const [posts, setPosts] = useState<Post[]>([])
   const [rooms, setRooms] = useState<RoomRow[]>([])
+  const [best, setBest] = useState<RankRow[]>([])
   const [open, setOpen] = useState<'ranks' | 'daily' | 'challenges' | 'more' | null>(null)
   useEffect(() => {
     void api<Post[]>('GET', '/posts').then(setPosts, () => {})
     void api<RoomRow[]>('GET', '/rooms').then(setRooms, () => {})
+    void api<{ wins: RankRow[] }>('GET', '/ranks').then(({ wins }) => setBest(wins.slice(0, 3)), () => {})
   }, [])
   const close = () => setOpen(null)
+  const event = posts.find((post) => post.kind === 'event')
+  const news = posts.filter((post) => post !== event)
   const ready = CHALLENGES.some((challenge) => { const state = me.challenges.find(({ id }) => id === challenge.id); return state && !state.claimed && state.n >= challenge.goal })
   const tile = ([name, picture, color]: (typeof GAMES)[number], small = false) => (
     <GameTile key={name} name={name} picture={picture} color={color} small={small} soon={name !== 'جاكارو'}
@@ -51,6 +55,17 @@ export function Games() {
             </button>
           </div>
         </section>
+        {event && (
+          <article className="paper flex items-center gap-3 rounded-2xl p-4 shadow-[0_3px_0_#8a5a80]">
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-bold text-brass">فعالية{event.ends && `، تنتهي ${dayOf(event.ends)}`}</p>
+              <h2 className="text-lg font-bold">{event.title}</h2>
+              <p className="whitespace-pre-line text-soft">{event.body}</p>
+            </div>
+            <img src={art('tent')} alt="" className="size-24 shrink-0" />
+          </article>
+        )}
+        <Podium best={best} onOpen={() => setOpen('ranks')} />
         <section>
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold">الدردشة واللعب</h2>
@@ -70,12 +85,12 @@ export function Games() {
             ))}
           </ul>
         </section>
-        {posts.length > 0 && (
+        {news.length > 0 && (
           <Section title="الأخبار والفعاليات">
             <ul className="flex flex-col gap-3">
-              {posts.map((post) => (
+              {news.map((post) => (
                 <li key={post.id} className="paper rounded-xl p-4">
-                  <p className="text-sm text-soft">{post.kind === 'event' ? 'فعالية' : 'خبر'}{post.ends && `، تنتهي ${new Date(post.ends).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long' })}`}</p>
+                  <p className="text-sm text-soft">{post.kind === 'event' ? 'فعالية' : 'خبر'}{post.ends && `، تنتهي ${dayOf(post.ends)}`}</p>
                   <h3 className="font-bold">{post.title}</h3>
                   <p className="whitespace-pre-line text-soft">{post.body}</p>
                 </li>
@@ -89,6 +104,41 @@ export function Games() {
       {open === 'challenges' && <Sheet title="تحديات اليوم" onClose={close}><Challenges /></Sheet>}
       {open === 'more' && <Sheet title="المزيد من الألعاب" onClose={close}><div className="grid grid-cols-3 gap-x-3 gap-y-4 pb-2">{GAMES.slice(5).map((game) => tile(game, true))}</div></Sheet>}
     </>
+  )
+}
+
+const dayOf = (time: number) => new Date(time).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long' })
+/** The week ends when Sunday starts in Riyadh. */
+function weekLeft() {
+  const days = 7 - new Date(Date.now() + 3 * 3_600_000).getUTCDay()
+  return days === 1 ? 'آخر يوم' : days === 2 ? 'باقي يومين' : `باقي ${days} أيام`
+}
+
+/** The best 3 of the week on a wooden podium. An empty step invites the person. */
+function Podium({ best, onOpen }: { best: RankRow[]; onOpen: () => void }) {
+  return (
+    <section>
+      <div className="mb-2 flex items-center justify-between"><h2 className="text-lg font-bold">أبطال الأسبوع</h2><span className="text-soft">{weekLeft()}</span></div>
+      <button type="button" onClick={onOpen} className="relative block w-full overflow-hidden rounded-2xl bg-cover bg-center shadow-[0_3px_0_#2a1408] active:translate-y-0.5" style={{ backgroundImage: `linear-gradient(#1c0c0466, #1c0c0499), url(${art('plank')})` }}>
+        <span aria-hidden className="sadu block h-4 w-full" />
+        <span className="grid grid-cols-3 items-end gap-2 px-3 pt-4">
+          {[1, 0, 2].map((place) => {
+            const row = best[place]
+            return (
+              <span key={place} className="flex min-w-0 flex-col items-center">
+                {row ? <Avatar user={row} size={place ? 52 : 66} /> : <span className={`grid place-items-center rounded-full border-2 border-dashed border-white/60 font-bold ${place ? 'size-13' : 'size-16.5'}`}>؟</span>}
+                <span className="mt-1 w-full truncate font-bold">{row?.name ?? 'مكانك هنا'}</span>
+                <span className="text-sm text-white/85">{row ? `${row.score} فوز` : 'العب وفز'}</span>
+                <span className={`paper mt-2 flex w-full flex-col items-center justify-center rounded-t-lg bg-heat text-heat-ink ${['h-22', 'h-16', 'h-13'][place]}`}>
+                  <span className="sr-only">المركز</span><strong className={`leading-none ${place ? 'text-xl' : 'text-3xl'}`}>{place + 1}</strong>
+                  <Price currency="gems" amount={WEEKLY_GEMS[place]!} className="mt-1 text-sm" />
+                </span>
+              </span>
+            )
+          })}
+        </span>
+      </button>
+    </section>
   )
 }
 
