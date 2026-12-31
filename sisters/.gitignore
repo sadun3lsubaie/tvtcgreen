@@ -1,0 +1,3 @@
+# The words for each sister stay out of the repository. content.enc is the locked copy.
+worlds/*/content/content.json
+node_modules/
