@@ -102,6 +102,10 @@ CREATE TABLE IF NOT EXISTS audit (
 );
 `)
 
+// Columns that came after the first version.
+const staffColumns = (db.prepare('PRAGMA table_info(staff)').all() as { name: string }[]).map(({ name }) => name)
+if (!staffColumns.includes('totp')) db.exec("ALTER TABLE staff ADD COLUMN totp TEXT; ALTER TABLE staff ADD COLUMN totp_step INTEGER NOT NULL DEFAULT 0")
+
 const cache = new Map<string, ReturnType<typeof db.prepare>>()
 function statement(sql: string) {
   let found = cache.get(sql)

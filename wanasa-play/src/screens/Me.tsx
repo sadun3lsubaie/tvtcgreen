@@ -1,14 +1,14 @@
 import { ChevronLeft, Copy, Pencil } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
-import { type Currency, ITEMS, type ItemKind, levelStart } from '../../shared/catalog.ts'
+import { type Currency, levelStart } from '../../shared/catalog.ts'
 import { api, type Me, type Profile } from '../api.ts'
 import { setSound, soundOn } from '../sound.ts'
-import { SEAT_COLORS, starPath } from '../board.ts'
 import { useApp } from '../store.ts'
 import { art, Avatar, Button, Empty, FACES, Field, Price, RankBadge, Sheet, timeOf } from '../ui.tsx'
 import { Daily } from './Games.tsx'
 import { RankList } from './Ranks.tsx'
 import { Rules } from './Rules.tsx'
+import { Shop } from './Shop.tsx'
 
 type Entry = { id: number; currency: Currency; amount: number; reason: string; created: number }
 
@@ -61,12 +61,7 @@ export function MeScreen() {
       </div>
       {sheet === 'ranks' && <Sheet title="المستويات" onClose={close}><RankList /></Sheet>}
       {sheet === 'daily' && <Daily onClose={close} />}
-      {sheet === 'shop' && (
-        <Sheet title="المتجر" onClose={close}>
-          <p className="mb-3 text-sm text-soft">العملات من اللعب والحضور. الجواهر من حضور الأسبوع وترتيب الأسبوع. ما فيه شراء بفلوس حقيقية.</p>
-          <div className="flex flex-col gap-4"><Shop kind="frame" title="إطارات الصورة" /><Shop kind="board" title="ألوان لوح جاكارو" /></div>
-        </Sheet>
-      )}
+      {sheet === 'shop' && <Shop onClose={close} />}
       {sheet === 'edit' && <Edit onClose={close} />}
       {sheet === 'ledger' && <Ledger onClose={close} />}
       {sheet === 'rules' && <Sheet title="القواعد والخصوصية" onClose={close}><Rules /></Sheet>}
@@ -93,48 +88,6 @@ const Row = ({ picture, name, children, onClick }: { picture: ReactNode; name: s
     {typeof picture === 'string' ? <img src={art(picture)} alt="" className="size-9" /> : picture}<span className="flex-1 font-bold">{name}</span>
     <span className="flex gap-3 text-sm font-bold text-gold">{children}</span><ChevronLeft size={18} aria-hidden className="text-soft" />
   </button>
-)
-
-function Shop({ kind, title }: { kind: ItemKind; title: string }) {
-  const { me, run, busy } = useApp()
-  const update = (path: string, body: object) => void run(async () => useApp.setState({ me: await api<Me>('POST', path, body) }))
-  return (
-    <div>
-      <h3 className="mb-2 font-bold">{title}</h3>
-      <ul className="grid grid-cols-3 gap-2">
-        {ITEMS.filter((item) => item.kind === kind).map((item) => {
-          const owned = me!.items.includes(item.id)
-          const worn = me![kind] === item.id
-          const missing = owned ? 0 : item.amount - me![item.currency]
-          return (
-            <li key={item.id} className="flex flex-col items-center gap-2 rounded-2xl bg-card p-3 text-center">
-              {kind === 'frame' ? <span className="py-1.5"><Avatar user={{ avatar: me!.avatar, frame: item.id }} size={46} /></span>
-                : <MiniBoard color={item.color} />}
-              <span className="text-sm font-bold">{item.name}</span>
-              <Button look={owned ? (worn ? 'line' : 'second') : 'main'} className="min-h-11 w-full px-1 text-sm" disabled={busy || missing > 0}
-                onClick={() => (owned ? update('/wear', { kind, id: worn ? null : item.id }) : update('/buy', { id: item.id }))}>
-                {owned ? (worn ? 'شيله' : 'استخدمه') : <Price currency={item.currency} amount={item.amount} />}
-              </Button>
-              {missing > 0 && <span className="text-sm text-soft">ينقصك {missing.toLocaleString('en')}</span>}
-            </li>
-          )
-        })}
-      </ul>
-    </div>
-  )
-}
-
-/** A small board of Jackaroo in the color of the item. */
-const MiniBoard = ({ color }: { color: string }) => (
-  <svg aria-hidden viewBox="0 0 60 60" className="size-16">
-    <rect x="2" y="4" width="56" height="55" rx="15" fill="#2a1106" /><rect x="2" y="1" width="56" height="55" rx="15" fill="#5c3015" stroke="#e8bb62" /><rect x="5" y="4" width="50" height="49" rx="12" fill={color} />
-    {Array.from({ length: 24 }, (_, i) => {
-      const side = Math.floor(i / 6), at = 12 + (i % 6) * 6
-      return <circle key={i} r="1.7" fill="#160a08" stroke="#e2b769" strokeWidth="0.5" cx={[at, 48, 60 - at, 12][side]} cy={[10.5, at - 1.5, 46.5, 58.5 - at][side]} />
-    })}
-    <path d={starPath(30, 28.5, 11)} fill="#4a2070" stroke="#e8bb62" />
-    {SEAT_COLORS.map((seat, i) => <circle key={seat} cx={i % 2 ? 41 : 19} cy={i < 2 ? 18 : 39} r="3.2" fill={seat} />)}
-  </svg>
 )
 
 function Edit({ onClose }: { onClose: () => void }) {

@@ -10,6 +10,7 @@ Object.assign(process.env, {
 const { createServer } = await import('../server/app.ts')
 const { createAdmin } = await import('../server/admin.ts')
 const { hashPassword } = await import('../server/auth.ts')
+const { codeAt } = await import('../server/totp.ts')
 const { all, one, run } = await import('../server/db.ts')
 const { credit, settleWeek, weekKey } = await import('../server/economy.ts')
 
@@ -295,6 +296,34 @@ test('admin: roles, ban, room close, and the audit', async () => {
   await expect(nora.client.joinOrCreate('voice', { room: id })).rejects.toThrow('مغلقة')
   expect((await owner('GET', '/audit')).body.map((row: { action: string }) => row.action)).toEqual(['إغلاق غرفة', 'إيقاف', 'رصيد'])
   expect((await owner('GET', '/overview')).body.mismatches).toBe(0)
+  expect((await owner('GET', `/audit?q=${encodeURIComponent('إيقاف')}`)).body).toHaveLength(1)
+  expect((await owner('GET', '/audit?q=%25')).body).toHaveLength(0)
+  const reports = async (query: string) => (await support('GET', `/reports?${query}`)).body
+  expect(await reports('status=open&kind=abuse')).toHaveLength(1)
+  expect(await reports('status=open&kind=cheat')).toHaveLength(0)
+  expect(await reports('status=resolved')).toHaveLength(0)
+  const week = (await support('GET', '/week')).body
+  expect(week).toHaveLength(7)
+  expect(week[6].accounts).toBeGreaterThanOrEqual(2)
+})
+
+test('admin: the code of the phone', async () => {
+  // The first and third examples of RFC 6238, with 6 numbers.
+  const example = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'
+  expect([codeAt(example, 1), codeAt(example, Math.floor(1111111111 / 30))]).toEqual(['287082', '050471'])
+  run("INSERT INTO staff (username, pass, role) VALUES ('safe', ?, 'support')", await hashPassword('long-password-1'))
+  const login = (code?: string) => call(adminUrl, 'POST', '/login', { username: 'safe', password: 'long-password-1', code }, '', { 'x-forwarded-for': '10.9.9.9' })
+  const { token } = (await login()).body
+  const { secret } = (await call(adminUrl, 'POST', '/code/start', {}, token)).body
+  const now = Math.floor(Date.now() / 30_000)
+  expect((await call(adminUrl, 'POST', '/code/on', { code: '12' }, token)).status).toBe(400)
+  expect((await call(adminUrl, 'POST', '/code/on', { code: codeAt(secret, now) }, token)).status).toBe(200)
+  expect((await login()).body.token).toBeNull()
+  // The same code does not work a second time.
+  expect((await login(codeAt(secret, now))).status).toBe(401)
+  const next = codeAt(secret, now + 1)
+  expect((await login(next)).body.token).toBeTruthy()
+  expect((await login(next)).status).toBe(401)
 })
 
 test('the server refuses another site and a client without an account', async () => {

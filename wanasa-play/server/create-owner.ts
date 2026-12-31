@@ -9,7 +9,7 @@ if (!/^[a-z0-9_]{3,20}$/.test(username)) {
 }
 const password = randomBytes(15).toString('base64url')
 run(
-  "INSERT INTO staff (username, pass, role) VALUES (?, ?, 'owner') ON CONFLICT (username) DO UPDATE SET pass = excluded.pass, role = 'owner'",
+  "INSERT INTO staff (username, pass, role) VALUES (?, ?, 'owner') ON CONFLICT (username) DO UPDATE SET pass = excluded.pass, role = 'owner', totp = NULL",
   username, await hashPassword(password),
 )
 console.log(`Owner: ${username}\nPassword (shown one time): ${password}`)

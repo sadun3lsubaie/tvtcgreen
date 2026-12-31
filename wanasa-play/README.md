@@ -48,3 +48,7 @@ To develop, run `npm run dev:server`, `npm run dev:client` (port 5173) and `npm 
 - There is no real payment, no phone or email check, no password recovery and no push notification.
 - The proxy of the host must use HTTPS and must overwrite `x-forwarded-for`. The microphone needs HTTPS.
 - The rules follow the common version of Jackaroo. Compare them with your local rules before a launch.
+
+## The second step of the staff sign-in
+
+Each member of the staff can turn on a code from an authenticator app, on the page "أمان حسابي". An owner can remove the code of another member who lost the phone. An owner who lost the phone runs `npm run staff:owner -- <name>`, which gives a new password and removes the code.

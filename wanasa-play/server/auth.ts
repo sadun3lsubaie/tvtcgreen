@@ -5,6 +5,7 @@ import { all, one, run, transaction } from './db.ts'
 import { credit } from './economy.ts'
 import { START_COINS } from '../shared/catalog.ts'
 import { Fail } from './security.ts'
+import { stepOf } from './totp.ts'
 
 export type User = {
   id: number
@@ -24,7 +25,7 @@ export type User = {
   ban_reason: string
   created: number
 }
-export type Staff = { id: number; username: string; role: 'owner' | 'moderator' | 'support' }
+export type Staff = { id: number; username: string; role: 'owner' | 'moderator' | 'support'; safe: number }
 
 const DAY = 86_400_000
 const derive = promisify(scrypt) as (password: string, salt: Buffer, size: number) => Promise<Buffer>
@@ -90,17 +91,24 @@ export function userOf(token: unknown): User {
 export const closeSession = (token: string) => run('DELETE FROM sessions WHERE hash = ?', digest(token))
 export const closeAllSessions = (userId: number) => run('DELETE FROM sessions WHERE user_id = ?', userId)
 
-export async function staffLogin(username: string, password: string) {
-  const staff = one<Staff & { pass: string }>('SELECT * FROM staff WHERE username = ?', username)
+/** Gives null when the password is right, but the code of the phone is still needed. */
+export async function staffLogin(username: string, password: string, code: string) {
+  const staff = one<Staff & { pass: string; totp: string | null; totp_step: number }>('SELECT * FROM staff WHERE username = ?', username)
   const valid = await checkPassword(password, staff?.pass ?? decoy)
   if (!staff || !valid) throw new Fail(401, 'بيانات الدخول غير صحيحة.')
+  if (staff.totp) {
+    if (!code) return null
+    const step = stepOf(staff.totp, code, staff.totp_step)
+    if (step === null) throw new Fail(401, 'الرمز غير صحيح. انتظر الرمز الجديد وحاول.')
+    run('UPDATE staff SET totp_step = ? WHERE id = ?', step, staff.id)
+  }
   const token = randomBytes(32).toString('base64url')
   run('INSERT INTO staff_sessions VALUES (?, ?, ?)', digest(token), staff.id, Date.now() + DAY / 2)
   return token
 }
 export const staffOf = (token: string) =>
   one<Staff>(
-    'SELECT t.id, t.username, t.role FROM staff_sessions s JOIN staff t ON t.id = s.staff_id WHERE s.hash = ? AND s.expires > ?',
+    'SELECT t.id, t.username, t.role, t.totp IS NOT NULL AS safe FROM staff_sessions s JOIN staff t ON t.id = s.staff_id WHERE s.hash = ? AND s.expires > ?',
     digest(token), Date.now(),
   )
 export const closeStaffSession = (token: string) => run('DELETE FROM staff_sessions WHERE hash = ?', digest(token))

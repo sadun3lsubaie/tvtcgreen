@@ -10,6 +10,7 @@ import { kick, notify, onlineCount } from './hub.ts'
 import { closeVoice, peopleIn } from './rooms/VoiceRoom.ts'
 import { addressOf, Fail, limitLogins, limitRequests, onError } from './security.ts'
 import { userByPid } from './social.ts'
+import { newSecret, stepOf } from './totp.ts'
 import { addWord, cleanText, listWords, removeWord } from './text.ts'
 
 const DAY = 86_400_000
@@ -32,11 +33,13 @@ export function createAdmin() {
   api.use(express.json({ limit: '16kb' }))
 
   api.post('/login', async (req, res) => {
-    const body = z.object({ username: z.string().trim().toLowerCase().max(100), password: z.string().max(200) }).parse(req.body)
+    const body = z.object({ username: z.string().trim().toLowerCase().max(100), password: z.string().max(200), code: z.string().trim().max(6).default('') }).parse(req.body)
     await limitLogins(`staff-${addressOf(req)}`)
     await limitLogins(`staff-name-${body.username}`)
-    res.json({ token: await staffLogin(body.username, body.password) })
+    res.json({ token: await staffLogin(body.username, body.password, body.code) })
   })
+  /** Secrets that wait for the first right code. */
+  const pending = new Map<number, string>()
   const route = (method: 'get' | 'post' | 'delete', path: string, role: Staff['role'], work: (staff: Staff, req: Request) => unknown) =>
     api[method](path, async (req: Request, res: Response) => {
       const staff = staffOf(req.header('authorization')?.replace(/^Bearer /, '') ?? '')
@@ -46,15 +49,41 @@ export function createAdmin() {
     })
 
   route('post', '/logout', 'support', (_staff, req) => void closeStaffSession(req.header('authorization')!.slice(7)))
+  route('post', '/code/start', 'support', (staff) => {
+    if (staff.safe) throw new Fail(409, 'التحقق بخطوتين شغال.')
+    const secret = newSecret()
+    pending.set(staff.id, secret)
+    return { secret }
+  })
+  route('post', '/code/on', 'support', (staff, req) => {
+    const { code } = z.object({ code: z.string().trim() }).parse(req.body)
+    const secret = pending.get(staff.id)
+    const step = secret ? stepOf(secret, code, 0) : null
+    if (!secret || step === null) throw new Fail(400, 'الرمز غير صحيح. انتظر الرمز الجديد وحاول.')
+    pending.delete(staff.id)
+    run('UPDATE staff SET totp = ?, totp_step = ? WHERE id = ?', secret, step, staff.id)
+    log(staff, 'أمان', 'شغّل التحقق بخطوتين')
+  })
+  route('get', '/week', 'support', () =>
+    Array.from({ length: 7 }, (_, i) => {
+      const day = dayKey(Date.now() - (6 - i) * DAY)
+      const start = Date.parse(`${day}T00:00:00+03:00`)
+      return {
+        day,
+        players: one<{ n: number }>("SELECT COUNT(*) AS n FROM counters WHERE day = ? AND key = 'play'", day)!.n,
+        accounts: one<{ n: number }>('SELECT COUNT(*) AS n FROM users WHERE created >= ? AND created < ?', start, start + DAY)!.n,
+      }
+    }))
   route('get', '/overview', 'support', (staff) => {
     const n = (sql: string, ...values: (string | number)[]) => one<{ n: number }>(sql, ...values)!.n
     return {
-      staff: { username: staff.username, role: staff.role },
+      staff: { username: staff.username, role: staff.role, safe: !!staff.safe },
       users: n('SELECT COUNT(*) AS n FROM users'),
       online: onlineCount(),
       newUsers: n('SELECT COUNT(*) AS n FROM users WHERE created > ?', Date.now() - 7 * DAY),
       matches: n("SELECT COALESCE(SUM(n), 0) AS n FROM counters WHERE day = ? AND key = 'play'", dayKey()),
       reports: n("SELECT COUNT(*) AS n FROM reports WHERE status = 'open'"),
+      banned: n('SELECT COUNT(*) AS n FROM users WHERE banned_until > ?', Date.now()),
       coins: n('SELECT COALESCE(SUM(coins), 0) AS n FROM users'),
       gems: n('SELECT COALESCE(SUM(gems), 0) AS n FROM users'),
       /** Users with a balance that is not the sum of their ledger. It must be 0. */
@@ -65,12 +94,14 @@ export function createAdmin() {
     }
   })
 
-  route('get', '/reports', 'support', () =>
-    all(
+  route('get', '/reports', 'support', (_staff, req) => {
+    const { status, kind } = z.object({ status: z.enum(['open', 'resolved', 'rejected', '']).default(''), kind: z.enum(['abuse', 'cheat', 'spam', 'content', 'other', '']).default('') }).parse(req.query)
+    return all(
       `SELECT r.id, r.kind, r.note, r.evidence, r.status, r.created, t.pid, t.name, t.banned_until AS bannedUntil, s.name AS reporter
        FROM reports r JOIN users t ON t.id = r.target LEFT JOIN users s ON s.id = r.reporter
-       ORDER BY r.status = 'open' DESC, r.id DESC LIMIT 100`,
-    ))
+       WHERE ? IN ('', r.status) AND ? IN ('', r.kind) ORDER BY r.status = 'open' DESC, r.id DESC LIMIT 100`, status, kind,
+    )
+  })
   route('post', '/reports/:id', 'moderator', (staff, req) => {
     const { status } = z.object({ status: z.enum(['open', 'resolved', 'rejected']) }).parse(req.body)
     const id = z.coerce.number().int().parse(req.params.id)
@@ -145,7 +176,7 @@ export function createAdmin() {
     log(staff, on ? 'منع كلمة' : 'سماح كلمة', word)
   })
 
-  route('get', '/staff', 'owner', () => all('SELECT id, username, role FROM staff ORDER BY id'))
+  route('get', '/staff', 'owner', () => all('SELECT id, username, role, totp IS NOT NULL AS safe FROM staff ORDER BY id'))
   route('post', '/staff', 'owner', async (staff, req) => {
     const body = z.object({
       username: z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,20}$/, 'اسم الدخول: حروف إنجليزية وأرقام، من 3 إلى 20.'),
@@ -160,7 +191,18 @@ export function createAdmin() {
     if (run("DELETE FROM staff WHERE id = ? AND role <> 'owner'", id).changes === 0) throw new Fail(400, 'لا يمكن حذف هذا الحساب.')
     log(staff, 'حذف موظف', String(id))
   })
-  route('get', '/audit', 'owner', () => all('SELECT * FROM audit ORDER BY id DESC LIMIT 200'))
+  /** For a person who lost the phone. */
+  route('delete', '/staff/:id/code', 'owner', (staff, req) => {
+    const id = z.coerce.number().int().parse(req.params.id)
+    if (run("UPDATE staff SET totp = NULL WHERE id = ? AND role <> 'owner'", id).changes === 0) throw new Fail(400, 'لا يمكن تغيير هذا الحساب.')
+    run('DELETE FROM staff_sessions WHERE staff_id = ?', id)
+    log(staff, 'أمان', `ألغى التحقق بخطوتين للموظف ${id}`)
+  })
+  route('get', '/audit', 'owner', (_staff, req) => {
+    const { q, all: every } = z.object({ q: z.string().trim().max(60).default(''), all: z.string().optional() }).parse(req.query)
+    const like = `%${q.replace(/[%_\\]/g, '\\$&')}%`
+    return all("SELECT * FROM audit WHERE staff LIKE ? ESCAPE '\\' OR action LIKE ? ESCAPE '\\' OR detail LIKE ? ESCAPE '\\' ORDER BY id DESC LIMIT ?", like, like, like, every ? 10_000 : 200)
+  })
   api.use(() => {
     throw new Fail(404, 'غير موجود.')
   })
