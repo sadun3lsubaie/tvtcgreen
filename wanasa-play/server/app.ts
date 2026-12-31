@@ -5,6 +5,7 @@ import { WebSocketTransport } from '@colyseus/ws-transport'
 import express from 'express'
 import helmet from 'helmet'
 import { INBOX_ROOM, TABLE_ROOM, VOICE_ROOM } from '../shared/protocol.ts'
+import { createAdmin } from './admin.ts'
 import { api } from './api.ts'
 import { InboxRoom } from './rooms/InboxRoom.ts'
 import { TableRoom } from './rooms/TableRoom.ts'
@@ -54,6 +55,7 @@ export function createServer() {
         res.json({ ok: true })
       })
       app.use('/api', api())
+      if (process.env.STAFF_PATH) app.use(process.env.STAFF_PATH, createAdmin())
       if (existsSync(dist)) app.use(express.static(dist))
       app.use('/api', onError)
     },

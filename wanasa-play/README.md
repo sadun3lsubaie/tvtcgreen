@@ -39,6 +39,15 @@ To develop, run `npm run dev:server`, `npm run dev:client` (port 5173) and `npm 
 | `ICE_RELAY_ONLY` | `1` sends all voice through TURN, so that users do not see the IP address of others |
 | `VOICE_ROOM_SIZE` | People in one voice room. The default is 16 |
 | `VITE_SERVER_URL` | Address of the server, when you build the phone app |
+| `ADDRESS_HEADER` | Header with the real address of the user, when the host only adds to `x-forwarded-for` |
+| `STAFF_PATH` | Puts the panel in a folder of the app, for example `/staff`. For a trial only |
+| `OWNER_NAME`, `OWNER_PASSWORD` | Make the first owner at the start, on a host without a command line |
+
+## Free trial on Render
+
+`../render.yaml` describes the trial. Open <https://render.com/deploy?repo=https://github.com/sadun3lsubaie/tvtcgreen/tree/claude/sweet-tesla-12rrfw> and approve it. The panel is at `/staff`. The name is `boss`, and the password is the value of `OWNER_PASSWORD` in the Environment page of the service.
+
+The free service sleeps after 15 minutes without a visitor, and then all accounts are gone. A real launch needs a paid disk, a TURN server and a private panel.
 
 ## Limits of this version
 

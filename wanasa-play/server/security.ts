@@ -47,8 +47,10 @@ export async function checkCodes(address: string) {
 }
 export const countWrongCode = (address: string) => void wrongCodes.penalty(address)
 
+/** Some hosts add to x-forwarded-for, so a user can write the first address. ADDRESS_HEADER names a header that the host writes. */
+const addressHeader = process.env.ADDRESS_HEADER
 export const addressOf = (req: Request) =>
-  req.header('x-forwarded-for')?.split(',')[0]!.trim() || req.socket.remoteAddress || 'unknown'
+  (addressHeader && req.header(addressHeader)) || req.header('x-forwarded-for')?.split(',')[0]!.trim() || req.socket.remoteAddress || 'unknown'
 
 export function onError(error: unknown, _req: Request, res: Response, _next: NextFunction) {
   if (error instanceof Fail) return void res.status(error.status).json({ error: error.message })

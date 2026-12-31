@@ -5,7 +5,7 @@ const KEY = 'wanasa-staff'
 let token = sessionStorage.getItem(KEY)
 export const isIn = () => token !== null
 export async function api<T>(method: string, path: string, body?: unknown): Promise<T> {
-  const reply = await fetch(`/api${path}`, {
+  const reply = await fetch(`api${path}`, {
     method, headers: { 'content-type': 'application/json', ...(token && { authorization: `Bearer ${token}` }) }, body: body === undefined ? undefined : JSON.stringify(body),
   }).catch(() => null)
   const data = await reply?.json().catch(() => null)

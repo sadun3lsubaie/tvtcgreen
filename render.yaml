@@ -1,0 +1,28 @@
+# A free trial of Wanasa Play. The accounts are gone when the free service sleeps.
+services:
+  - type: web
+    name: wanasa-play
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: wanasa-play
+    buildCommand: npm ci --include=dev --ignore-scripts && npm run build
+    startCommand: ALLOWED_ORIGINS="https://$RENDER_EXTERNAL_HOSTNAME" npm start
+    healthCheckPath: /health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: HOST
+        value: 0.0.0.0
+      - key: ADDRESS_HEADER
+        value: cf-connecting-ip
+      - key: STAFF_PATH
+        value: /staff
+      - key: OWNER_NAME
+        value: boss
+      - key: OWNER_PASSWORD
+        generateValue: true
+      # The public STUN server of Google connects the voice on most networks. A launch needs TURN also.
+      - key: ICE_SERVERS
+        value: '[{"urls":"stun:stun.l.google.com:19302"}]'
