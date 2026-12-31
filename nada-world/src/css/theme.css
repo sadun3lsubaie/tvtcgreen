@@ -1,0 +1,14 @@
+/* Deep sea at night, the white of jasmine, and the light of paper lanterns. The wet window goes clear. */
+:root { --night: #07181d; --ink: #f4fbfa; --mist: #c3dcdc; --gold: #ffd9a0; --deep: #0d3a40; --glass: rgba(6, 34, 42, .36); --pane: rgba(12, 58, 66, .72); --line: rgba(214, 244, 240, .38); --tone: #8fe3c4; --side: max(20px, env(safe-area-inset-left)); --flat: #0e3b44; --pick: #17707a; --accent: #14626b; --bar: rgba(6, 30, 37, .62); --button: linear-gradient(#ffffff, #cfeee6); --text: #173b40; --wax: #d8fbf2, #3aa79a 45%, #0f5a58; --seal: '♡'; }
+@property --hole { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+.curtain i { position: absolute; inset: 0; background: url(../walk/gate.jpg) 50% 50% / cover; } .curtain i:last-child { display: none; }
+.curtain.through i { -webkit-mask: radial-gradient(circle at 50% 46%, #0000 var(--hole), #000 calc(var(--hole) + 26%)); mask: radial-gradient(circle at 50% 46%, #0000 var(--hole), #000 calc(var(--hole) + 26%)); animation: wipe 3s cubic-bezier(.45, 0, .3, 1) forwards; }
+@keyframes wipe { from { --hole: 0%; transform: scale(1); } 70% { opacity: 1; } to { --hole: 110%; transform: scale(1.35); opacity: 0; } }
+.btn { box-shadow: inset 0 1px 0 #fff, 0 8px 24px #7fe0d038; }
+/* The cards are drops: one round corner is large, and one is small. */
+.stop .card, #gate .card { border-radius: 38px 38px 38px 10px; } .btn { border-radius: 24px 24px 24px 8px; }
+.envelope { background: #eef7f3; } .flap { background: linear-gradient(#ffffff, #d9ebe5); } .envelope::before { background: linear-gradient(to top left, #cfe5de 50%, #0000 50.3%), linear-gradient(to top right, #c0dad3 50%, #0000 50.3%); } .wax::after { color: #fff; opacity: .95; }
+.paper { background: linear-gradient(170deg, #ffffff, #e9f4ef); }
+/* The words that she puts in order, and the tea. */
+.sentence { min-height: 5.4em; border: 1px dashed var(--line); border-radius: 24px 24px 24px 8px; background: var(--pane); padding: 14px; display: grid; place-content: center; text-align: center; font: 700 1.4rem/1.7 Messiri, Plex, sans-serif; text-wrap: balance; } .words { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; min-height: 124px; align-content: start; } .words button { min-height: 50px; padding: 6px 20px; border: 1px solid #ffffff60; border-radius: 20px 20px 20px 6px; background: var(--pane); font-weight: 600; font-size: 1.12rem; } .words button:active { transform: scale(.96); }
+.tea { border-radius: 22px; margin-bottom: 12px; background: linear-gradient(#0b2c36, #12474f); } #pour { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
