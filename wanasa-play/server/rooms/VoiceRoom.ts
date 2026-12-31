@@ -17,6 +17,8 @@ const roomRow = (id: number) => one<RoomRow>('SELECT * FROM rooms WHERE id = ?',
 /** Users that the owner removed. The list is empty again when the room closes. */
 const removed = new Map<number, Set<number>>()
 const live = new Map<number, VoiceRoom>()
+/** The number of people in each room that is open now. */
+export const crowds = () => new Map([...live].map(([id, room]) => [id, room.clients.length]))
 export const peopleIn = (id: number) => live.get(id)?.clients.length ?? 0
 export const closeVoice = (id: number) => void live.get(id)?.disconnect()
 export const refreshVoice = (id: number) => live.get(id)?.sendAll()

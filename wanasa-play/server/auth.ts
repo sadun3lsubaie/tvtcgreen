@@ -5,6 +5,7 @@ import { all, one, run, transaction } from './db.ts'
 import { credit } from './economy.ts'
 import { START_COINS } from '../shared/catalog.ts'
 import { Fail } from './security.ts'
+import { checkOpen, settings } from './settings.ts'
 import { stepOf } from './totp.ts'
 
 export type User = {
@@ -54,6 +55,8 @@ function openSession(userId: number) {
 }
 
 export async function register(input: { username: string; password: string; name: string; born: string }) {
+  checkOpen()
+  if (!settings().signup) throw new Fail(403, 'التسجيل الجديد مقفل الآن.')
   const pass = await hashPassword(input.password)
   return transaction(() => {
     if (one('SELECT 1 FROM users WHERE username = ?', input.username)) throw new Fail(409, 'اسم الدخول مستخدم. اختر اسماً آخر.')
@@ -76,6 +79,7 @@ export async function login(username: string, password: string) {
   const valid = await checkPassword(password, user?.pass ?? decoy)
   if (!user || !valid) throw new Fail(401, 'اسم الدخول أو كلمة المرور غير صحيح.')
   if (user.banned_until > Date.now()) throw new Fail(403, banText(user))
+  checkOpen()
   return openSession(user.id)
 }
 
@@ -86,6 +90,7 @@ export function userOf(token: unknown): User {
       : undefined
   if (!user) throw new Fail(401, 'سجّل الدخول أولاً.')
   if (user.banned_until > Date.now()) throw new Fail(403, banText(user))
+  checkOpen()
   return user
 }
 export const closeSession = (token: string) => run('DELETE FROM sessions WHERE hash = ?', digest(token))

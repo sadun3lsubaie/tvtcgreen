@@ -19,8 +19,8 @@ const plain = (text: string) =>
 
 let banned: string[] | null = null
 export const listWords = () => (banned ??= all<{ word: string }>('SELECT word FROM words ORDER BY word').map((row) => row.word))
-export function addWord(word: string) {
-  run('INSERT OR IGNORE INTO words VALUES (?)', plain(word))
+export function addWord(word: string, staff = '') {
+  run('INSERT OR IGNORE INTO words (word, staff, created) VALUES (?, ?, ?)', plain(word), staff, Date.now())
   banned = null
 }
 export function removeWord(word: string) {
@@ -29,7 +29,9 @@ export function removeWord(word: string) {
 }
 export const hasBannedWord = (text: string) => listWords().some((word) => plain(text).includes(word))
 /** Hides each word that contains a banned word. */
-export const maskText = (text: string) =>
-  hasBannedWord(text)
-    ? text.split(' ').map((part) => (hasBannedWord(part) ? '***' : part)).join(' ')
-    : text
+export function maskText(text: string) {
+  const found = listWords().filter((word) => plain(text).includes(word))
+  if (found.length === 0) return text
+  for (const word of found) run('UPDATE words SET hits = hits + 1 WHERE word = ?', word)
+  return text.split(' ').map((part) => (hasBannedWord(part) ? '***' : part)).join(' ')
+}

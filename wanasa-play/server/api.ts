@@ -1,4 +1,5 @@
 import express, { type Request, type Response, Router } from 'express'
+import { settings } from './settings.ts'
 import { z } from 'zod'
 import { FACE_COUNT, MIN_AGE } from '../shared/protocol.ts'
 import { checkPassword, closeSession, hashPassword, login, register, type User, userOf } from './auth.ts'
@@ -166,6 +167,7 @@ export function api() {
       /** null keeps the room open to all. */
       pass: z.string().regex(/^\d{4,8}$/, 'رمز الغرفة من 4 إلى 8 أرقام.').nullable(),
     }).parse(req.body)
+    if (body.pass && !settings().secretRooms) throw new Fail(403, 'الغرف برمز متوقفة الآن.')
     const old = one<{ closed: number }>('SELECT closed FROM rooms WHERE owner = ?', me.id)
     if (old?.closed) throw new Fail(403, 'الإدارة أغلقت غرفتك.')
     setRoom(me.id, body.name, body.notice, body.pass && (await hashPassword(body.pass)))

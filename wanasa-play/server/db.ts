@@ -31,6 +31,8 @@ CREATE TABLE IF NOT EXISTS ledger (
   amount INTEGER NOT NULL, reason TEXT NOT NULL, created INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS ledger_user ON ledger (user_id, id);
+CREATE INDEX IF NOT EXISTS ledger_time ON ledger (created);
+CREATE INDEX IF NOT EXISTS users_time ON users (created);
 CREATE TABLE IF NOT EXISTS items (
   user_id INTEGER NOT NULL REFERENCES users ON DELETE CASCADE, item TEXT NOT NULL,
   PRIMARY KEY (user_id, item)
@@ -90,6 +92,7 @@ CREATE TABLE IF NOT EXISTS posts (
   title TEXT NOT NULL, body TEXT NOT NULL, ends INTEGER, created INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS words (word TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS staff (
   id INTEGER PRIMARY KEY, username TEXT NOT NULL UNIQUE, pass TEXT NOT NULL,
   role TEXT NOT NULL CHECK (role IN ('owner', 'moderator', 'support'))
@@ -103,8 +106,12 @@ CREATE TABLE IF NOT EXISTS audit (
 `)
 
 // Columns that came after the first version.
-const staffColumns = (db.prepare('PRAGMA table_info(staff)').all() as { name: string }[]).map(({ name }) => name)
+const columns = (table: string) => (db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map(({ name }) => name)
+const staffColumns = columns('staff')
 if (!staffColumns.includes('totp')) db.exec("ALTER TABLE staff ADD COLUMN totp TEXT; ALTER TABLE staff ADD COLUMN totp_step INTEGER NOT NULL DEFAULT 0")
+if (!staffColumns.includes('seen')) db.exec('ALTER TABLE staff ADD COLUMN seen INTEGER NOT NULL DEFAULT 0')
+if (!columns('audit').includes('target')) db.exec("ALTER TABLE audit ADD COLUMN target TEXT NOT NULL DEFAULT ''")
+if (!columns('words').includes('hits')) db.exec("ALTER TABLE words ADD COLUMN hits INTEGER NOT NULL DEFAULT 0; ALTER TABLE words ADD COLUMN staff TEXT NOT NULL DEFAULT ''; ALTER TABLE words ADD COLUMN created INTEGER NOT NULL DEFAULT 0")
 
 const cache = new Map<string, ReturnType<typeof db.prepare>>()
 function statement(sql: string) {

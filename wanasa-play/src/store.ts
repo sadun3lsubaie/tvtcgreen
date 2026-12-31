@@ -15,6 +15,8 @@ export type Show = Gifted & { id: number; count: number }
 
 type App = {
   ready: boolean
+  /** The owner closed the app for a time. */
+  closed: boolean
   me: Me | null
   tab: Tab
   toast: { text: string; bad: boolean; id: number } | null
@@ -68,7 +70,7 @@ export const useApp = create<App>((set, get) => {
   function lost(code: number) {
     if (code === 4403) get().say('أخرجتك الإدارة من هنا.', true)
     else if (code === 4409) get().say('دخلت من جهاز ثاني.', true)
-    else if (code !== LEFT_BY_USER) get().say('انقطع الاتصال.', true)
+    else if (code !== LEFT_BY_USER && code !== 4503) get().say('انقطع الاتصال.', true)
   }
   async function openInbox() {
     inbox?.leave().catch(() => {})
@@ -80,13 +82,14 @@ export const useApp = create<App>((set, get) => {
     room.onLeave((code) => {
       if (inbox !== room) return
       inbox = null
-      if (code === 4403) return void get().start()
+      if (code === 4403 || code === 4503) return void get().start()
       setTimeout(() => get().me && !inbox && void openInbox().catch(() => {}), 5000)
     })
   }
 
   return {
     ready: false,
+    closed: false,
     me: null,
     tab: 'games',
     toast: null,
@@ -113,9 +116,10 @@ export const useApp = create<App>((set, get) => {
     async start() {
       if (hasToken()) {
         try {
-          set({ me: await api<Me>('GET', '/me') })
+          set({ me: await api<Me>('GET', '/me'), closed: false })
           void openInbox().catch(() => {})
         } catch (error) {
+          if (error instanceof ApiError && error.status === 503) return set({ closed: true, ready: true })
           get().say(textOf(error), true)
           if (error instanceof ApiError && (error.status === 401 || error.status === 403)) get().signOut()
         }

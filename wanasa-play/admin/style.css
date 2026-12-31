@@ -1,2 +1,77 @@
 @import '../src/style.css';
 @source '../src/ui.tsx';
+
+/* The staff panel has its own colors: a very dark violet, gold for what is open, and one line around each card. */
+@theme {
+  --color-night: #150a1f;
+  --color-side: #1b1029;
+  --color-card: #20142f;
+  --color-raised: #302143;
+  --color-line: #45335c;
+  --color-edge: #83709d;
+  --color-soft: #b8a9cb;
+  --color-gold: #e0b93f;
+  --color-brass: #e0b93f;
+  --color-onGold: #241603;
+  --color-mint: #4fd694;
+  --color-violet: #a47bff;
+  --color-amber: #f0a13a;
+  --color-bad: #ff8080;
+  --color-red: #d63c44;
+  --color-green: #12805a;
+  --color-pink: #7a3fe0;
+}
+/* A sheet of the app is light. Here it is dark, as the panel. */
+.paper {
+  --color-night: #150a1f;
+  --color-card: #20142f;
+  --color-raised: #302143;
+  --color-line: #45335c;
+  --color-edge: #83709d;
+  --color-ink: #ffffff;
+  --color-soft: #b8a9cb;
+  --color-brass: #e0b93f;
+  --color-gold: #e0b93f;
+  --color-mint: #4fd694;
+  --color-bad: #ff8080;
+  color-scheme: dark;
+  background: #1b1029;
+  color: #ffffff;
+  border: 1px solid var(--color-line);
+}
+@layer base {
+  html {
+    background: var(--color-night);
+  }
+  dialog {
+    max-width: 34rem !important;
+  }
+}
+@media (min-width: 768px) {
+  dialog {
+    margin: auto !important;
+  }
+  dialog > .paper {
+    border-radius: 1rem;
+  }
+}
+
+@keyframes pulse-dot {
+  70%, 100% { box-shadow: 0 0 0 8px transparent; }
+}
+@utility pulse-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex-shrink: 0;
+  border-radius: 99px;
+  background: currentColor;
+  box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 60%, transparent);
+  animation: pulse-dot 1.8s ease-out infinite;
+}
+/* A row that came a moment ago. */
+@keyframes arrive {
+  from { background-color: #e0b93f40; }
+}
+@utility arrive {
+  animation: arrive 2.4s ease-out;
+}

@@ -9,10 +9,11 @@ Object.assign(process.env, {
 })
 const { createServer } = await import('../server/app.ts')
 const { createAdmin } = await import('../server/admin.ts')
+const { isWeekend } = await import('../server/settings.ts')
 const { hashPassword } = await import('../server/auth.ts')
 const { codeAt } = await import('../server/totp.ts')
 const { all, one, run } = await import('../server/db.ts')
-const { credit, settleWeek, weekKey } = await import('../server/economy.ts')
+const { credit, rewardMatch, settleWeek, weekKey } = await import('../server/economy.ts')
 
 const server = createServer()
 let url = ''
@@ -140,7 +141,7 @@ test('only friends can write to each other, and only members can read', async ()
   expect((await sara.api('POST', '/chats/pair', { pid: nora.pid })).status).toBe(403)
   await befriend(sara, nora)
   const { id } = (await sara.api('POST', '/chats/pair', { pid: nora.pid })).body
-  run("INSERT OR IGNORE INTO words VALUES ('ممنوع')")
+  run("INSERT OR IGNORE INTO words (word) VALUES ('ممنوع')")
   const { addWord } = await import('../server/text.ts')
   addWord('ممنوع')
   await sara.api('POST', `/chats/${id}`, { text: 'هذا مَمْنُوع يا نورة' })
@@ -305,6 +306,56 @@ test('admin: roles, ban, room close, and the audit', async () => {
   const week = (await support('GET', '/week')).body
   expect(week).toHaveLength(7)
   expect(week[6].accounts).toBeGreaterThanOrEqual(2)
+})
+
+test('admin: the live page, the account page, the words and the settings', async () => {
+  const sign = async (username: string, role: string) => {
+    run('INSERT INTO staff (username, pass, role) VALUES (?, ?, ?)', username, await hashPassword('long-password-1'), role)
+    const { token } = (await call(adminUrl, 'POST', '/login', { username, password: 'long-password-1' }, '', { 'x-forwarded-for': `10.8.0.${username.length}` })).body
+    return (method: string, path: string, body?: unknown) => call(adminUrl, method, path, body, token)
+  }
+  const [owner, support] = [await sign('chief', 'owner'), await sign('helper2', 'support')]
+  const [sara, nora] = [await person(), await person('نورة')]
+  await sara.api('POST', '/gift', { pid: nora.pid, gift: 'rose' })
+  const { events } = (await support('GET', '/live')).body
+  expect(events[0]).toMatchObject({ kind: 'gift', name: 'سارة', other: 'نورة', extra: 'rose' })
+
+  // The account page: a level, an item, and what the staff did.
+  expect((await support('POST', `/users/${sara.pid}/level`, { level: 7 })).status).toBe(403)
+  await owner('POST', `/users/${sara.pid}/level`, { level: 7 })
+  await owner('POST', `/users/${sara.pid}/item`, { item: 'frame-gold', on: true })
+  await sara.api('POST', '/wear', { kind: 'frame', id: 'frame-gold' })
+  expect((await support('GET', `/users/${sara.pid}`)).body).toMatchObject({ level: 7, rank: 'راعي مجلس', items: ['frame-gold'], actions: [{ action: 'فتح منتج' }, { action: 'مستوى' }] })
+  await owner('POST', `/users/${sara.pid}/item`, { item: 'frame-gold', on: false })
+  expect((await sara.api('GET', '/me')).body).toMatchObject({ level: 7, frame: null })
+  expect((await support('GET', `/users/${sara.pid}`)).body.pass).toBeUndefined()
+
+  // A word counts each time that the filter hides it.
+  await owner('POST', '/words', { word: 'ممنوعه', on: true })
+  await befriend(sara, nora)
+  const { id: chat } = (await sara.api('POST', '/chats/pair', { pid: nora.pid })).body
+  await sara.api('POST', `/chats/${chat}`, { text: 'كلمة ممنوعة هنا' })
+  expect((await owner('GET', '/words')).body.find(({ word }: { word: string }) => word === 'ممنوعه')).toMatchObject({ hits: 1, staff: 'chief' })
+  await owner('POST', '/words', { word: 'ممنوعه', on: false })
+
+  // Each setting changes what the app does.
+  const { values, defaults } = (await owner('GET', '/settings')).body
+  expect((await support('GET', '/settings')).status).toBe(403)
+  expect(values).toEqual(defaults)
+  const save = (part: object) => owner('POST', '/settings', { ...defaults, ...part })
+  expect((await save({ winCoins: 5000 })).status).toBe(400)
+  expect((await save({ staffCode: true })).status).toBe(400)
+  await save({ signup: false, gifts: false, secretRooms: false, winCoins: 77, weekend: true })
+  expect((await call(url, 'POST', '/api/register', { ...newUser, username: 'late_user' })).status).toBe(403)
+  expect((await sara.api('POST', '/gift', { pid: nora.pid, gift: 'rose' })).status).toBe(403)
+  expect((await sara.api('POST', '/rooms', { name: 'مجلس', notice: '', pass: '1234' })).status).toBe(403)
+  expect(rewardMatch(sara.id, true, true).coins).toBe(isWeekend() ? 154 : 77)
+  expect([isWeekend(Date.parse('2026-12-31T20:59:00Z')), isWeekend(Date.parse('2026-12-31T21:00:00Z')), isWeekend(Date.parse('2027-01-02T21:00:00Z'))]).toEqual([false, true, false])
+  await save({ open: false })
+  expect((await sara.api('GET', '/me')).status).toBe(503)
+  expect((await call(url, 'POST', '/api/login', { username: sara.username, password: newUser.password })).status).toBe(503)
+  await save({})
+  expect((await sara.api('GET', '/me')).status).toBe(200)
 })
 
 test('admin: the code of the phone', async () => {

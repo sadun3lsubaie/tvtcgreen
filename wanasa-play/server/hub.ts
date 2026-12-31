@@ -27,6 +27,8 @@ export const onlineCount = () => online.size
 export function notify(id: number, type: 'chat' | 'friends' | 'wallet', data: object = {}) {
   for (const client of inbox.get(id) ?? []) client.send(type, data)
 }
+/** 4503 tells the app that the owner closed it for a time. */
+export const kickAll = () => [...online.values()].flatMap((set) => [...set]).forEach((client) => client.leave(4503))
 /** Closes each connection of a user, for example after a ban. */
 export function kick(id: number) {
   for (const client of [...(online.get(id) ?? [])]) client.leave(4403)

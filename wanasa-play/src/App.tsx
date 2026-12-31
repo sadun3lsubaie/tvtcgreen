@@ -15,7 +15,7 @@ import { Rooms } from './screens/Rooms.tsx'
 import { Table } from './screens/Table.tsx'
 import { VoiceScreen } from './screens/Voice.tsx'
 import { type Tab, useApp } from './store.ts'
-import { IconButton } from './ui.tsx'
+import { art, Button, IconButton } from './ui.tsx'
 
 const TABS: [Tab, string, typeof GamesIcon][] = [
   ['games', 'الألعاب', GamesIcon],
@@ -25,7 +25,7 @@ const TABS: [Tab, string, typeof GamesIcon][] = [
 ]
 
 export function App() {
-  const { ready, me, start, table, voiceOpen, voice, person, chat, tab, chatsTick, lobby, risen } = useApp()
+  const { ready, closed, me, start, table, voiceOpen, voice, person, chat, tab, chatsTick, lobby, risen } = useApp()
   useEffect(() => void start(), [start])
   useEffect(() => {
     if (!me) return
@@ -35,7 +35,16 @@ export function App() {
   }, [me?.pid, chatsTick, chat])
 
   let screen = <main className="grid min-h-dvh place-items-center text-soft" role="status">لحظة، نجهز لك الوناسة</main>
-  if (ready && !me) screen = <Auth />
+  if (closed) {
+    screen = (
+      <main className="mx-auto flex min-h-dvh max-w-sm flex-col items-center justify-center gap-4 p-6 text-center">
+        <img src={art('datesCoffee')} alt="" className="size-36" />
+        <h1 className="text-2xl font-bold">نجهز لك شي أحلى</h1>
+        <p className="text-soft">التطبيق في صيانة الآن. حسابك ورصيدك محفوظين.</p>
+        <Button className="w-full" onClick={() => void start()}>جرّب مرة ثانية</Button>
+      </main>
+    )
+  } else if (ready && !me) screen = <Auth />
   else if (me) {
     screen = table ? <Table />
       : voice && voiceOpen ? <VoiceScreen />

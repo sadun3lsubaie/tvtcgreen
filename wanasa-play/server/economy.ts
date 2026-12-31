@@ -3,6 +3,7 @@ import {
 } from '../shared/catalog.ts'
 import { all, one, run, transaction } from './db.ts'
 import { Fail } from './security.ts'
+import { isWeekend, settings } from './settings.ts'
 
 const HOUR = 3_600_000
 const DAY = 24 * HOUR
@@ -87,6 +88,7 @@ export function wearItem(userId: number, kind: 'frame' | 'board', id: string | n
 
 /** The receiver gets hearts, not money. So nobody can move money between accounts with gifts. */
 export function sendGift(senderId: number, receiverId: number, giftId: string, roomId: number | null) {
+  if (!settings().gifts) throw new Fail(403, 'الهدايا متوقفة الآن.')
   const gift = GIFTS.find((entry) => entry.id === giftId)
   if (!gift) throw new Fail(404, 'الهدية غير موجودة.')
   if (senderId === receiverId) throw new Fail(400, 'ما تقدر ترسل هدية لنفسك.')
@@ -104,7 +106,8 @@ export function sendGift(senderId: number, receiverId: number, giftId: string, r
 export function rewardMatch(userId: number, won: boolean, againstPeople: boolean) {
   return transaction(() => {
     const paid = counted(userId, 'play') < REWARDS.dailyMatches
-    const coins = !paid ? 0 : !againstPeople ? REWARDS.botCoins : won ? REWARDS.winCoins : REWARDS.loseCoins
+    const { winCoins, loseCoins, weekend } = settings()
+    const coins = !paid ? 0 : !againstPeople ? REWARDS.botCoins : (won ? winCoins : loseCoins) * (weekend && isWeekend() ? 2 : 1)
     const xp = !againstPeople ? REWARDS.botXp : won ? REWARDS.winXp : REWARDS.loseXp
     count(userId, 'play')
     if (coins) credit(userId, 'coins', coins, won ? 'فوز في جاكارو' : 'مباراة جاكارو')
