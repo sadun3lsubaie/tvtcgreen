@@ -48,7 +48,7 @@ export function Chats() {
               <Button className="min-h-11" look="line" disabled={busy} onClick={() => void run(async () => (await api('POST', '/friends/remove', { pid: user.pid }), await loadFriends()))}>ارفض</Button>
             </div>
           ))}
-          {friends.length === 0 ? <Empty picture="camel">ما عندك أصدقاء بعد. أضفهم برقم الحساب.</Empty> : (
+          {friends.length === 0 ? <Empty picture="camelRace">ما عندك أصدقاء بعد. أضفهم برقم الحساب.</Empty> : (
             <ul className="flex flex-col gap-2">{friends.map((user) => (
               <li key={user.pid} className="flex min-h-16 items-center gap-3 rounded-xl bg-card px-3 py-2">
                 <button type="button" className="flex min-w-0 flex-1 items-center gap-3 text-start" onClick={() => useApp.setState({ person: user.pid })}>

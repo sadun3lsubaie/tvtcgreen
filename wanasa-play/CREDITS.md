@@ -6,7 +6,7 @@ The night, the board and the icon are our own 3D models, in `art/`. The other fi
 |---|---|---|
 | `src/art/cards/` | [Vector Playing Cards](https://github.com/notpeter/Vector-Playing-Cards), first made by Byron Knoll | Public domain (or WTFPL) |
 | `src/art/react/` | [Fluent Emoji](https://github.com/microsoft/fluentui-emoji), Copyright (c) Microsoft Corporation | MIT |
-| `src/art/*.webp`, `faces/16`, `faces/17`. Not `night` and `plank`: these are our own 3D models | Given by the owner of the project | The owner must confirm the rights before the release |
+| `src/art/*.webp`, `faces/16`, `faces/17`. Not `night` and `plank`: these are our own 3D models | Given by the owner of the project | The owner confirmed the right to commercial use (2026-12-31) |
 | `src/art/faces/0` to `15` | Photos from Pexels, see the list | [Pexels License](https://www.pexels.com/license/) |
 
 The profile pictures do not show a person that you can recognize. Keep this rule for new pictures.
