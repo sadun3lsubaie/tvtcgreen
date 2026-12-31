@@ -6,16 +6,6 @@ import { useApp } from '../store.ts'
 import { art, Button, Field, Sheet, Tabs } from '../ui.tsx'
 import { Rules } from './Rules.tsx'
 
-export function Wordmark({ className = '' }: { className?: string }) {
-  return (
-    <span className={`inline-flex items-baseline gap-[0.25em] font-logo font-bold ${className}`}>
-      <span className="sr-only">وناسة بلاي</span>
-      <span aria-hidden dir="rtl"><bdi dir="ltr">WN</bdi>اسة</span>
-      <span aria-hidden dir="ltr">PLAY</span>
-    </span>
-  )
-}
-
 export function Auth() {
   const { signIn, run, busy } = useApp()
   const [mode, setMode] = useState<'new' | 'old'>('new')
@@ -23,14 +13,14 @@ export function Auth() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col">
       <header className="relative isolate overflow-hidden bg-hero pt-4 text-center">
-        <h1 className="outlined text-[2.6rem] leading-normal [--edge:#8a2f74]">وناسة بلاي</h1>
-        <Wordmark className="text-2xl text-gilt-end" />
-        <p className="text-base">العب. تواصل. عِش الوناسة.</p>
-        <motion.img src={art('heroes')} alt="" className="-mt-12 -mb-9 w-full max-w-none -z-10 relative [mask-image:linear-gradient(transparent,#000_22%)]"
+        <h1 className="outlined text-[3.1rem] leading-[1.35] [--edge:#8a2f74]">وناسة بلاي</h1>
+        <p lang="en" dir="ltr" className="mt-3 text-[1.7rem] leading-none font-extrabold tracking-[0.14em] text-gilt-end">WANASA PLAY</p>
+        <p className="mt-3 text-base font-medium">العب. تواصل. عِش الوناسة.</p>
+        <motion.img src={art('heroes')} alt="" className="-mt-5 -mb-3 w-full max-w-none -z-10 relative [mask-image:linear-gradient(transparent,#000_22%)]"
           initial={{ y: 60, scale: 0.94, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 120, damping: 14 }} />
         <span aria-hidden className="shine" />
       </header>
-      <div className="paper relative flex flex-1 flex-col gap-5 rounded-t-3xl px-5 pt-4 pb-4">
+      <div className="paper relative -mt-6 flex flex-1 flex-col gap-5 rounded-t-3xl px-5 pt-4 pb-4">
       <Tabs label="الدخول" value={mode} onChange={setMode} options={[['new', 'حساب جديد'], ['old', 'عندي حساب']]} />
       <form
         key={mode}
@@ -59,7 +49,7 @@ export function Auth() {
             </div>
           </>
         )}
-        <Button type="submit" disabled={busy} className="sticky bottom-3 shadow-[0_0_0_12px_#f5ebf5]">{mode === 'new' ? 'أنشئ حسابي' : 'ادخل'}</Button>
+        <Button type="submit" disabled={busy}>{mode === 'new' ? 'أنشئ حسابي' : 'ادخل'}</Button>
       </form>
       </div>
       {rules && <Sheet title="القواعد والخصوصية" onClose={() => setRules(false)}><Rules /></Sheet>}
