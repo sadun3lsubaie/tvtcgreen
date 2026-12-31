@@ -1,42 +1,37 @@
 import { ArrowRight, BookOpen, Bot, KeyRound } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { Mode } from '../../shared/jackaroo.ts'
-import { api } from '../api.ts'
 import { useApp } from '../store.ts'
 import { art, Avatar, Button, Field, PictureButton, Sheet, Tabs, type Tile, tileStyle } from '../ui.tsx'
-import { Balance, Daily, type RankRow, Ranks } from './Games.tsx'
+import { Balance, Daily, Ranks } from './Games.tsx'
 
-/** The page of Jackaroo: the Majlis, the best players and the kinds of match. */
+/** The page of Jackaroo: the Majlis and the kinds of match. */
 export function Lobby() {
   const me = useApp((app) => app.me)!
   const { joinTable, busy } = useApp()
   const [length, setLength] = useState<'quick' | 'full'>('quick')
   const [open, setOpen] = useState<'code' | 'help' | 'ranks' | 'daily' | null>(null)
-  const [best, setBest] = useState<RankRow[]>([])
-  useEffect(() => void api<{ wins: RankRow[] }>('GET', '/ranks').then(({ wins }) => setBest(wins.slice(0, 3)), () => {}), [])
   const quick = length === 'quick'
   const close = () => setOpen(null)
   const start = (mode: Mode, open: boolean, bots = false) => () => void joinTable({ mode, quick, open, ...(bots && { bots }) })
   return (
     <main className="relative mx-auto flex min-h-dvh max-w-md flex-col bg-violet pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
-      <img src={art('majlis')} alt="" className="pointer-events-none absolute inset-x-0 top-0 w-full [mask-image:linear-gradient(#000_82%,transparent)]" />
       <header className="relative flex items-center gap-2 px-3">
         <button type="button" aria-label="رجوع" onClick={() => useApp.setState({ lobby: false })} className="grid size-11 shrink-0 place-items-center rounded-xl bg-violet-deep/70"><ArrowRight aria-hidden /></button>
         <Avatar user={me} size={46} />
         <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{me.name}</p><p className="w-fit rounded-full bg-linear-to-b from-gilt to-gilt-end px-3 text-sm font-bold text-gilt-ink">{me.rank}</p></div>
         <button type="button" aria-label="كيف ألعب؟" onClick={() => setOpen('help')} className="grid size-11 shrink-0 place-items-center rounded-xl bg-violet-deep/70"><BookOpen size={22} aria-hidden /></button>
       </header>
-      <div className="relative flex min-h-[13.5rem] flex-1 items-start justify-between px-3 pt-3">
-        <div className="flex flex-col items-center gap-1">
-          <PictureButton picture="calendar" label="الحضور اليومي" dot={!me.checkin.done} onClick={() => setOpen('daily')} />
-          <PictureButton picture="marble0" label="ألوان اللوح" onClick={() => useApp.setState({ lobby: false, tab: 'me' })} />
-        </div>
+      <div className="mx-3 mt-2 flex items-center justify-between rounded-2xl bg-violet-deep py-1 ps-3 pe-2">
         <Balance />
-        <button type="button" onClick={() => setOpen('ranks')} aria-label="الترتيب" className="flex w-16 flex-col items-center gap-2 overflow-hidden rounded-xl bg-violet-deep/75 pb-2">
-          <span className="w-full bg-linear-to-b from-gilt to-gilt-end py-1 text-sm font-bold text-gilt-ink">الترتيب</span>
-          {best.length === 0 && <img src={art('trophy')} alt="" className="size-11" />}
-          {best.map((row, index) => <span key={row.pid} className="relative"><Avatar user={row} size={42} /><span className="absolute -end-1 -bottom-1 grid size-5 place-items-center rounded-full bg-brass text-xs font-extrabold text-gilt-ink">{index + 1}</span></span>)}
-        </button>
+        <div className="flex gap-1">
+          <PictureButton picture="marble0" label="ألوان اللوح" onClick={() => useApp.setState({ lobby: false, tab: 'me' })} />
+          <PictureButton picture="calendar" label="الحضور اليومي" dot={!me.checkin.done} onClick={() => setOpen('daily')} />
+          <PictureButton picture="trophy" label="الترتيب" onClick={() => setOpen('ranks')} />
+        </div>
+      </div>
+      <div className="relative min-h-52 flex-1">
+        <img src={art('majlis')} alt="" className="absolute inset-0 size-full object-cover [mask-image:linear-gradient(transparent,#000_14%,#000_84%,transparent)]" />
       </div>
       <h1 className="outlined relative text-center text-4xl leading-normal [--edge:#3b7fe0]">جاكارو</h1>
       <div className="relative flex flex-col gap-2.5 px-4 [--color-night:#2c1658] [--color-raised:#6b46c1]">

@@ -1,4 +1,4 @@
-import { Bot, Copy, LogOut, MessageSquareText, WifiOff } from 'lucide-react'
+import { Bot, LogOut, MessageSquareText, WifiOff } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { ITEMS } from '../../shared/catalog.ts'
@@ -7,7 +7,9 @@ import { PHRASES, type TableView } from '../../shared/protocol.ts'
 import { CELLS, H, homeOf, SEAT_COLORS, spotAt, starPath, W } from '../board.ts'
 import { useApp } from '../store.ts'
 import { art, Avatar, Button, cardPhoto, IconButton, Sheet } from '../ui.tsx'
+import { useCountdown } from './countdown.ts'
 import { Result } from './Result.tsx'
+import { Waiting } from './Waiting.tsx'
 
 const RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K']
 /** The file of a card in the deck, for example 'KH'. */
@@ -28,7 +30,7 @@ export function Table() {
         <h1 className="font-bold">جاكارو<span className="font-normal text-soft">{view.mode === 'team' ? '، فريقين' : '، واحد ضد واحد'}</span></h1>
         <Talk />
       </header>
-      {view.game ? <Match key={view.result ? 'end' : 'live'} view={view} /> : <Lobby view={view} />}
+      {view.game ? <Match key={view.result ? 'end' : 'live'} view={view} /> : <Waiting view={view} />}
       {view.result && <Result view={view} />}
       {leaving && (
         <Sheet title="تخرج من المباراة؟" onClose={() => setLeaving(false)}>
@@ -60,50 +62,6 @@ function Talk() {
       )}
     </>
   )
-}
-
-function Lobby({ view }: { view: TableView }) {
-  const { table, say, skew } = useApp()
-  const left = useCountdown(view.deadline, skew)
-  const places = view.mode === 'team' ? [0, 1, 2, 3] : [0, 2]
-  return (
-    <div className="flex flex-1 flex-col justify-center gap-6 px-5">
-      {view.open ? (
-        <p role="status" className="text-center text-lg">ندور لك لاعبين. إذا ما اكتملوا، نكمل بروبوتات بعد <strong className="tabular-nums">{left}</strong> ثانية.</p>
-      ) : (
-        <div className="text-center">
-          <p className="text-soft">أرسل هذا الرمز لأصدقائك</p>
-          <p dir="ltr" className="my-1 text-3xl font-extrabold tracking-wider text-brass select-all">{view.code}</p>
-          <Button look="line" className="mx-auto" onClick={() => void navigator.clipboard.writeText(view.code).then(() => say('نسخنا الرمز.'), () => say('ما قدرنا ننسخ. اضغط مطولاً على الرمز.', true))}>
-            <Copy size={18} aria-hidden />انسخ الرمز
-          </Button>
-        </div>
-      )}
-      <ul className="grid grid-cols-2 gap-3">
-        {places.map((place) => {
-          const seat = view.seats[place]
-          return (
-            <li key={place} className="flex min-h-28 flex-col items-center justify-center gap-2 rounded-2xl bg-violet-deep/70 p-3" style={{ borderBottom: `4px solid ${SEAT_COLORS[place]}` }}>
-              {seat ? <><Avatar user={seat} /><span className="font-bold">{seat.name}</span></> : <span className="text-soft">مقعد فارغ</span>}
-              {view.mode === 'team' && <span className="text-sm text-soft">الفريق {(place % 2) + 1}</span>}
-            </li>
-          )
-        })}
-      </ul>
-      {!view.open && (view.host
-        ? <Button onClick={() => table?.send('start')}>{view.seats.filter(Boolean).length === places.length ? 'ابدأ' : 'ابدأ، والباقي روبوتات'}</Button>
-        : <p className="text-center text-soft">ننتظر صاحب الطاولة يبدأ.</p>)}
-    </div>
-  )
-}
-
-function useCountdown(deadline: number, skew: number) {
-  const [, tick] = useState(0)
-  useEffect(() => {
-    const timer = setInterval(() => tick((n) => n + 1), 500)
-    return () => clearInterval(timer)
-  }, [])
-  return Math.max(0, Math.ceil((deadline - Date.now() - skew) / 1000))
 }
 
 function Match({ view }: { view: TableView }) {
