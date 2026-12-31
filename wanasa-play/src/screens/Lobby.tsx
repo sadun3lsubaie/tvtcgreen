@@ -2,7 +2,7 @@ import { ArrowRight, BookOpen, Bot, KeyRound } from 'lucide-react'
 import { useState } from 'react'
 import type { Mode } from '../../shared/jackaroo.ts'
 import { useApp } from '../store.ts'
-import { art, Avatar, Button, Field, PictureButton, Sheet, Tabs, type Tile, tileStyle } from '../ui.tsx'
+import { art, Avatar, Button, Field, PictureButton, RankBadge, Sheet, Tabs, type Tile, tileStyle } from '../ui.tsx'
 import { Balance, Daily, Ranks } from './Games.tsx'
 
 /** The page of Jackaroo: the Majlis and the kinds of match. */
@@ -19,7 +19,7 @@ export function Lobby() {
       <header className="relative flex items-center gap-2 px-3">
         <button type="button" aria-label="رجوع" onClick={() => useApp.setState({ lobby: false })} className="grid size-11 shrink-0 place-items-center rounded-xl bg-violet-deep/70"><ArrowRight aria-hidden /></button>
         <Avatar user={me} size={46} />
-        <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{me.name}</p><p className="w-fit rounded-full bg-linear-to-b from-gilt to-gilt-end px-3 text-sm font-bold text-gilt-ink">{me.rank}</p></div>
+        <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{me.name}</p><p className="flex items-center gap-1 text-sm text-soft"><RankBadge level={me.level} className="size-6" />{me.rank}</p></div>
         <button type="button" aria-label="كيف ألعب؟" onClick={() => setOpen('help')} className="grid size-11 shrink-0 place-items-center rounded-xl bg-violet-deep/70"><BookOpen size={22} aria-hidden /></button>
       </header>
       <div className="mx-3 mt-2 flex items-center justify-between rounded-2xl bg-violet-deep py-1 ps-3 pe-2">

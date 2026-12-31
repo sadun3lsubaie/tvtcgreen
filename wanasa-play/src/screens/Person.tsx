@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { GIFTS } from '../../shared/catalog.ts'
 import { api, type Me, type Profile } from '../api.ts'
 import { useApp } from '../store.ts'
-import { Avatar, Button, Sheet } from '../ui.tsx'
+import { Avatar, Button, Sheet, RankBadge } from '../ui.tsx'
 import { GiftSheet } from './Voice.tsx'
 
 const KINDS = [['abuse', 'إساءة أو تحرش'], ['content', 'محتوى غير لائق'], ['cheat', 'غش'], ['spam', 'إزعاج أو إعلان'], ['other', 'سبب آخر']]
@@ -53,6 +53,7 @@ export function Person({ pid }: { pid: string }) {
       <div className="flex items-center gap-4">
         <Avatar user={user} size={72} />
         <div className="min-w-0"><p className="truncate text-xl font-bold">{user.name}</p><p className="text-soft">المستوى {user.level}، {user.rank}</p><p className="text-sm text-soft">رقم الحساب <span className="select-all">{user.pid}</span></p></div>
+        <RankBadge level={user.level} className="ms-auto size-16" />
       </div>
       {user.bio && <p className="mt-3">{user.bio}</p>}
       <p className="my-4 flex gap-6"><span className="flex items-center gap-1.5"><Heart size={18} aria-hidden className="text-brass" /><strong className="tabular-nums">{user.hearts}</strong> قلب</span><span><strong className="tabular-nums">{user.wins}</strong> فوز</span></p>

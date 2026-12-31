@@ -1,7 +1,7 @@
 import { X } from 'lucide-react'
 import { motion } from 'motion/react'
 import { type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, useEffect, useId, useRef } from 'react'
-import { type Currency, ITEMS } from '../shared/catalog.ts'
+import { type Currency, ITEMS, rankAt } from '../shared/catalog.ts'
 import type { UserCard } from '../shared/protocol.ts'
 
 /** Pictures from the `art` folder, for example art('rose'). */
@@ -19,6 +19,12 @@ const cards = import.meta.glob<string>('./art/cards/*.webp', { eager: true, impo
 export const cardPhoto = (id: string) => cards[`./art/cards/${id}.webp`]!
 const reacts = import.meta.glob<string>('./art/react/*.webp', { eager: true, import: 'default' })
 export const reactPhoto = (id: string) => reacts[`./art/react/${id}.webp`]!
+
+const ranks = import.meta.glob<string>('./art/ranks/*.webp', { eager: true, import: 'default' })
+/** The badge of a level. It has no text, so the name of the rank must stand near it. */
+export const RankBadge = ({ level, className = 'size-9' }: { level: number; className?: string }) => (
+  <img src={ranks[`./art/ranks/${rankAt(level)}.webp`]} alt="" className={`shrink-0 ${className}`} />
+)
 
 export const GIFT_ART: Record<string, string> = { dates: 'datesCoffee', rose: 'rose', oud: 'censer', falcon: 'falcon', tent: 'tent', palace: 'palace' }
 

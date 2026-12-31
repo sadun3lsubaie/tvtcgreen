@@ -57,3 +57,5 @@ SOFTWARE
 ## The voice room
 
 `src/art/room.webp` is a picture of an empty majlis. The owner of the app made it with Gemini and sent it on 2026-12-31. No person is in it.
+
+The badges in `src/art/ranks` have the same source and date.

@@ -5,8 +5,9 @@ import { api, type Me, type Profile } from '../api.ts'
 import { setSound, soundOn } from '../sound.ts'
 import { SEAT_COLORS, starPath } from '../board.ts'
 import { useApp } from '../store.ts'
-import { art, Avatar, Button, Empty, FACES, Field, Price, Sheet, timeOf } from '../ui.tsx'
+import { art, Avatar, Button, Empty, FACES, Field, Price, RankBadge, Sheet, timeOf } from '../ui.tsx'
 import { Daily } from './Games.tsx'
+import { RankList } from './Ranks.tsx'
 import { Rules } from './Rules.tsx'
 
 type Entry = { id: number; currency: Currency; amount: number; reason: string; created: number }
@@ -14,7 +15,7 @@ type Entry = { id: number; currency: Currency; amount: number; reason: string; c
 export function MeScreen() {
   const { me: found, run, signOut, say, busy } = useApp()
   const me = found!
-  const [sheet, setSheet] = useState<'edit' | 'ledger' | 'shop' | 'daily' | 'rules' | 'delete' | null>(null)
+  const [sheet, setSheet] = useState<'edit' | 'ledger' | 'shop' | 'daily' | 'rules' | 'delete' | 'ranks' | null>(null)
   const [sound, setSoundState] = useState(soundOn())
   const [wins, setWins] = useState(0)
   const [friends, setFriends] = useState(0)
@@ -47,6 +48,7 @@ export function MeScreen() {
       </ul>
       <Menu>
         <Row picture={<Avatar user={me} size={36} />} name="الصورة والاسم" onClick={() => setSheet('edit')} />
+        <Row picture={<RankBadge level={me.level} />} name="مستواي" onClick={() => setSheet('ranks')}>{me.rank}</Row>
         <Row picture="gem" name="محفظتي" onClick={() => setSheet('ledger')}><Price currency="coins" amount={me.coins} /><Price currency="gems" amount={me.gems} /></Row>
         <Row picture="giftBox" name="المتجر" onClick={() => setSheet('shop')} />
         <Row picture="calendar" name="مركز المكافآت" onClick={() => setSheet('daily')}>{me.checkin.done ? 'حضرت اليوم' : 'احضر الآن'}</Row>
@@ -57,6 +59,7 @@ export function MeScreen() {
         <button type="button" className="font-bold" onClick={() => void run(() => api('POST', '/logout')).then(signOut)}>سجّل الخروج</button>
         <button type="button" className="font-bold text-bad" onClick={() => setSheet('delete')}>احذف حسابي</button>
       </div>
+      {sheet === 'ranks' && <Sheet title="المستويات" onClose={close}><RankList /></Sheet>}
       {sheet === 'daily' && <Daily onClose={close} />}
       {sheet === 'shop' && (
         <Sheet title="المتجر" onClose={close}>

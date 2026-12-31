@@ -49,7 +49,7 @@ export const REWARDS = {
   dailyMatches: 20,
 }
 
-const RANKS = [
+export const RANKS = [
   { from: 1, name: 'ضيف' },
   { from: 3, name: 'ونيس' },
   { from: 7, name: 'راعي مجلس' },
@@ -59,4 +59,6 @@ const RANKS = [
 /** Level n starts at 50 * (n - 1)^2 points. */
 export const levelOf = (xp: number) => Math.floor(Math.sqrt(xp / 50)) + 1
 export const levelStart = (level: number) => 50 * (level - 1) ** 2
-export const rankName = (xp: number) => RANKS.findLast((rank) => levelOf(xp) >= rank.from)!.name
+/** The place of a level in RANKS, from 0. */
+export const rankAt = (level: number) => RANKS.findLastIndex((rank) => level >= rank.from)
+export const rankName = (xp: number) => RANKS[rankAt(levelOf(xp))]!.name

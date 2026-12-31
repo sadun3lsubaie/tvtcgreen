@@ -10,6 +10,7 @@ import { GiftShow } from './screens/GiftShow.tsx'
 import { Lobby } from './screens/Lobby.tsx'
 import { MeScreen } from './screens/Me.tsx'
 import { Person } from './screens/Person.tsx'
+import { RankUp } from './screens/Ranks.tsx'
 import { Rooms } from './screens/Rooms.tsx'
 import { Table } from './screens/Table.tsx'
 import { VoiceScreen } from './screens/Voice.tsx'
@@ -24,7 +25,7 @@ const TABS: [Tab, string, typeof GamesIcon][] = [
 ]
 
 export function App() {
-  const { ready, me, start, table, voiceOpen, voice, person, chat, tab, chatsTick, lobby } = useApp()
+  const { ready, me, start, table, voiceOpen, voice, person, chat, tab, chatsTick, lobby, risen } = useApp()
   useEffect(() => void start(), [start])
   useEffect(() => {
     if (!me) return
@@ -59,6 +60,7 @@ export function App() {
       {screen}
       {me && person && <Person key={person} pid={person} />}
       {me && <GiftShow />}
+      {me && risen !== null && !table && <RankUp level={risen} />}
       <Toast />
     </>
   )

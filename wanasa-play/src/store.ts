@@ -1,5 +1,6 @@
 import type { Room } from '@colyseus/sdk'
 import { create } from 'zustand'
+import { rankAt } from '../shared/catalog.ts'
 import type { Mode } from '../shared/jackaroo.ts'
 import { INBOX_ROOM, type React, TABLE_ROOM, type UserCard, type TableView, VOICE_ROOM, type VoiceMessage, type VoiceView } from '../shared/protocol.ts'
 import { api, ApiError, client, hasToken, type Me, setToken, textOf } from './api.ts'
@@ -20,6 +21,8 @@ type App = {
   /** The profile sheet. */
   person: string | null
   chat: number | null
+  /** The new level, when the person has just got a new rank. */
+  risen: number | null
   /** True while the page of the game is open. */
   lobby: boolean
   /** Grows when the server says that a list changed. */
@@ -89,6 +92,7 @@ export const useApp = create<App>((set, get) => {
     toast: null,
     person: null,
     chat: null,
+    risen: null,
     lobby: false,
     chatsTick: 0,
     friendsTick: 0,
@@ -130,7 +134,7 @@ export const useApp = create<App>((set, get) => {
       inbox = null
       old?.leave().catch(() => {})
       setToken(null)
-      set({ me: null, person: null, chat: null, lobby: false, unread: 0 })
+      set({ me: null, person: null, chat: null, risen: null, lobby: false, unread: 0 })
     },
     say(text, bad = false) {
       const id = ++toastId
@@ -151,7 +155,9 @@ export const useApp = create<App>((set, get) => {
     },
     async refresh() {
       try {
-        set({ me: await api<Me>('GET', '/me') })
+        const me = await api<Me>('GET', '/me')
+        const old = get().me
+        set({ me, ...(old?.pid === me.pid && rankAt(me.level) > rankAt(old.level) && { risen: me.level }) })
       } catch {
         // The next refresh gets the numbers.
       }
